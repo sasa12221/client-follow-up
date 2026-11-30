@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function hasUser() { return signedIn() && exists(userPath(request.auth.uid)); }
+    function role() { return get(userPath(request.auth.uid)).data.role; }
+    function isAdmin() { return hasUser() && role() == 'admin'; }
+    function isManager() { return hasUser() && role() in ['admin','manager']; }
+    function isStaff() { return hasUser() && role() == 'staff'; }
+    function canWork() { return hasUser() && role() in ['admin','manager','staff']; }
+    match /users/{id} {
+      allow get: if signedIn() && (request.auth.uid == id || isManager());
+      allow list: if isManager();
+      allow create: if signedIn() && request.auth.uid == id && request.resource.data.role == 'pending';
+      allow update: if isAdmin() && (id != request.auth.uid || request.resource.data.role == 'admin');
+      allow delete: if isAdmin() && id != request.auth.uid;
+    }
+    match /customers/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if isManager() && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0;
+      allow update, delete: if isManager();
+    }
+    match /tx/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid) && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
+      allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
+      allow delete: if isManager();
+    }
+    match /cheques/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid) && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
+      allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
+      allow delete: if isManager();
+    }
+  }
+}
