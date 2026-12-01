@@ -132,7 +132,7 @@ const FIREBASE_CONFIG={
 /* ================================================================= */
 const $=s=>document.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(x==='class')e.className=v;else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c))});return e};
-const K={i:'استيراد',e:'تصدير',l:'خطابات ضمان',c:'شيكات',b:'باقات',v:'كريديت',d:'ودائع',p:'المدفوعات'},U={i:'{rec:['مستلم','mut'],dep:['مودع بالبنك','mid'],col:['محصل','ok'],bnc:['مرتد','bad']};
+const K={i:'استيراد',e:'تصدير',l:'خطابات ضمان',c:'شيكات',b:'باقات',d:'ودائع',p:'المدفوعات',v:'كريديت'},U={i:'$',e:'$',l:'ج',c:'ج',b:'عدد',d:'ج',p:'ج',v:'عدد'},S={rec:['مستلم','mut'],dep:['مودع بالبنك','mid'],col:['محصل','ok'],bnc:['مرتد','bad']};
 const fmt=n=>Math.round(n||0).toLocaleString('en-US'),z=n=>n?fmt(n):'–',yy=y=>String(y).slice(2),today=new Date().toISOString().slice(0,10);
 let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],year=new Date().getFullYear(),tab='dash',q='',fs='',ck='i';
 const hv=(c,k,y)=>((c.hist||{})[k+yy(y)])||0;
