@@ -13,7 +13,7 @@ service cloud.firestore {
       allow get: if signedIn() && (request.auth.uid == id || isManager());
       allow list: if isManager();
       allow create: if signedIn() && request.auth.uid == id && request.resource.data.role == 'pending';
-      allow update: if isAdmin() && (id != request.auth.uid || request.resource.data.role == 'admin');
+      allow update: if (isAdmin() && (id != request.auth.uid || request.resource.data.role == 'admin')) || (isManager() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['targets']));
       allow delete: if isAdmin() && id != request.auth.uid;
     }
     match /customers/{id} {
