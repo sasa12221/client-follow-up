@@ -137,7 +137,7 @@ const fmt=n=>Math.round(n||0).toLocaleString('en-US'),z=n=>n?fmt(n):'–',yy=y=>
 let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],year=2027,tab='dash',q='',fs='',ck='i';
 const hv=(c,k,y)=>((c.hist||{})[k+yy(y)])||0;
 const cnt=x=>x.kind&&x.count!==false&&x.status!=='bnc';
-const ev=(c,k,y)=>[...T.filter(t=>t.cid===c.id&&t.kind===k&&t.year===y).map(t=>({a:+t.amount||0,m:+t.date.slice(5,7)})),...Q.filter(x=>x.cid===c.id&&cnt(x)&&(k==='c'||x.kind===k)&&x.due<=today&&+x.due.slice(0,4)===y).map(x=>({a:+x.amount||0,m:+x.due.slice(5,7)}))];
+const ev=(c,k,y)=>[...T.filter(t=>t.cid===c.id&&t.kind===k&&t.year===y).map(t=>({a:+t.amount||0,m:+t.date.slice(5,7)})),...Q.filter(x=>x.cid===c.id&&k==='c'&&cnt(x)&&x.due<=today&&+x.due.slice(0,4)===y).map(x=>({a:+x.amount||0,m:+x.due.slice(5,7)}))];
 const ac=(c,k,y=year)=>hv(c,k,y)+ev(c,k,y).reduce((s,e)=>s+e.a,0);
 const pend=(c,k,y=year)=>Q.filter(x=>x.cid===c.id&&cnt(x)&&(!k||x.kind===k)&&x.due>today&&+x.due.slice(0,4)===y);
 const chA=k=>k==='c'?Q.filter(x=>cnt(x)&&x.due<=today&&+x.due.slice(0,4)===year).reduce((s,x)=>s+(+x.amount||0),0):0;
@@ -224,7 +224,6 @@ function detail(id){
  h('h3',{},'الشيكات (منتج مستقل)'),cq.length?cq.sort((a,b)=>a.due.localeCompare(b.due)).map(x=>h('div',{class:'row sb'},h('span',{},(x.no||'')+' · '+x.due+' · '+fmt(x.amount)+' ج'),h('span',{class:'chip '+S[x.status][1]},cstat(x)))):h('p',{class:'mut'},'لا توجد شيكات.'),
  h('div',{class:'row sb'},ed?del2('حذف العميل',async()=>{for(const t of T.filter(t=>t.cid===id))await db.collection('tx').doc(t.id).delete();for(const x of cq)await db.collection('cheques').doc(x.id).delete();await db.collection('customers').doc(id).delete();o.remove()}):h('span'),h('button',{on:{click:()=>o.remove()}},'إغلاق')));
 }
-/* ---------- الشيكات ---------- */
 /* ---------- الشيكات ---------- */
 function cstat(x){if(x.status==='bnc')return 'مرتد';if(!x.kind||x.count===false)return S[x.status][0]+' · غير محسوب';return S[x.status][0]+(x.due>today?' · يُحسب في '+x.due:' · محسوب')}
 function addChq(cid){
