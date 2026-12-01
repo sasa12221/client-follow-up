@@ -268,13 +268,13 @@ function editEmployeeTargets(id){
  const u=UM[id]||{},current=(u.targets||{})[year]||{};
  const fields=Object.entries(K).flatMap(([k,n])=>inp('مستهدف '+n+' ('+U[k]+') لسنة '+year,'t_'+k,{type:'number',min:0,value:current[k]||0}));
  const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),h('p',{class:'lbl'},'المستهدفات سنوية ومستقلة لكل منتج. الشيكات لها مستهدف منفصل بالجنيه.'),...fields,
- h('div',{class:'row'},h('button',{class:'p',disabled:!adminMode,on:{click:async()=>{const t={};for(const k in K)t[k]=Math.max(0,+val(o,'t_'+k)||0);await db.collection('users').doc(id).update({targets:{...(u.targets||{}),[year]:t}});o.remove()} }},'حفظ المستهدفات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+ h('div',{class:'row'},h('button',{class:'p',disabled:!ed,on:{click:async()=>{const t={};for(const k in K)t[k]=Math.max(0,+val(o,'t_'+k)||0);await db.collection('users').doc(id).update({targets:{...(u.targets||{}),[year]:t}});o.remove()} }},'حفظ المستهدفات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
 function usersView(){
  const rows=Object.entries(UM).map(([id,u])=>{
   const s=sel('',Object.entries(ROLE),u.role||'pending');s.disabled=!adminMode||id===uid;s.onchange=e=>db.collection('users').doc(id).update({role:e.target.value});
   const n=h('input',{value:u.name||'',placeholder:'الاسم'});n.disabled=!adminMode;n.onchange=e=>db.collection('users').doc(id).update({name:e.target.value});
-  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(['staff'].includes(u.role)?h('button',{disabled:!adminMode,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'));
+  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(['staff'].includes(u.role)?h('button',{disabled:!ed,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'));
  });
  return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{},th('الاسم','البريد','الصلاحية','مستهدفات المنتجات'),h('tbody',{},rows))),h('p',{class:'lbl'},'حدد مستهدفًا سنويًا لكل موظف في الاستيراد والتصدير وخطابات الضمان والشيكات. الموظف سيشاهد مستهدفاته ونسبة تحقيقه في لوحة المتابعة.'));
 }
