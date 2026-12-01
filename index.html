@@ -57,7 +57,64 @@ input,select,button{font-size:16px;min-height:42px}
 .w td:first-child{font-weight:800;font-size:16px;border-bottom:1px solid var(--line);margin-bottom:4px}.w td:first-child::before{content:none}
 .w tfoot td{background:none}
 .ov{align-items:flex-end;padding:0}.m{width:100%;border-radius:20px 20px 0 0;max-height:92vh;padding:18px}
-}</style></head><body>
+}
+/* ===== Professional CRM visual refresh ===== */
+:root{--bg:#F4F6FA;--card:#FFFFFF;--ink:#17243B;--mut:#718096;--pri:#17345F;--onpri:#FFFFFF;--acc:#C49A45;--ok:#16836F;--bad:#C44958;--line:#E5EAF1;--soft:#F0F4F9;color-scheme:light}
+body{background:linear-gradient(180deg,#EEF2F8 0,#F7F9FC 260px);color:var(--ink);font-size:15px;line-height:1.65}
+.top{background:linear-gradient(115deg,#102541 0%,#1C3B67 58%,#244B78 100%);padding:20px 22px 0;box-shadow:0 8px 24px #10254122}
+.brand{min-height:54px}.brand h1{font-size:24px;letter-spacing:-.4px}.brand small{display:inline-block;margin-top:3px;color:#E4C47D;font-size:12px;letter-spacing:.2px}
+.brand .chip{border-radius:30px;padding:5px 12px;font-size:12px}
+.top select,.top #out{border-radius:10px;background:#FFFFFF14!important;border:1px solid #FFFFFF35!important;color:#fff!important}
+.top #out{font-weight:700}
+main{padding:26px 22px 40px}
+.nav{gap:8px;margin-top:18px}.nav button{padding:11px 18px;font-weight:700;transition:background .18s,color .18s}
+.nav button.on{background:var(--bg);color:#17345F}
+button,input,select{border-radius:11px;transition:border-color .18s,box-shadow .18s,transform .18s}
+button{font-weight:600}button:hover{border-color:#AAB8CC;box-shadow:0 3px 10px #17243B12}
+button.p{background:linear-gradient(135deg,#17345F,#244B78);border-color:#17345F;color:#fff;box-shadow:0 4px 12px #17345F25}
+button.p:hover{transform:translateY(-1px);box-shadow:0 6px 16px #17345F35}
+input:focus,select:focus{outline:none;border-color:#547AA9;box-shadow:0 0 0 3px #547AA91C}
+.tools{gap:10px;margin-bottom:18px}.tools input{min-width:210px}
+.grid{gap:16px;margin-bottom:18px}
+.card{border:1px solid #E6EBF2;border-radius:18px;padding:20px;box-shadow:0 5px 18px #1B35570A;transition:transform .18s,box-shadow .18s}
+.card h3{font-size:16px;font-weight:800;color:#203653}
+.big{font-size:30px;color:#17345F;letter-spacing:-.5px}
+.lbl{color:#77859A}
+.pb{height:7px;background:#E9EEF5}.pb i{background:linear-gradient(90deg,#244B78,#C49A45);border-radius:8px}
+.w{border:1px solid #E5EAF1;border-radius:16px;box-shadow:0 4px 16px #1B355708;overflow:auto}
+th{background:#F2F5F9;color:#53647C;font-size:12px;letter-spacing:.15px}
+td,th{padding:13px 15px}tbody tr:last-child td{border-bottom:0}
+tr.r:hover td{background:#F5F8FC}
+.chip{border-radius:30px;padding:4px 11px}
+.ov{backdrop-filter:blur(5px);background:#0B1930A6}
+.m{border:1px solid #E4EAF2;box-shadow:0 22px 70px #08172B45;border-radius:20px}
+.m h2{font-size:21px;font-weight:800;color:var(--ink)}
+.m h3{font-weight:800;color:#29415F}
+.m label{font-weight:700;color:#687991}
+.kv div{border:1px solid #E7ECF3;background:#F6F8FB}
+.bad{color:#C44958}.mid{color:#A87518}.ok{color:#16836F}
+#v>.card{max-width:470px;margin:48px auto;padding:30px;border-radius:22px;box-shadow:0 14px 40px #17345F18}
+#v>.card h3{font-size:22px;margin-bottom:14px}
+#v>.card input{width:100%;min-height:48px;margin:4px 0}
+#v>.card .row{display:flex;gap:10px}
+#v>.card .row button{flex:1;min-height:46px}
+@media(max-width:700px){
+ body{background:#F4F6FA}
+ .top{padding:14px 14px 0}
+ .brand{align-items:flex-start}.brand h1{font-size:20px}.brand small{font-size:11px}
+ .brand .row{gap:6px!important}.top select,.top #out{min-height:36px;font-size:13px;padding:5px 9px}
+ .nav{gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 -5px 20px #152B4814}
+ .nav button{font-weight:700;font-size:11px}.nav button.on{background:#EAF0F8;color:#17345F}
+ main{padding:16px 12px 108px}
+ .grid{gap:10px}.card{padding:14px;border-radius:15px}.big{font-size:23px}
+ .tools{gap:8px}.tools input{min-width:0}
+ .w tr{border:1px solid #E7ECF3;box-shadow:0 3px 12px #17345F08;border-radius:15px;padding:8px 13px}
+ .w td{font-size:13px}.w td:first-child{font-size:15px}
+ .m{border-radius:22px 22px 0 0;padding:20px 16px}
+ #v>.card{margin:28px auto;padding:24px 18px}
+}
+@media(prefers-reduced-motion:no-preference){.card{animation:crmIn .28s ease both}@keyframes crmIn{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:none}}}
+</style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
