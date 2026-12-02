@@ -324,7 +324,7 @@ async function importExcelData(){
     return '';
    };
    const existingByName=new Map(C.map(c=>[norm(c.name),c]));
-   const customerRefs=new Map(), txRows=[];
+   const customerRefs=new Map(), txRows=[], idMap=new Map();
    for(const r of valid){
     const name=String(r['اسم العميل']).trim(),key=norm(name);
     let c=existingByName.get(key);
@@ -341,13 +341,12 @@ async function importExcelData(){
    const commit=async()=>{if(count){await batch.commit();batch=db.batch();count=0}};
    for(const c of customerRefs.values()){
     const known=C.find(x=>x.id===c.id)||C.find(x=>norm(x.name)===norm(c.name));
-    if(known){if(known.assignedTo!==staffId){batch.set(db.collection('customers').doc(known.id),{assignedTo:staffId,assignedName:staff.name||staff.email},{merge:true});count++}c.id=known.id}
+    if(known){if(known.assignedTo!==staffId){batch.set(db.collection('customers').doc(known.id),{assignedTo:staffId,assignedName:staff.name||staff.email},{merge:true});count++}idMap.set(c.id,known.id);c.id=known.id}else{idMap.set(c.id,c.id)}
     else{batch.set(db.collection('customers').doc(c.id),{name:c.name,hist:{},assignedTo:staffId,assignedName:staff.name||staff.email},{merge:true});count++}
     if(count>=450)await commit();
    }
    for(const t of txRows){
-    const c=[...customerRefs.values()].find(x=>x.id===t.cid)||[...customerRefs.values()].find(x=>norm(x.name)===norm(C.find(y=>y.id===t.cid)?.name||x.name));
-    const finalCid=(C.find(x=>x.id===t.cid)||[...customerRefs.values()].find(x=>x.id===t.cid)||{}).id||t.cid;
+    const finalCid=idMap.get(t.cid)||t.cid;
     batch.set(db.collection('tx').doc(t.ref),{cid:finalCid,assignedTo:staffId,kind:t.kind,amount:t.amount,date:t.date,year:t.year,note:t.note,by:uid,at:t.at},{merge:true});count++;
     if(count>=450)await commit();
    }
