@@ -25,13 +25,19 @@ service cloud.firestore {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
       allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid) && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
       allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
-      allow delete: if isManager();
+      allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
+    }
+    match /packages/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid);
+      allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
+      allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
     }
     match /cheques/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
       allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid) && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
       allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
-      allow delete: if isManager();
+      allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
     }
   }
 }
