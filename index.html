@@ -169,7 +169,7 @@ const val=(o,id)=>o.querySelector('#'+id).value;
 const sel=(id,opts,v)=>{const s=h('select',{id},opts.map(([k,n])=>h('option',{value:k},n)));if(v)s.value=v;return s};
 const csel=id=>sel('c',srt(C).map(c=>[c.id,c.name]),id);
 const dbad=(txt,fn)=>ed?h('button',{on:{click:fn}},txt):null;
-const staffOptions=()=>Object.entries(UM).filter(([id,u])=>['staff','viewer'].includes(u.role)).map(([id,u])=>[id,u.name||u.email||id]);
+const staffOptions=()=>Object.entries(UM).filter(([id,u])=>u.role==='staff').map(([id,u])=>[id,u.name||u.email||id]);
 const assignSelect=(id,value)=>sel(id,[['','اختر الموظف المسؤول'],...staffOptions()],value||'');
 /* ---------- لوحة المتابعة ---------- */
 function dash(){
@@ -270,7 +270,7 @@ async function migrateLegacyPackages(){const old=T.filter(t=>t.kind==='b');if(!o
 function packagesView(){const list=P.filter(x=>+String(x.date||'').slice(0,4)===year).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const rows=list.map(x=>h('tr',{},td(x.date||'–'),td(UM[x.assignedTo]?.name||UM[x.assignedTo]?.email||'موظف'),td(fmt(x.count),'b'),td(x.note||'–'),td(wr?h('button',{class:'bad',on:{click:()=>{if(confirm('هل تريد حذف سجل الباقة نهائياً؟'))db.collection('packages').doc(x.id).delete()}}},'حذف'):'')));const legacy=T.filter(t=>t.kind==='b').length;return h('div',{},h('div',{class:'grid'},h('div',{class:'card'},h('span',{class:'lbl'},'إجمالي الباقات · '+year),h('span',{class:'big'},fmt(pkgTotal(year))),h('span',{class:'lbl'},'المستهدف '+fmt(ed?teamTarget('b'):empT(uid,'b')))),h('div',{class:'card'},h('span',{class:'lbl'},'عدد سجلات الباقات'),h('span',{class:'big'},fmt(list.length)))),h('div',{class:'tools'},wr?h('button',{class:'p',on:{click:addPackage}},'+ تسجيل باقة'):null,ed&&legacy?h('button',{on:{click:migrateLegacyPackages}},'فصل الباقات القديمة ('+legacy+')'):null),h('div',{class:'w'},h('table',{},th('التاريخ','الموظف','عدد الباقات','ملاحظة',''),h('tbody',{},rows))),list.length?'':h('p',{class:'mut'},'لا توجد باقات مسجلة لهذه السنة.'))}
 
 /* ---------- الشيكات ---------- */
-function cstat(x){if(x.status==='bnc')return 'مرتد';if(!x.kind||x.count===false)return S[x.status][0]+' · غير محسوب';return S[x.status][0]+(x.due>today?' · يُحسب في '+x.due:' · محسوب')}
+function cstat(x){const status=S[x.status]||['غير محدد','mut'];if(x.status==='bnc')return 'مرتد';if(!x.kind||x.count===false)return status[0]+' · غير محسوب';return status[0]+(x.due>today?' · يُحسب في '+x.due:' · محسوب')}
 function addChq(cid){
  if(!C.length)return;
  const o=modal('تسجيل شيك · المنتج الرابع المستقل',h('label',{},'العميل'),csel(cid),...inp('رقم الشيك','no'),...inp('البنك','bk'),...inp('المبلغ (جنيه)','a',{type:'number',min:0}),...inp('تاريخ الاستحقاق','d',{type:'date',value:today}),
