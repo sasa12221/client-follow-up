@@ -134,6 +134,9 @@ const FIREBASE_CONFIG={
 };
 /* ================================================================= */
 const $=s=>document.querySelector(s);
+window.addEventListener('error',e=>{const v=document.querySelector('#v');if(v){const card=document.createElement('div');card.className='card';card.style.cssText='direction:rtl;margin:20px auto;max-width:650px';const h=document.createElement('h3');h.textContent='حدث خطأ في تشغيل البرنامج';const p=document.createElement('p');p.textContent=(e.message||'خطأ غير معروف')+' · سطر '+(e.lineno||'؟');card.append(h,p);v.replaceChildren(card)}});
+window.addEventListener('unhandledrejection',e=>{const v=document.querySelector('#v');if(v){const card=document.createElement('div');card.className='card';card.style.cssText='direction:rtl;margin:20px auto;max-width:650px';const h=document.createElement('h3');h.textContent='تعذر إكمال العملية';const p=document.createElement('p');p.textContent=e.reason?.message||e.reason?.code||'خطأ غير معروف';card.append(h,p);v.replaceChildren(card)}});
+
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(x==='class')e.className=v;else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c))});return e};
 const K={i:'استيراد',e:'تصدير',l:'خطابات ضمان',c:'شيكات',b:'باقات',d:'ودائع',p:'المدفوعات',v:'كريديت'},U={i:'$',e:'$',l:'ج',c:'ج',b:'عدد',d:'ج',p:'ج',v:'عدد'},S={rec:['مستلم','mut'],dep:['مودع بالبنك','mid'],col:['محصل','ok'],bnc:['مرتد','bad']};
 const fmt=n=>Math.round(n||0).toLocaleString('en-US'),z=n=>n?fmt(n):'–',yy=y=>String(y).slice(2),today=new Date().toISOString().slice(0,10);
@@ -216,15 +219,15 @@ async function importExcelData(){
    const missing=required.filter(k=>!(k in rows[0]));if(missing.length)throw new Error('أعمدة ناقصة: '+missing.join('، '));
    const kindMap={'استيراد':'i','تصدير':'e'},valid=rows.filter(r=>kindMap[String(r['نوع العملية']).trim()]&&String(r['اسم العميل']).trim()&&String(r['رقم رسالة التحصيل']).trim()&&Number(String(r['القيمة بالدولار USD']).replace(/,/g,''))>0);
    if(!valid.length)throw new Error('لا توجد عمليات صالحة للاستيراد');
-   if(!confirm('سيتم استيراد '+valid.length+' عملية للموظف '+(UM[staffId]?.name||UM[staffId]?.email||'المحدد')+'. هل تريد المتابعة؟'))return;
    const norm=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase(),hash=x=>{let n=2166136261;for(let i=0;i<x.length;i++){n^=x.charCodeAt(i);n=Math.imul(n,16777619)}return(n>>>0).toString(36)};
    const toDate=x=>{if(x instanceof Date&&!isNaN(x))return x.toISOString().slice(0,10);const v=String(x||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10);const d=new Date(v);return isNaN(d)?'':d.toISOString().slice(0,10)};
    const byName=new Map(C.map(c=>[norm(c.name),c])),newCustomers=new Map(),reassigned=new Map(),transactions=[];
    for(const r of valid){const name=String(r['اسم العميل']).trim(),key=norm(name),date=toDate(r['تاريخ العملية']),amount=Number(String(r['القيمة بالدولار USD']).replace(/,/g,'')),ref=String(r['رقم رسالة التحصيل']).trim();if(!date)throw new Error('تاريخ غير صالح في الرسالة '+ref);let c=byName.get(key);if(!c){c={id:'xlc_'+hash(key),name};byName.set(key,c);newCustomers.set(c.id,c)}else if(c.assignedTo!==staffId)reassigned.set(c.id,c);const kind=kindMap[String(r['نوع العملية']).trim()];transactions.push({id:'xlt_'+hash(ref+'|'+kind),cid:c.id,assignedTo:staffId,kind,amount,date,year:+date.slice(0,4),note:'رسالة '+ref,by:uid,at:Date.now()})}
+   if(!confirm('سيتم استيراد '+transactions.length+' عملية للموظف '+(UM[staffId]?.name||UM[staffId]?.email||'المحدد')+'، وإنشاء '+newCustomers.size+' عميل جديد وإعادة إسناد '+reassigned.size+' عميل موجود عند الحاجة. هل تريد المتابعة؟'))return;
    let batch=db.batch(),count=0;const commit=async()=>{if(count){await batch.commit();batch=db.batch();count=0}};
-   for(const c of newCustomers.values()){batch.set(db.collection('customers').doc(c.id),{name:c.name,hist:{},assignedTo:staffId,assignedName:UM[staffId]?.name||UM[staffId]?.email||''},{merge:true});count++;if(count>=400)await commit()}for(const c of reassigned.values()){batch.update(db.collection('customers').doc(c.id),{assignedTo:staffId,assignedName:UM[staffId]?.name||UM[staffId]?.email||''});count++;if(count>=400)await commit()}
-   for(const t of transactions){batch.set(db.collection('tx').doc(t.id),t,{merge:true});count++;if(count>=400)await commit()}
-   await commit();o.remove();alert('تم استيراد '+transactions.length+' عملية. إعادة استيراد الملف نفسه لن تكرر السجلات.');
+   for(const c of newCustomers.values()){batch.set(db.collection('customers').doc(c.id),{name:c.name,hist:{},assignedTo:staffId,assignedName:UM[staffId]?.name||UM[staffId]?.email||''},{merge:true});count++;if(count>=400)await commit()}for(const c of reassigned.values()){batch.update(db.collection('customers').doc(c.id),{assignedTo:staffId,assignedName:UM[staffId]?.name||UM[staffId]?.email||''});count++;if(count>=400)await commit()}await commit();
+   batch=db.batch();count=0;for(const t of transactions){batch.set(db.collection('tx').doc(t.id),t,{merge:true});count++;if(count>=400){await batch.commit();batch=db.batch();count=0}}if(count)await batch.commit();
+   o.remove();alert('تم استيراد '+transactions.length+' عملية. إعادة استيراد الملف نفسه لن تكرر السجلات.');
   }catch(e){console.error(e);alert('تعذر الاستيراد: '+(e.message||e))}
  }}},'استيراد البيانات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
