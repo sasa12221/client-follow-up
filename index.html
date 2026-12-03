@@ -198,12 +198,44 @@ function dash(){
  h('div',{class:'card'},h('h3',{},'الشيكات المستحقة خلال 30 يوم'),h('p',{class:'lbl'},open.length+' شيك مفتوح · '+od+' متأخر'),soon.length?soon.map(x=>h('div',{class:'row sb'},h('span',{},cn(x.cid)+' · '+(x.no||'')),h('b',{class:x.due<today?'bad':''},fmt(x.amount)+' ج · '+x.due))):h('p',{class:'mut'},'لا توجد شيكات مستحقة قريباً.')),
  h('div',{class:'card'},h('h3',{},'آخر نشاط الفريق'),feed.length?feed.map(x=>h('div',{class:'row sb'},h('span',{},x.txt),who(x.by))):h('p',{class:'mut'},'لا يوجد نشاط مسجل بعد.'))));
 }
+
+async function importExcelData(){
+ const staff=staffOptions();
+ if(!staff.length){alert('أضف موظفًا بصلاحية موظف أولاً');return}
+ const ass=assignSelect('excelStaff',staff[0][0]),picker=h('input',{type:'file',accept:'.xlsx,.xls'}),msg=h('p',{class:'lbl'},'الأعمدة المطلوبة: نوع العملية، رقم رسالة التحصيل، اسم العميل، تاريخ العملية، القيمة بالدولار USD.');
+ const o=modal('استيراد عمليات من Excel',h('label',{},'الموظف المسؤول'),ass,picker,msg,
+ h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{
+  const file=picker.files&&picker.files[0],staffId=val(o,'excelStaff');
+  if(!file||!staffId){alert('اختر الملف والموظف المسؤول');return}
+  try{
+   if(!window.XLSX)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('تعذر تحميل قارئ Excel'));document.head.appendChild(sc)});
+   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true}),ws=wb.Sheets['العمليات بالدولار'];
+   if(!ws)throw new Error('لم أجد ورقة باسم العمليات بالدولار');
+   const rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false}),required=['نوع العملية','رقم رسالة التحصيل','اسم العميل','تاريخ العملية','القيمة بالدولار USD'];
+   if(!rows.length)throw new Error('ورقة العمليات فارغة');
+   const missing=required.filter(k=>!(k in rows[0]));if(missing.length)throw new Error('أعمدة ناقصة: '+missing.join('، '));
+   const kindMap={'استيراد':'i','تصدير':'e'},valid=rows.filter(r=>kindMap[String(r['نوع العملية']).trim()]&&String(r['اسم العميل']).trim()&&String(r['رقم رسالة التحصيل']).trim()&&Number(String(r['القيمة بالدولار USD']).replace(/,/g,''))>0);
+   if(!valid.length)throw new Error('لا توجد عمليات صالحة للاستيراد');
+   if(!confirm('سيتم استيراد '+valid.length+' عملية للموظف '+(UM[staffId]?.name||UM[staffId]?.email||'المحدد')+'. هل تريد المتابعة؟'))return;
+   const norm=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase(),hash=x=>{let n=2166136261;for(let i=0;i<x.length;i++){n^=x.charCodeAt(i);n=Math.imul(n,16777619)}return(n>>>0).toString(36)};
+   const toDate=x=>{if(x instanceof Date&&!isNaN(x))return x.toISOString().slice(0,10);const v=String(x||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10);const d=new Date(v);return isNaN(d)?'':d.toISOString().slice(0,10)};
+   const byName=new Map(C.map(c=>[norm(c.name),c])),newCustomers=new Map(),transactions=[];
+   for(const r of valid){const name=String(r['اسم العميل']).trim(),key=norm(name),date=toDate(r['تاريخ العملية']),amount=Number(String(r['القيمة بالدولار USD']).replace(/,/g,'')),ref=String(r['رقم رسالة التحصيل']).trim();if(!date)throw new Error('تاريخ غير صالح في الرسالة '+ref);let c=byName.get(key);if(!c){c={id:'xlc_'+hash(key),name};byName.set(key,c);newCustomers.set(c.id,c)}transactions.push({id:'xlt_'+hash(ref),cid:c.id,assignedTo:staffId,kind:kindMap[String(r['نوع العملية']).trim()],amount,date,year:+date.slice(0,4),note:'رسالة '+ref,by:uid,at:Date.now()})}
+   let batch=db.batch(),count=0;const commit=async()=>{if(count){await batch.commit();batch=db.batch();count=0}};
+   for(const c of newCustomers.values()){batch.set(db.collection('customers').doc(c.id),{name:c.name,hist:{},assignedTo:staffId,assignedName:UM[staffId]?.name||UM[staffId]?.email||''},{merge:true});count++;if(count>=400)await commit()}
+   for(const t of transactions){batch.set(db.collection('tx').doc(t.id),t,{merge:true});count++;if(count>=400)await commit()}
+   await commit();o.remove();alert('تم استيراد '+transactions.length+' عملية. إعادة استيراد الملف نفسه لن تكرر السجلات.');
+  }catch(e){console.error(e);alert('تعذر الاستيراد: '+(e.message||e))}
+ }}},'استيراد البيانات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+}
+
 /* ---------- العملاء ---------- */
 function cust(){
  const L=srt(C).filter(c=>(c.name||'').includes(q));
  const customerProducts=Object.keys(K).filter(k=>k!=='b');
+ const importButton=ed?h('button',{on:{click:importExcelData}},'استيراد من Excel'):null;
  const rows=L.map(c=>h('tr',{class:'r',on:{click:()=>detail(c.id)}},td(c.name,'b'),...customerProducts.map(k=>td(fmt(ac(c,k))+(k==='i'||k==='e'?' $':' ج'))),td(pend(c).length?pend(c).length+' شيك آجل':'–','mut')));
- return h('div',{},h('div',{class:'tools'},ed?h('button',{class:'p',on:{click:addCustomer}},'+ عميل جديد'):null,wr?h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'):null,wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'):null,h('input',{placeholder:'بحث باسم العميل',value:q,on:{input:e=>{q=e.target.value;draw(true)}}})),
+ return h('div',{},h('div',{class:'tools'},importButton,ed?h('button',{class:'p',on:{click:addCustomer}},'+ عميل جديد'):null,wr?h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'):null,wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'):null,h('input',{placeholder:'بحث باسم العميل',value:q,on:{input:e=>{q=e.target.value;draw(true)}}})),
  h('div',{class:'w'},h('table',{},th('العميل','استيراد ($)','تصدير ($)','خطابات ضمان (ج)','الشيكات (ج)','شيكات آجلة قادمة'),h('tbody',{},rows))),C.length?'':h('p',{class:'mut'},'لا يوجد عملاء بعد.'));
 }
 function addCustomer(){
