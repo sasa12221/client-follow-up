@@ -210,6 +210,56 @@ td,th{padding:13px 15px}
  .nav button{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* ===== Mobile viewport and layout repair ===== */
+html,body{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin-inline:0;
+  overflow-x:hidden;
+}
+body{min-height:100vh;min-height:100dvh}
+.top,.top .in,main,#v{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin-inline:0;
+}
+.top .in{margin-inline:auto}
+main{display:block}
+#v>*{max-width:100%;min-width:0}
+.grid,.tools,.card,.w{min-width:0;max-width:100%}
+img,svg,canvas,video{max-width:100%}
+@media(max-width:700px){
+  .top{width:100%;padding-inline:12px}
+  .brand{width:100%;min-width:0;flex-wrap:wrap}
+  .brand>div{min-width:0;max-width:100%}
+  .brand .row{max-width:100%;flex-wrap:wrap}
+  main{width:100%;padding-inline:10px}
+  #v{width:100%;overflow-wrap:anywhere}
+  .grid{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tools{width:100%}
+  .tools>*{max-width:100%;min-width:0}
+  .w{width:100%;overflow-x:auto}
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#F3F6FB;
+    --card:#FFFFFF;
+    --ink:#14243B;
+    --mut:#718096;
+    --pri:#173B68;
+    --onpri:#FFFFFF;
+    --acc:#C49A45;
+    --ok:#16836F;
+    --bad:#C44958;
+    --line:#E4EAF2;
+    --soft:#F2F6FB;
+    color-scheme:light;
+  }
+}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>إصدار V9 · إدارة العملاء والأداء والشيكات</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"></main>
