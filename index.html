@@ -526,7 +526,7 @@ function boot(){
   try{const sn=await ref.get();if(!sn.exists)await ref.set({email:u.email,role:'pending',name:''})}catch(e){}
   unsubs.push(ref.onSnapshot(s=>{const r=(s.data()||{}).role||'pending';adminMode=r==='admin';ed=adminMode||r==='manager';wr=ed||r==='staff';
    if(r==='pending')return gate('بانتظار الموافقة',h('p',{},'تم إنشاء حسابك ('+u.email+'). اطلب من المدير يفعّل صلاحيتك ثم حدّث الصفحة.'));
-   UM[uid]=s.data()||{};start(r)}))
+   UM[uid]=s.data()||{};start(r)},e=>{console.error('User profile listener',e);gate('تعذر تحميل صلاحيات الحساب',h('p',{},'حصلت مشكلة في قراءة بيانات المستخدم من Firestore. افتح Console > Firestore > Rules وتأكد من نشر القواعد، ثم حدّث الصفحة. التفاصيل: '+(e.code||e.message||'غير معروف')))}))
  });
 }
 boot();
