@@ -238,6 +238,16 @@ body{min-height:100vh;min-height:100dvh}
 <main id="v"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+window.addEventListener('error',function(e){
+ var box=document.getElementById('v');
+ if(box){box.innerHTML='';var c=document.createElement('div');c.className='card';c.style.cssText='margin:20px auto;max-width:600px;direction:rtl;text-align:right';var h=document.createElement('h3');h.textContent='خطأ في تشغيل البرنامج';var p=document.createElement('p');p.textContent=(e.message||'خطأ JavaScript')+' — '+(e.filename||'')+':'+(e.lineno||'');c.append(h,p);box.append(c);}
+});
+window.addEventListener('unhandledrejection',function(e){
+ var box=document.getElementById('v');
+ if(box){box.innerHTML='';var c=document.createElement('div');c.className='card';c.style.cssText='margin:20px auto;max-width:600px;direction:rtl;text-align:right';var h=document.createElement('h3');h.textContent='تعذر تحميل بيانات البرنامج';var p=document.createElement('p');p.textContent=(e.reason&&(e.reason.message||e.reason.code))||String(e.reason||'خطأ غير معروف');c.append(h,p);box.append(c);}
+});
+</script>
+<script>
 /* ===== ضع بيانات مشروع Firebase هنا (من إعدادات المشروع > تطبيقاتك > Web) ===== */
 const FIREBASE_CONFIG={
   apiKey:"AIzaSyCxRLw8qnoru4YgVjDRBzdahvR8octnKfg",
