@@ -322,7 +322,7 @@ const assignSelect=(id,value)=>sel(id,[['','اختر الموظف المسؤول
 function dash(){
  const staff=Object.entries(UM).filter(([id,u])=>u.role==='staff');
  const cards=Object.entries(K).map(([k,n])=>{
-  const achieved=k==='b'?pkgTotal(year):C.reduce((a,c)=>a+ac(c,k),0);
+  const achieved=k==='b'?pkgTotal(year):k==='c'?Math.max(0,C.reduce((a,c)=>a+ac(c,k),0)-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo&&(adminMode||ed||x.assignedTo===uid)&&String(x.due||'').slice(0,4)===String(year)).reduce((a,x)=>a+(Number(x.amount)||0),0)):C.reduce((a,c)=>a+ac(c,k),0);
   const target=adminMode||ed?teamTarget(k):empT(uid,k);
   const pct=target?achieved/target*100:0;
   const unit=U[k];
@@ -330,7 +330,7 @@ function dash(){
  });
  const employeeRows=staff.map(([id,u])=>{
   const assigned=C.filter(c=>c.assignedTo===id);
-  const cells=Object.keys(K).map(k=>{const a=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0),t=empT(id,k),p=t?a/t*100:0;return td(fmt(a)+' / '+fmt(t)+(t?' · '+Math.round(p)+'%':' · لا يوجد مستهدف'))});
+  const cells=Object.keys(K).map(k=>{const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0),a=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0)):base,t=empT(id,k),p=t?a/t*100:0;return td(fmt(a)+' / '+fmt(t)+(t?' · '+Math.round(p)+'%':' · لا يوجد مستهدف'))});
   return h('tr',{},td(u.name||u.email||'موظف','b'),...cells);
  });
  const open=Q.filter(x=>x.status!=='col'&&x.status!=='bnc').sort((a,b)=>a.due.localeCompare(b.due));
