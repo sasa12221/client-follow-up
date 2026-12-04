@@ -273,6 +273,110 @@ td{color:#24384C!important}
  .achievement-item strong{font-size:16px!important}
  .card{padding:14px!important}
 }
+
+/* ===== V10 visual system: polished banking CRM ===== */
+:root{
+ --bg:#F3F6FB;--card:#FFFFFF;--ink:#172B46;--mut:#718198;
+ --pri:#153B63;--onpri:#FFFFFF;--acc:#C5A15C;--ok:#16836F;
+ --bad:#C34B5B;--line:#E3EAF2;--soft:#F1F5FA;
+}
+body{background:radial-gradient(ellipse at 85% 0%,#E5EDF7 0,transparent 38%),var(--bg);color:var(--ink)}
+.top{background:linear-gradient(120deg,#102A46 0%,#173F68 62%,#24577F 100%);padding:18px 24px 0;box-shadow:0 10px 30px #102A4625}
+.top .in,main{max-width:1360px}
+.brand{align-items:center;gap:14px}
+.brand h1{font-size:25px;line-height:1.35}
+.brand small{color:#E5C987;font-weight:700}
+.brand .chip{background:#FFFFFF12;border-color:#FFFFFF2A;color:#F5F7FB}
+.nav{gap:6px;margin-top:20px}
+.nav button{padding:12px 16px;border:1px solid transparent;border-radius:13px 13px 0 0;color:#D6E0EC;font-size:13px}
+.nav button:hover{background:#FFFFFF12;color:#fff;box-shadow:none}
+.nav button.on{background:var(--bg);color:var(--pri);border-color:#FFFFFF30}
+main{padding:28px 24px 48px}
+.welcome{position:relative;overflow:hidden;min-height:126px;padding:24px 26px;border:1px solid #DCE5F0;border-radius:22px;background:linear-gradient(115deg,#FFFFFF 0%,#F1F6FB 72%,#E6EFF7 100%);box-shadow:0 10px 28px #183B600D}
+.welcome:after{content:"";position:absolute;left:-28px;bottom:-80px;width:210px;height:210px;border:28px solid #DCE7F2;border-radius:50%;opacity:.55;pointer-events:none}
+.welcome>div,.welcome>.year-pill{position:relative;z-index:1}
+.welcome h2{font-size:25px;color:#173A5E;letter-spacing:-.4px}
+.welcome p{font-size:13px;color:#718198}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;color:#9A793C;font-size:11px;font-weight:800}
+.eyebrow:before{content:"";width:18px;height:2px;background:var(--acc);border-radius:2px}
+.year-pill{background:#E5EDF6;border:1px solid #D5E1EE;color:#21486E;border-radius:11px;padding:9px 14px}
+.grid{gap:15px}
+.card{position:relative;border:1px solid #E4EAF2;border-radius:18px;background:var(--card);padding:19px;box-shadow:0 5px 18px #173A6009;transition:transform .2s,box-shadow .2s}
+.card:hover{box-shadow:0 9px 26px #173A6012}
+.card h3{color:#203D5D;font-size:16px;font-weight:800}
+.grid>.card{overflow:hidden}
+.grid>.card:before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,#1B4B75,#C5A15C)}
+.big{font-size:29px;font-weight:800;color:#173E66;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.lbl{font-size:12px;color:#77879C}
+.pb{height:7px;background:#E9EFF5;border-radius:20px}
+.pb i{background:linear-gradient(90deg,#1C527C,#C6A15C);border-radius:20px}
+button,input,select,textarea{border:1px solid #DCE4EE;border-radius:11px;background:#fff;color:#233A55}
+button{font-weight:700;transition:all .18s ease}
+button:hover{border-color:#9DB1C8;transform:translateY(-1px);box-shadow:0 4px 12px #173A6012}
+button.p{background:linear-gradient(135deg,#153B63,#245780);border-color:#153B63;color:#fff;box-shadow:0 4px 12px #153B6324}
+button.p:hover{background:linear-gradient(135deg,#1A4B78,#2A6590);box-shadow:0 7px 16px #153B6330}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.tools{gap:9px;margin-bottom:18px}
+.tools input,.tools select{background:#fff}
+.w{border:1px solid #E1E8F0;border-radius:16px;box-shadow:0 5px 18px #173A6008;background:#fff}
+table{border-collapse:separate;border-spacing:0;overflow:hidden}
+th{background:#F0F4F8;color:#52677F;font-weight:800}
+th:first-child{border-radius:0 10px 0 0}th:last-child{border-radius:10px 0 0 0}
+td,th{padding:13px 15px}
+tbody tr:hover td{background:#F7F9FC}
+tbody tr:last-child td{border-bottom:0}
+.chip{background:#F0F4F8;border:1px solid #E0E7EF;color:#52677F;padding:4px 11px}
+.ok{color:#13816C;font-weight:700}.mid{color:#A77724;font-weight:700}.bad{color:#C04455;font-weight:700}
+.kv div{border:1px solid #E5EBF2;background:#F5F8FB;border-radius:12px;padding:10px 12px}
+.timeline-item{border:1px solid #E4EAF2;background:#F7F9FC;border-radius:14px}
+.ov{background:#0B1C30A8;backdrop-filter:blur(7px)}
+.m{border:1px solid #E1E8F0;border-radius:22px;box-shadow:0 24px 80px #07182D55}
+.m h2{color:#183B5D;font-size:21px;font-weight:800}
+.m label{color:#62758D;font-weight:700}
+.m input,.m select,.m textarea{background:#FBFCFE}
+#v>.card{border:1px solid #E1E8F0;box-shadow:0 18px 55px #173A6015}
+#v>.card h3{color:#173B63}
+.bars{gap:9px;height:190px}
+.bc i{background:linear-gradient(180deg,#C6A15C,#1A4B75);border-radius:8px 8px 2px 2px;max-width:38px}
+.bc span{font-weight:700}
+.dash-actions button{min-height:42px}
+@media(max-width:700px){
+ body{background:#F3F6FA}
+ .top{padding:13px 13px 0}
+ .brand h1{font-size:20px}
+ .nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:space-around;gap:3px;margin:0;padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));background:#FFFFFFF2;border-top:1px solid #E0E7EF;box-shadow:0 -8px 26px #142D4818;backdrop-filter:blur(14px)}
+ .nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border-radius:12px;color:#78889C;font-size:10px;line-height:1.35;white-space:normal}
+ .nav button.on{background:#EAF1F8;color:#173F68}
+ .nav .ic{font-size:19px;margin:0}
+ main{padding:14px 11px 112px}
+ .welcome{min-height:0;padding:18px 16px;margin-bottom:15px;border-radius:17px;align-items:flex-start}
+ .welcome h2{font-size:20px;line-height:1.45}
+ .welcome p{font-size:12px;max-width:240px}
+ .year-pill{font-size:10px;padding:7px 9px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .card{padding:13px;border-radius:15px}
+ .card h3{font-size:14px}
+ .big{font-size:22px}
+ .lbl{font-size:11px}
+ .tools{gap:7px}
+ .tools button{flex:1 1 125px}
+ .tools input,.tools select{flex:1 1 100%}
+ .w{border:0;background:transparent;box-shadow:none;overflow:visible}
+ .w table{min-width:0;display:block}
+ .w thead{display:none}
+ .w tbody,.w tfoot{display:block}
+ .w tr{display:block;background:#fff;border:1px solid #E3EAF2;border-radius:15px;padding:7px 12px;margin:0 0 10px;box-shadow:0 4px 13px #173A6009}
+ .w td{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border:0;white-space:normal;font-size:12px}
+ .w td:before{content:attr(data-label);color:#7A899D;font-size:11px}
+ .w td:first-child{font-size:14px;border-bottom:1px solid #EDF1F5;margin-bottom:4px}
+ .w td:first-child:before{content:none}
+ .ov{align-items:flex-end;padding:0}
+ .m{width:100%;border-radius:22px 22px 0 0;padding:19px 15px;max-height:90dvh}
+ .bars{height:155px;gap:4px}
+ .bc span{font-size:10px}
+ .bc small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.card,button{transition:none!important;animation:none!important}}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
