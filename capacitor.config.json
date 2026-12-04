@@ -1,0 +1,11 @@
+{
+  "appId": "com.clientfollowup.crm",
+  "appName": "متابعة العملاء",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
