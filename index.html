@@ -293,7 +293,7 @@ const cnt=x=>x.kind&&x.count!==false&&x.status!=='bnc';
 const ev=(c,k,y)=>[...T.filter(t=>t.cid===c.id&&t.kind===k&&+(t.year||String(t.date||'').slice(0,4))===y).map(t=>({a:+t.amount||0,m:+String(t.date||'').slice(5,7)})),...Q.filter(x=>x.cid===c.id&&k==='c'&&cnt(x)&&x.due&&x.due<=today&&+x.due.slice(0,4)===y).map(x=>({a:+x.amount||0,m:+x.due.slice(5,7)}))];
 const ac=(c,k,y=year)=>{const gross=hv(c,k,y)+ev(c,k,y).reduce((s,e)=>s+e.a,0);if(k!=='c')return gross;const returned=Q.filter(x=>x.cid===c.id&&x.kind==='c'&&x.status==='bnc'&&x.due&&+x.due.slice(0,4)===y).reduce((n,x)=>n+(+x.amount||0),0);return Math.max(0,gross-returned)};
 const pend=(c,k,y=year)=>Q.filter(x=>x.cid===c.id&&cnt(x)&&(!k||x.kind===k)&&x.due&&x.due>today&&+x.due.slice(0,4)===y);
-const chA=k=>{if(k!=='c')return 0;const inYear=x=>x.kind==='c'&&x.due&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.due)&&+x.due.slice(0,4)===year&&x.due<=today;const counted=Q.filter(x=>inYear(x)&&cnt(x)).reduce((s,x)=>s+(Number(x.amount)||0),0);const returned=Q.filter(x=>inYear(x)&&x.status==='bnc').reduce((s,x)=>s+(Number(x.amount)||0),0);return Math.max(0,counted-returned)};
+const chA=k=>k==='c'?Q.filter(x=>x.kind==='c'&&x.count!==false&&x.status!=='bnc'&&x.due&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.due)&&+x.due.slice(0,4)===year&&(x.status==='col'||x.due<=today)).reduce((s,x)=>s+(Number(x.amount)||0),0):0;
 const tg=(c,k,y=year)=>((c.targets||{})[y]||{})[k]||0;
 const empT=(id,k,y=year)=>{const t=(((UM[id]||{}).targets||{})[y]||{}),base=+t[k]||0;return k==='c'?Math.max(0,base-(+t.cReturned||0)):base};
 const pkgAch=(id,y=year)=>P.filter(x=>x.assignedTo===id&&+String(x.date||'').slice(0,4)===y).reduce((n,x)=>n+(+x.count||0),0);
