@@ -33,6 +33,17 @@ service cloud.firestore {
       allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
       allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
     }
+    match /followups/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if canWork() && request.resource.data.by == request.auth.uid && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0 && (isManager() || request.resource.data.assignedTo == request.auth.uid) && request.resource.data.cid is string && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
+      allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','completedAt','completedBy']));
+      allow delete: if isManager();
+    }
+    match /audit/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if canWork() && request.resource.data.by == request.auth.uid && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0 && (isManager() || request.resource.data.assignedTo == request.auth.uid);
+      allow update, delete: if false;
+    }
     match /cheques/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
       allow create: if canWork() && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0 && (isManager() || request.resource.data.assignedTo == request.auth.uid) && (request.resource.data.aggregateReturn == true || (request.resource.data.cid is string && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo));
