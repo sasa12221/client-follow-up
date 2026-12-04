@@ -266,7 +266,7 @@ td{color:#24384C!important}
 }
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
-<main id="v"></main>
+<main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* ===== ضع بيانات مشروع Firebase هنا (من إعدادات المشروع > تطبيقاتك > Web) ===== */
@@ -531,7 +531,7 @@ function boot(){
   try{const sn=await ref.get();if(!sn.exists)await ref.set({email:u.email,role:'pending',name:''})}catch(e){}
   unsubs.push(ref.onSnapshot(s=>{const r=(s.data()||{}).role||'pending';adminMode=r==='admin';ed=adminMode||r==='manager';wr=ed||r==='staff';
    if(r==='pending')return gate('بانتظار الموافقة',h('p',{},'تم إنشاء حسابك ('+u.email+'). اطلب من المدير يفعّل صلاحيتك ثم حدّث الصفحة.'));
-   UM[uid]=s.data()||{};start(r)}))
+   UM[uid]=s.data()||{};start(r)},e=>{console.error('User profile listener failed',e);gate('تعذر تحميل صلاحيات الحساب',h('p',{},'لم نتمكن من قراءة ملف المستخدم من Firebase.'),h('p',{class:'bad'},(e.code||'')+' · '+(e.message||'راجع صلاحيات Firestore واتصال الإنترنت')))}))
  });
 }
 boot();
