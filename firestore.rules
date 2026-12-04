@@ -23,7 +23,7 @@ service cloud.firestore {
     }
     match /tx/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
-      allow create: if canWork() && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0 && (isManager() || request.resource.data.assignedTo == request.auth.uid) && (request.resource.data.aggregateReturn == true || (request.resource.data.cid is string && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo));
+      allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid) && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
       allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
       allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
     }
@@ -35,7 +35,7 @@ service cloud.firestore {
     }
     match /cheques/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
-      allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid) && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
+      allow create: if canWork() && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0 && (isManager() || request.resource.data.assignedTo == request.auth.uid) && (request.resource.data.aggregateReturn == true || (request.resource.data.cid is string && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo));
       allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
       allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
     }
