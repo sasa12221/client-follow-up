@@ -511,13 +511,44 @@ function arch(){
   h('p',{class:'lbl'},'أرشيف سنة '+year+(year===2026?' (إكسيل حتى أبريل + العمليات والشيكات المحسوبة)':'')+(year>2025?'':' · الإيراد متاح لسنتي 2024 و2025 فقط')),
   h('div',{class:'w'},h('table',{},th('العميل','استيراد ($)','تصدير ($)','خطابات ضمان (ج)','شيكات (ج)','إيراد استيراد','إيراد تصدير','إيراد خطابات','إيراد شيكات'),h('tbody',{},R.map(r=>h('tr',{},td(r[0],'b'),...r.slice(1).map(v=>td(z(v)))))),h('tfoot',{},h('tr',{},td('الإجمالي'),...[1,2,3,4,5,6,7,8].map(i=>td(z(sum(i)))))))));
 }
+
+let reportMonth=String(new Date().getMonth()+1).padStart(2,'0');
+function reportsView(){
+ const month=String(year)+'-'+reportMonth;
+ const staff=Object.entries(UM).filter(([id,u])=>u.role==='staff');
+ const rows=staff.map(([id,u])=>{
+  const customers=C.filter(x=>x.assignedTo===id);
+  const actual={};
+  Object.keys(K).forEach(k=>{
+   if(k==='b')actual[k]=P.filter(x=>x.assignedTo===id&&String(x.date||'').slice(0,7)===month).reduce((n,x)=>n+(+x.count||0),0);
+   else actual[k]=T.filter(x=>x.assignedTo===id&&x.kind===k&&String(x.date||'').slice(0,7)===month).reduce((n,x)=>n+(+x.amount||0),0);
+  });
+  const target=(UM[id].targets||{})[year]||{};
+  const cells=Object.keys(K).map(k=>{
+   const monthly=(+target[k]||0)/12;
+   const pct=monthly?actual[k]/monthly*100:null;
+   return {k,actual:actual[k],target:monthly,pct};
+  });
+  const newCustomers=customers.filter(x=>String(new Date(x.createdAt||0).getFullYear())+'-'+String(new Date(x.createdAt||0).getMonth()+1).padStart(2,'0')===month).length;
+  const done=F.filter(x=>x.assignedTo===id&&x.status==='done'&&String(x.completedAt?new Date(x.completedAt).toISOString().slice(0,7):x.date||'').slice(0,7)===month).length;
+  return {id,name:u.name||u.email||'موظف',customers:customers.length,newCustomers,done,cells};
+ });
+ const headers=['الموظف','العملاء الحاليون','عملاء جدد','متابعات مكتملة',...Object.keys(K).flatMap(k=>[K[k]+' محقق',K[k]+' مستهدف شهري',K[k]+' إنجاز %'])];
+ const data=rows.map(r=>[r.name,r.customers,r.newCustomers,r.done,...r.cells.flatMap(x=>[x.actual.toFixed(2),x.target.toFixed(2),x.pct===null?'غير محدد':x.pct.toFixed(1)+'%'])]);
+ const tableRows=rows.map(r=>h('tr',{},td(r.name,'b'),td(fmt(r.customers)),td(fmt(r.newCustomers)),td(fmt(r.done)),...r.cells.map(x=>td(fmt(x.actual)+' / '+fmt(x.target)+(x.pct===null?'':' · '+Math.round(x.pct)+'%'),x.pct===null?'mut':x.pct>=100?'ok':x.pct>=50?'mid':'bad'))));
+ return h('div',{},h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'تحليل الأداء'),h('h2',{},'التقارير الشهرية'),h('p',{},'مقارنة المحقق بالمستهدف الشهري لكل موظف')),h('span',{class:'directory-count'},month)),
+ h('div',{class:'tools'},h('label',{},'الشهر'),h('select',{value:reportMonth,on:{change:e=>{reportMonth=e.target.value;draw()}}},Array.from({length:12},(_,i)=>h('option',{value:String(i+1).padStart(2,'0')},'شهر '+(i+1)))),h('button',{class:'p',on:{click:()=>csv('monthly-report-'+month+'.csv',[headers,...data])}},'تصدير التقرير Excel / CSV')),
+ h('div',{class:'w'},h('table',{},th(...headers),h('tbody',{},tableRows))),
+ h('p',{class:'lbl'},'المستهدف الشهري محسوب بقسمة المستهدف السنوي على 12. العمليات المعروضة مبنية على تاريخ تسجيل العملية؛ راجع التقرير قبل اعتماده رسميًا.')
+ );
+}
 function followupsView(){
  const list=F.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const rows=list.map(x=>{const late=x.status!=='done'&&String(x.date||'').slice(0,10)<today;return h('tr',{},td(cn(x.cid),'b'),td(x.title||'متابعة'),td(({call:'مكالمة',meeting:'اجتماع',visit:'زيارة',document:'مستندات',other:'أخرى'})[x.type]||'أخرى'),td(String(x.date||'').replace('T',' ')),td(late?'متأخرة':x.status==='done'?'مكتملة':'قادمة',late?'bad':x.status==='done'?'ok':'mid'),td(who(x.by)),td(x.status==='done'?'تمت':h('button',{class:'p',on:{click:async()=>{await db.collection('followups').doc(x.id).update({status:'done',completedAt:Date.now(),completedBy:uid});await writeAudit('complete','followup',x.id,x.assignedTo,'إتمام متابعة: '+(x.title||''))}}},'إتمام')))}); 
  return h('div',{},h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'إدارة العلاقات'),h('h2',{},'مواعيد المتابعة'),h('p',{},'كل المكالمات والاجتماعات والزيارات المسجلة للعملاء')),h('span',{class:'directory-count'},list.filter(x=>x.status!=='done').length+' مفتوحة')),h('div',{class:'grid'},h('div',{class:'card'},h('span',{class:'lbl'},'متابعات مفتوحة'),h('span',{class:'big'},fmt(list.filter(x=>x.status!=='done').length))),h('div',{class:'card'},h('span',{class:'lbl'},'متابعات متأخرة'),h('span',{class:'big bad'},fmt(list.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length))),h('div',{class:'card'},h('span',{class:'lbl'},'متابعات مكتملة'),h('span',{class:'big ok'},fmt(list.filter(x=>x.status==='done').length)))),h('div',{class:'w'},h('table',{},th('العميل','عنوان المتابعة','النوع','التاريخ والوقت','الحالة','بواسطة','الإجراء'),h('tbody',{},rows))),list.length?'':h('div',{class:'empty-state'},'لا توجد مواعيد متابعة مسجلة بعد.'))}
 function auditView(){const rows=A.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,300);return h('div',{},h('div',{class:'card'},h('h3',{},'سجل التدقيق'),h('p',{class:'mut'},'سجل إضافات وتعديلات وحذف ومتابعات النظام. السجل للقراءة فقط داخل التطبيق.')),h('div',{class:'w'},h('table',{},th('التاريخ','الإجراء','النوع','التفاصيل','بواسطة'),h('tbody',{},rows.map(x=>h('tr',{},td(new Date(x.at||0).toLocaleString('ar-EG')),td(x.action),td(x.entity),td(x.summary||''),td(who(x.by))))))));}
 /* ---------- الواجهة ---------- */
-const TABS=[['dash','المتابعة',dash,'🏠'],['cust','العملاء',cust,'👥'],['followups','مواعيد المتابعة',followupsView,'📅'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
+const TABS=[['dash','المتابعة',dash,'🏠'],['cust','العملاء',cust,'👥'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
 function lab(){document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=hs[i]||''))})}
 function draw(keepFocus){
  const nv=$('#nav');nv.replaceChildren(...TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)).map(([k,n,f,ic])=>h('button',{class:k===tab?'on':'',on:{click:()=>{tab=k;q='';fs='';draw()}}},h('b',{class:'ic'},ic),h('span',{},n))));
