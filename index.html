@@ -569,6 +569,7 @@ function followupsView(){
  return h('div',{},h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'إدارة العلاقات'),h('h2',{},'مواعيد المتابعة'),h('p',{},'كل المكالمات والاجتماعات والزيارات المسجلة للعملاء')),h('span',{class:'directory-count'},list.filter(x=>x.status!=='done').length+' مفتوحة')),h('div',{class:'grid'},h('div',{class:'card'},h('span',{class:'lbl'},'متابعات مفتوحة'),h('span',{class:'big'},fmt(list.filter(x=>x.status!=='done').length))),h('div',{class:'card'},h('span',{class:'lbl'},'متابعات متأخرة'),h('span',{class:'big bad'},fmt(list.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length))),h('div',{class:'card'},h('span',{class:'lbl'},'متابعات مكتملة'),h('span',{class:'big ok'},fmt(list.filter(x=>x.status==='done').length)))),h('div',{class:'w'},h('table',{},th('العميل','عنوان المتابعة','النوع','التاريخ والوقت','الحالة','بواسطة','الإجراء'),h('tbody',{},rows))),list.length?'':h('div',{class:'empty-state'},'لا توجد مواعيد متابعة مسجلة بعد.'))}
 function collectNotifications(){
  const out=[],limit=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+ R.filter(x=>ed?x.status==='pending':x.by===uid&&x.status!=='pending').forEach(x=>out.push({type:'approval',date:new Date(x.reviewedAt||x.createdAt||Date.now()).toISOString().slice(0,10),late:ed&&x.status==='pending',title:ed?'طلب مراجعة جديد · '+(x.title||'بدون عنوان'):'تم '+(x.status==='approved'?'اعتماد':'رفض')+' طلبك · '+(x.title||'بدون عنوان'),detail:ed?'مقدم الطلب: '+who(x.by):(x.reviewNote||'راجع حالة الطلب في تبويب المراجعات')}));
  Q.filter(x=>x.due&&x.status!=='col'&&x.status!=='bnc'&&x.due<=limit).forEach(x=>out.push({type:'cheque',date:x.due,late:x.due<today,title:(x.due<today?'شيك متأخر':'شيك قريب من الاستحقاق')+' · '+(x.no||'')+' · '+cn(x.cid),detail:fmt(x.amount)+' ج'}));
  F.filter(x=>x.status!=='done').forEach(x=>{const date=String(x.date||'').slice(0,10);out.push({type:'followup',date,late:date<today,title:(date<today?'متابعة متأخرة':'متابعة قادمة')+' · '+cn(x.cid)+' · '+(x.title||'متابعة'),detail:String(x.date||'').replace('T',' ')})});
  if(ed){
@@ -580,11 +581,11 @@ function collectNotifications(){
 }
 function notificationsView(){
  const items=collectNotifications();
- const counts={cheque:items.filter(x=>x.type==='cheque').length,followup:items.filter(x=>x.type==='followup').length,target:items.filter(x=>x.type==='target').length,customer:items.filter(x=>x.type==='customer').length};
- const cards=[['إجمالي التنبيهات',items.length],['شيكات',counts.cheque],['متابعات',counts.followup]];
+ const counts={cheque:items.filter(x=>x.type==='cheque').length,followup:items.filter(x=>x.type==='followup').length,target:items.filter(x=>x.type==='target').length,customer:items.filter(x=>x.type==='customer').length,approval:items.filter(x=>x.type==='approval').length};
+ const cards=[['إجمالي التنبيهات',items.length],['شيكات',counts.cheque],['متابعات',counts.followup],['طلبات المراجعة',counts.approval]];
  if(ed)cards.push(['مستهدفات',counts.target],['عملاء بلا موعد',counts.customer]);
  const summary=h('div',{class:'grid'},cards.map(x=>h('div',{class:'card'},h('span',{class:'lbl'},x[0]),h('span',{class:'big'},fmt(x[1])))));
- const rows=items.map(x=>h('tr',{},td(({cheque:'شيك',followup:'متابعة',target:'مستهدف',customer:'عميل'})[x.type]||'تنبيه','b'),td(x.title+(x.detail?' · '+x.detail:'')),td(x.date),td(x.late?'عاجل':'للمراجعة',x.late?'bad':'mid')));
+ const rows=items.map(x=>h('tr',{},td(({cheque:'شيك',followup:'متابعة',target:'مستهدف',customer:'عميل',approval:'مراجعة إدارية'})[x.type]||'تنبيه','b'),td(x.title+(x.detail?' · '+x.detail:'')),td(x.date),td(x.late?'عاجل':'للمراجعة',x.late?'bad':'mid')));
  const table=items.length?h('div',{class:'w'},h('table',{},th('نوع التنبيه','التفاصيل','التاريخ','الأولوية'),h('tbody',{},rows))):h('div',{class:'empty-state'},'لا توجد تنبيهات حاليًا');
  return h('div',{},h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'مركز الإشعارات'),h('h2',{},'التنبيهات'),h('p',{},'تتحدث تلقائيًا مع وصول تغييرات البيانات من Firebase')),h('span',{class:'directory-count'},items.length+' تنبيه')),summary,table);
 }
