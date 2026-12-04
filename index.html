@@ -296,7 +296,7 @@ window.addEventListener('unhandledrejection',e=>{const v=document.querySelector(
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(x==='class')e.className=v;else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c))});return e};
 const K={i:'استيراد',e:'تصدير',l:'خطابات ضمان',c:'شيكات',b:'حسابات جديدة',d:'ودائع',p:'المدفوعات',v:'كريديت'},U={i:'$',e:'$',l:'ج',c:'ج',b:'عدد',d:'ج',p:'ج',v:'عدد'},S={rec:['مستلم','mut'],dep:['مودع بالبنك','mid'],col:['محصل','ok'],bnc:['مرتد','bad']};
 const fmt=n=>Math.round(n||0).toLocaleString('en-US'),z=n=>n?fmt(n):'–',yy=y=>String(y).slice(2),today=(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})();
-let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],P=[],F=[],A=[],year=new Date().getFullYear(),tab='dash',q='',fs='',ck='i';
+let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],P=[],F=[],A=[],R=[],year=new Date().getFullYear(),tab='dash',q='',fs='',ck='i';
 const hv=(c,k,y)=>((c.hist||{})[k+yy(y)])||0;
 const cnt=x=>x.kind&&x.count!==false&&x.status!=='bnc';
 const ev=(c,k,y)=>[...T.filter(t=>t.cid===c.id&&t.kind===k&&+(t.year||String(t.date||'').slice(0,4))===y).map(t=>({a:+t.amount||0,m:+String(t.date||'').slice(5,7)})),...Q.filter(x=>x.cid===c.id&&k==='c'&&cnt(x)&&x.due&&x.due<=today&&+x.due.slice(0,4)===y).map(x=>({a:+x.amount||0,m:+x.due.slice(5,7)}))];
@@ -320,6 +320,26 @@ const sumU=l=>Object.keys(K).map(k=>[k,l.filter(x=>x.kind===k).reduce((s,x)=>s+(
 function csv(name,rows){const d='\ufeff'+rows.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=h('a',{href:URL.createObjectURL(new Blob([d],{type:'text/csv'})),download:name});document.body.append(a);a.click();a.remove()}
 function modal(title,...k){const o=h('div',{class:'ov',on:{click:e=>{if(e.target===o)o.remove()}}},h('div',{class:'m'},h('h2',{},title),...k));document.body.append(o);names();lab();return o}
 let auditWarned=false;async function writeAudit(action,entity,entityId,assignedTo,summary){if(!db||!uid||!assignedTo)return;const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);try{await db.collection('audit').doc(id).set({action,entity,entityId:String(entityId||''),assignedTo,summary:String(summary||'').slice(0,240),by:uid,at:Date.now()})}catch(e){console.error('Audit write failed',e);if(!auditWarned){auditWarned=true;alert('تم تنفيذ العملية، لكن سجل التدقيق لم يُحفظ. يجب نشر قواعد Firestore الخاصة بـ V10 أولاً.')}}}
+function approvalRequest(){
+ const o=modal('طلب مراجعة إدارية',h('p',{class:'lbl'},'الطلب للمراجعة فقط ولا يغيّر العمليات المسجلة.'),h('label',{},'نوع الطلب'),sel('arType',[['operation','مراجعة عملية'],['customer','مراجعة عميل'],['cheque','مراجعة شيك'],['data','تصحيح بيانات'],['other','أخرى']]),...inp('عنوان الطلب','arTitle'),...inp('التفاصيل والمبررات','arDetails'),h('label',{},'العميل المرتبط (اختياري)'),sel('arCustomer',[['','بدون عميل'],...C.map(c=>[c.id,c.name])]),h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{
+ const title=val(o,'arTitle').trim(),details=val(o,'arDetails').trim();if(!title||!details){alert('اكتب عنوان الطلب والتفاصيل');return}
+ const id='r'+Date.now().toString(36);
+ try{await db.collection('approvalRequests').doc(id).set({type:val(o,'arType'),title,details,cid:val(o,'arCustomer')||'',by:uid,assignedTo:uid,status:'pending',createdAt:Date.now()});await writeAudit('create','approval_request',id,uid,'طلب مراجعة: '+title);o.remove()}
+ catch(e){alert('تعذر إرسال الطلب: '+(e.message||e.code))}
+}}},'إرسال للمدير'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+}
+function reviewApproval(id,status){
+ const x=R.find(a=>a.id===id);if(!x||!ed)return;
+ const o=modal(status==='approved'?'اعتماد الطلب':'رفض الطلب',h('p',{},x.title),h('p',{class:'lbl'},x.details),...inp('ملاحظة المدير (مطلوبة)','reviewNote'),h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{
+ const note=val(o,'reviewNote').trim();if(!note){alert('اكتب ملاحظة القرار');return}
+ try{await db.collection('approvalRequests').doc(id).update({status,reviewNote:note,reviewedBy:uid,reviewedAt:Date.now()});await writeAudit(status==='approved'?'approve':'reject','approval_request',id,x.assignedTo,(status==='approved'?'اعتماد: ':'رفض: ')+x.title+' — '+note);o.remove()}
+ catch(e){alert('تعذر حفظ القرار: '+(e.message||e.code))}
+}}},'تأكيد القرار'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+}
+function approvalsView(){
+ const rows=R.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).filter(x=>ed||x.by===uid);
+ return h('div',{},h('div',{class:'card'},h('h3',{},'طلبات المراجعة والاعتماد'),h('p',{class:'mut'},ed?'راجع الطلبات واتخذ قرارًا موثقًا.':'أرسل طلبًا للمدير وتابع حالة المراجعة.'),!ed?h('button',{class:'p',on:{click:approvalRequest}},'＋ طلب مراجعة جديد'):null),h('div',{class:'w'},h('table',{},th('التاريخ','مقدم الطلب','العنوان','التفاصيل','الحالة','الإجراء'),h('tbody',{},rows.map(x=>h('tr',{},td(new Date(x.createdAt||0).toLocaleString('ar-EG')),td(who(x.by)),td(x.title),td(x.details),td(x.status==='pending'?'قيد المراجعة':x.status==='approved'?'تم الاعتماد':'مرفوض'),td(ed&&x.status==='pending'?h('div',{class:'row'},h('button',{class:'p',on:{click:()=>reviewApproval(x.id,'approved')}},'اعتماد'),h('button',{on:{click:()=>reviewApproval(x.id,'rejected')}},'رفض')):x.reviewNote||'—')))))));
+}
 function addFollowup(cid){const c=C.find(x=>x.id===cid);if(!c)return;const o=modal('موعد متابعة جديد · '+c.name,...inp('عنوان المتابعة','fuTitle'),...inp('تاريخ ووقت المتابعة','fuDate',{type:'datetime-local'}),h('label',{},'نوع المتابعة'),sel('fuType',[['call','مكالمة'],['meeting','اجتماع'],['visit','زيارة'],['document','مستندات'],['other','أخرى']]),...inp('ملاحظات','fuNote'),h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{const title=val(o,'fuTitle').trim(),date=val(o,'fuDate'),id='f'+Date.now().toString(36);if(!title||!date){alert('اكتب عنوان المتابعة وحدد موعدها');return}await db.collection('followups').doc(id).set({cid:c.id,assignedTo:c.assignedTo,title,date,type:val(o,'fuType'),note:val(o,'fuNote'),status:'open',by:uid,at:Date.now()});await writeAudit('create','followup',id,c.assignedTo,'إضافة متابعة: '+title);o.remove()} }},'حفظ الموعد'),h('button',{on:{click:()=>o.remove()}},'إلغاء')))}
 function editCustomerProfile(c){if(!ed)return;const f=c.info||{},o=modal('تحديث ملف العميل · '+c.name,...inp('اسم جهة الاتصال','pContact',{value:f.contactName||''}),...inp('هاتف العمل','pPhone',{value:f.phone||''}),...inp('البريد الإلكتروني للعمل','pEmail',{type:'email',value:f.email||''}),...inp('الفرع','pBranch',{value:f.home||''}),...inp('التصنيف','pCat',{value:f.cat||''}),...inp('شريحة العميل','pShare',{value:f.share||''}),...inp('ملاحظات عامة','pNotes',{value:f.notes||''}),h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{const info={...f,contactName:val(o,'pContact').trim(),phone:val(o,'pPhone').trim(),email:val(o,'pEmail').trim(),home:val(o,'pBranch').trim(),cat:val(o,'pCat').trim(),share:val(o,'pShare').trim(),notes:val(o,'pNotes').trim()};await db.collection('customers').doc(c.id).update({info});await writeAudit('update','customer',c.id,c.assignedTo,'تحديث بيانات ملف العميل');o.remove();detail(c.id)} }},'حفظ الملف'),h('button',{on:{click:()=>o.remove()}},'إلغاء')))}
 const inp=(l,id,a={})=>[h('label',{for:id},l),h('input',Object.assign({id},a))];
@@ -570,10 +590,10 @@ function notificationsView(){
 }
 function auditView(){const rows=A.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,300);return h('div',{},h('div',{class:'card'},h('h3',{},'سجل التدقيق'),h('p',{class:'mut'},'سجل إضافات وتعديلات وحذف ومتابعات النظام. السجل للقراءة فقط داخل التطبيق.')),h('div',{class:'w'},h('table',{},th('التاريخ','الإجراء','النوع','التفاصيل','بواسطة'),h('tbody',{},rows.map(x=>h('tr',{},td(new Date(x.at||0).toLocaleString('ar-EG')),td(x.action),td(x.entity),td(x.summary||''),td(who(x.by))))))));}
 /* ---------- الواجهة ---------- */
-const TABS=[['dash','المتابعة',dash,'🏠'],['cust','العملاء',cust,'👥'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
+const TABS=[['approvals','المراجعات',approvalsView,'⚖️'],['dash','المتابعة',dash,'🏠'],['cust','العملاء',cust,'👥'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
 function lab(){document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=hs[i]||''))})}
 function draw(keepFocus){
- const nv=$('#nav');nv.replaceChildren(...TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)&&(t[0]!=='reports'||ed)).map(([k,n,f,ic])=>h('button',{class:k===tab?'on':'',on:{click:()=>{tab=k;q='';fs='';draw()}}},h('b',{class:'ic'},ic),h('span',{},k==='alerts'?n+' ('+collectNotifications().length+')':n))));
+ const nv=$('#nav');nv.replaceChildren(...TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)&&(t[0]!=='reports'||ed)&&(t[0]!=='approvals'||wr)).map(([k,n,f,ic])=>h('button',{class:k===tab?'on':'',on:{click:()=>{tab=k;q='';fs='';draw()}}},h('b',{class:'ic'},ic),h('span',{},k==='alerts'?n+' ('+collectNotifications().length+')':n))));
  const act=document.activeElement,id=act&&act.tagName==='INPUT'&&keepFocus?act.placeholder:null;
  $('#v').replaceChildren(TABS.find(t=>t[0]===tab)[2]());names();lab();
  if(id){const n=[...document.querySelectorAll('#v input')].find(i=>i.placeholder===id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
@@ -612,6 +632,7 @@ function start(r){
   let ref=db.collection(n);if(scoped)ref=ref.where('assignedTo','==',scoped);
   unsubs.push(ref.onSnapshot(s=>{f(s);draw(true)},e=>{console.error('Firestore '+n,e);gate('تعذر تحميل البيانات',h('p',{},'راجع قواعد Firestore وتأكد أن كل سجل مرتبط بموظف مسؤول.'))}));
  }
+ let approvalRef=db.collection('approvalRequests');if(scoped)approvalRef=approvalRef.where('by','==',uid);unsubs.push(approvalRef.onSnapshot(s=>{R=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='approvals')draw(true)},e=>console.error('Approval requests:',e)));
  let auditRef=db.collection('audit');if(scoped)auditRef=auditRef.where('assignedTo','==',uid);unsubs.push(auditRef.onSnapshot(s=>{A=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='audit')draw(true)},e=>console.error('Audit log:',e)));
  if(ed)unsubs.push(db.collection('users').onSnapshot(s=>{UM={};s.docs.forEach(d=>UM[d.id]=d.data());draw(true)},e=>console.error(e)));else unsubs.push(db.collection('users').doc(uid).onSnapshot(s=>{if(s.exists)UM[uid]=s.data();draw(true)},e=>console.error(e)));
  draw();
@@ -623,7 +644,7 @@ function boot(){
  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
  $('#out').onclick=()=>auth.signOut();
  auth.onAuthStateChanged(async u=>{
-  unsubs.forEach(f=>f());unsubs=[];started='';C=[];T=[];Q=[];P=[];F=[];A=[];UM={};
+  unsubs.forEach(f=>f());unsubs=[];started='';C=[];T=[];Q=[];P=[];F=[];A=[];R=[];UM={};
   if(!u){uid='';ed=wr=false;return authScreen()}
   uid=u.uid;const ref=db.collection('users').doc(uid);
   try{const sn=await ref.get();if(!sn.exists)await ref.set({email:u.email,role:'pending',name:''})}catch(e){}
