@@ -385,6 +385,8 @@ tbody tr:last-child td{border-bottom:0}
 .ov{z-index:50!important;align-items:center!important;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))!important}
 .ov .m{width:min(680px,100%);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding:18px!important;margin:auto}
 @media(max-width:700px){.ov{align-items:flex-end!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important}.ov .m{width:100%!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px)!important;border-radius:20px 20px 0 0!important;padding:16px 14px calc(22px + env(safe-area-inset-bottom))!important}.modal-head{top:-16px}.modal-close{position:relative;z-index:3}.ov .m .row{padding-bottom:4px}.ov .m button{max-width:100%}}
+
+.employee-score{min-width:150px;display:flex;flex-direction:column;gap:6px}.employee-score .pb{height:8px;margin:0}.employee-score .row{gap:8px;align-items:center}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -461,25 +463,28 @@ function dash(){
  const leaderboard=staff.map(([id,u])=>{
   const assigned=C.filter(x=>x.assignedTo===id);
   const targets=Object.keys(K).map(k=>{
-   const actual=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0);
+   const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0);
+   const actual=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0)):base;
    const target=empT(id,k);
    return target?actual/target*100:null;
   }).filter(x=>x!==null);
   const score=targets.length?targets.reduce((n,x)=>n+x,0)/targets.length:null;
+  const rating=score===null?'غير محدد':score>=100?'ممتاز':score>=85?'جيد جدًا':score>=70?'جيد':score>=50?'مقبول':'يحتاج تحسين';
   const fu=F.filter(x=>x.assignedTo===id);
   const done=fu.filter(x=>x.status==='done').length;
   const late=fu.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length;
   const acts=T.filter(x=>x.assignedTo===id&&x.kind!=='b'&&String(x.date||'').slice(0,4)===String(year)).length+P.filter(x=>x.assignedTo===id&&String(x.date||'').slice(0,4)===String(year)).length;
-  return {id,name:u.name||u.email||'موظف',customers:assigned.length,score,done,late,acts};
+  return {id,name:u.name||u.email||'موظف',customers:assigned.length,score,rating,done,late,acts};
  }).sort((a,b)=>(b.score??-1)-(a.score??-1));
- const leaderboardRows=leaderboard.map((x,i)=>h('tr',{},
-  td('#'+(i+1),'b'),td(x.name,'b'),
-  td(x.score===null?'لا توجد مستهدفات':Math.round(x.score)+'%',x.score===null?'mut':x.score>=100?'ok':x.score>=50?'mid':'bad'),
-  td(fmt(x.customers)),td(fmt(x.done)),td(fmt(x.late),x.late?'bad':''),td(fmt(x.acts))
- ));
+ const leaderboardRows=leaderboard.map((x,i)=>{
+  const color=x.score===null?'mut':x.score>=100?'ok':x.score>=70?'mid':'bad';
+  const indicator=x.score===null?h('span',{class:'mut'},'لم تحدد مستهدفات'):h('div',{class:'employee-score'},h('div',{class:'row sb'},h('b',{},Math.round(x.score)+'%'),h('span',{class:'chip '+color},x.rating)),h('div',{class:'pb'},h('i',{style:'width:'+Math.min(100,Math.max(0,x.score))+'%'})));
+  return h('tr',{},td('#'+(i+1),'b'),td(x.name,'b'),td(indicator),td(fmt(x.customers)),td(fmt(x.done)),td(fmt(x.late),x.late?'bad':''),td(fmt(x.acts)));
+ });
  const leaderboardView=h('div',{class:'card'},
-  h('div',{class:'row sb'},h('div',{},h('h3',{},'ترتيب أداء الموظفين'),h('p',{class:'lbl'},'متوسط نسبة تحقيق المستهدفات المحددة · '+year)),h('span',{class:'chip'},leaderboard.length+' موظف')),
-  leaderboard.length?h('div',{class:'w'},h('table',{},th('الترتيب','الموظف','تحقيق المستهدفات','العملاء','المتابعات المكتملة','متأخرة','العمليات'),h('tbody',{},leaderboardRows))):h('p',{class:'mut'},'لا يوجد موظفون مسجلون ضمن الفريق.')
+  h('div',{class:'row sb'},h('div',{},h('h3',{},'تقييم الأداء الإجمالي للموظفين'),h('p',{class:'lbl'},'متوسط نسب تحقيق المستهدفات المحددة لكل المنتجات · '+year)),h('span',{class:'chip'},leaderboard.length+' موظف')),
+  leaderboard.length?h('div',{class:'w'},h('table',{},th('الترتيب','الموظف','الإنجاز الإجمالي والتقييم','العملاء','المتابعات المكتملة','متأخرة','العمليات'),h('tbody',{},leaderboardRows))):h('p',{class:'mut'},'لا يوجد موظفون مسجلون ضمن الفريق.'),
+  h('p',{class:'lbl'},'طريقة الحساب: متوسط نسبة إنجاز كل منتج له مستهدف محدد فقط، حتى لا نجمع مبالغ بعملات ووحدات مختلفة. 100% فأكثر ممتاز، 85–99% جيد جدًا، 70–84% جيد، 50–69% مقبول، وأقل من 50% يحتاج تحسين.')
  );
  const open=Q.filter(x=>x.status!=='col'&&x.status!=='bnc').sort((a,b)=>a.due.localeCompare(b.due));
  const lim=new Date(Date.now()+30*864e5).toISOString().slice(0,10),soon=open.filter(x=>x.due<=lim).slice(0,6),od=open.filter(x=>x.due<today).length;
