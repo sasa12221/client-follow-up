@@ -291,7 +291,7 @@ let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],P=[],year=new Date().getFu
 const hv=(c,k,y)=>((c.hist||{})[k+yy(y)])||0;
 const cnt=x=>x.kind&&x.count!==false&&x.status!=='bnc';
 const ev=(c,k,y)=>[...T.filter(t=>t.cid===c.id&&t.kind===k&&+(t.year||String(t.date||'').slice(0,4))===y).map(t=>({a:+t.amount||0,m:+String(t.date||'').slice(5,7)})),...Q.filter(x=>x.cid===c.id&&k==='c'&&cnt(x)&&x.due&&x.due<=today&&+x.due.slice(0,4)===y).map(x=>({a:+x.amount||0,m:+x.due.slice(5,7)}))];
-const ac=(c,k,y=year)=>hv(c,k,y)+ev(c,k,y).reduce((s,e)=>s+e.a,0);
+const ac=(c,k,y=year)=>{const gross=hv(c,k,y)+ev(c,k,y).reduce((s,e)=>s+e.a,0);if(k!=='c')return gross;const returned=Q.filter(x=>x.cid===c.id&&x.kind==='c'&&x.status==='bnc'&&x.due&&+x.due.slice(0,4)===y).reduce((n,x)=>n+(+x.amount||0),0);return Math.max(0,gross-returned)};
 const pend=(c,k,y=year)=>Q.filter(x=>x.cid===c.id&&cnt(x)&&(!k||x.kind===k)&&x.due&&x.due>today&&+x.due.slice(0,4)===y);
 const chA=k=>k==='c'?Q.filter(x=>cnt(x)&&x.due<=today&&+x.due.slice(0,4)===year).reduce((s,x)=>s+(+x.amount||0),0):0;
 const tg=(c,k,y=year)=>((c.targets||{})[y]||{})[k]||0;
