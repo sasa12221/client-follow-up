@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "نظام متابعة العملاء",
+  "short_name": "متابعة العملاء",
+  "description": "نظام متابعة العملاء وإدارة علاقات العملاء",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F1EC",
+  "theme_color": "#14213D",
+  "icons": [
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
