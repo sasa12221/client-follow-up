@@ -133,6 +133,53 @@ button,input,select{border-radius:12px;min-height:42px}button{font-weight:700}bu
 .big{font-size:29px;color:#183D65}.lbl{color:#73839A}.pb{height:7px;background:#E9EEF5}.pb i{background:linear-gradient(90deg,#28547F,#C6A15B)}
 .w{border:1px solid #E4EAF2;border-radius:17px;box-shadow:0 5px 18px #19395708}th{background:#F1F5FA;color:#53677F}td,th{padding:13px 15px}
 @media(max-width:700px){.top{padding:13px 13px 0}.brand{gap:8px}.brand h1{font-size:19px}.brand small{font-size:10px}.brand .row{gap:5px!important}.top select,.top #out{font-size:12px;min-height:36px;padding:4px 8px}.nav{gap:3px;padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px))}.nav button{font-size:10px;padding:6px 3px}.nav .ic{font-size:18px}main{padding:14px 11px 102px}.welcome{padding:16px 14px;border-radius:16px;margin-bottom:14px;align-items:flex-start}.welcome h2{font-size:18px}.welcome p{font-size:11px}.year-pill{font-size:10px;padding:6px 8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:13px;border-radius:15px}.big{font-size:22px}.dash-actions{display:grid;grid-template-columns:1fr 1fr}.dash-actions button{font-size:12px;padding:7px 5px}.w{border:0;box-shadow:none;background:transparent}.w tr{background:#fff;border:1px solid #E4EAF2;border-radius:14px;margin-bottom:9px;padding:8px 12px;box-shadow:0 3px 12px #19395708}.w td{font-size:12px;padding:6px 0}.w td:first-child{font-size:14px}.m{border-radius:20px 20px 0 0}}
+
+/* Institutional banking UI: high contrast, restrained and practical */
+:root{
+ --bg:#F3F5F7;--card:#FFFFFF;--ink:#172536;--mut:#526273;
+ --pri:#183A5A;--onpri:#FFFFFF;--acc:#A88A4A;--ok:#176B52;
+ --bad:#A8323E;--line:#D7DEE6;--soft:#E9EEF3;color-scheme:light
+}
+html,body{background:#F3F5F7!important;color:#172536!important}
+body{font-family:Arial,"Tahoma",sans-serif!important;line-height:1.55}
+main{background:#F3F5F7!important;color:#172536!important}
+.top{background:#183A5A!important;box-shadow:none!important;border-bottom:3px solid #A88A4A!important}
+.brand h1,.top .brand h1,.top .brand{color:#FFFFFF!important}
+.brand small,.top .brand small{color:#E6D8B7!important}
+.top select,.top #out{background:#244967!important;color:#FFFFFF!important;border:1px solid #7890A5!important}
+.nav{background:#183A5A!important}
+.nav button{color:#EAF0F5!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.nav button.on{color:#183A5A!important;background:#F3F5F7!important;border:1px solid #D7DEE6!important}
+.welcome{background:#FFFFFF!important;border:1px solid #D7DEE6!important;box-shadow:0 2px 7px #1725360A!important;border-radius:10px!important}
+.welcome h2,.welcome p,.welcome .eyebrow{color:#24384C!important}
+.welcome p{color:#526273!important}
+.eyebrow{font-weight:700!important}
+.year-pill{background:#E9EEF3!important;color:#24384C!important;border:1px solid #D7DEE6!important}
+.card,.w,.panel,.box{background:#FFFFFF!important;border:1px solid #D7DEE6!important;box-shadow:0 2px 7px #1725360A!important;border-radius:10px!important;color:#172536!important}
+.card h3,.card h2,.card h4,.card p,.card label,.card strong,
+.w h3,.w h2,.w h4,.w p,.w label,.w strong{color:#24384C!important}
+.big{color:#183A5A!important}
+.lbl,.mut,.muted,.hint,.sub{color:#526273!important}
+th{background:#E9EEF3!important;color:#24384C!important;border-color:#D7DEE6!important}
+td{color:#24384C!important;border-color:#D7DEE6!important}
+tr.r:hover td{background:#F3F5F7!important}
+input,select,textarea{background:#FFFFFF!important;color:#172536!important;border:1px solid #AAB6C2!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#687887!important;opacity:1!important}
+button{box-shadow:none!important}
+button.p{background:#183A5A!important;color:#FFFFFF!important;border:1px solid #183A5A!important}
+button:not(.p){color:#24384C}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #A88A4A!important;outline-offset:2px}
+.chip{background:#E9EEF3!important;color:#24384C!important;border:1px solid #D7DEE6!important}
+.pb{background:#E1E6EB!important}.pb i{background:#315D7E!important}
+.m{background:#FFFFFF!important;color:#172536!important;border:1px solid #D7DEE6!important;box-shadow:0 12px 38px #17253625!important}
+.m h2,.m h3,.m p,.m label,.m span{color:#24384C}
+@media(max-width:700px){
+ .top{background:#183A5A!important}
+ .welcome{padding:14px!important}
+ .card{border-radius:9px!important}
+ .w tr{background:#FFFFFF!important;border:1px solid #D7DEE6!important;box-shadow:none!important}
+ .w td{color:#24384C!important}
+}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"></main>
