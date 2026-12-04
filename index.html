@@ -180,6 +180,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .w tr{background:#FFFFFF!important;border:1px solid #D7DEE6!important;box-shadow:none!important}
  .w td{color:#24384C!important}
 }
+/* Customer directory and achieved detail */
+.customer-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.customer-search{min-width:220px;flex:1}
+.customer-list{display:flex;flex-direction:column;gap:8px}
+.customer-row{width:100%;display:flex;align-items:center;gap:13px;text-align:right;background:#fff!important;border:1px solid #D7DEE6!important;border-radius:10px!important;padding:14px 16px!important;color:#172536!important;min-height:72px}
+.customer-row:hover{background:#F7F9FB!important;border-color:#AAB8C6!important}
+.customer-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#E9EEF3;color:#183A5A;font-size:18px;font-weight:800}
+.customer-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.customer-main strong{font-size:15px;color:#172536!important}
+.customer-main small{font-size:11px;color:#526273!important}
+.customer-open{color:#315D7E!important;font-size:12px;font-weight:700;white-space:nowrap}
+.customer-achievement{background:#F7F9FB;border:1px solid #D7DEE6;border-radius:10px;padding:14px;margin:12px 0}
+.customer-achievement h3{margin:0;color:#183A5A!important}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.achievement-item{background:#fff;border:1px solid #D7DEE6;border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:5px}
+.achievement-item small{color:#526273!important;font-size:11px}
+.achievement-item strong{color:#183A5A!important;font-size:17px}
+.empty-state{background:#fff;border:1px dashed #AAB6C2;border-radius:10px;padding:28px;text-align:center;color:#526273}
+@media(max-width:600px){.customer-tools{display:grid;grid-template-columns:1fr 1fr}.customer-tools input{grid-column:1/-1;min-width:0}.customer-row{padding:12px!important;gap:10px}.customer-avatar{width:38px;height:38px;flex-basis:38px}.customer-main strong{font-size:14px}.customer-open{font-size:11px}.achievement-item strong{font-size:15px}}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"></main>
@@ -297,12 +316,16 @@ async function importExcelData(){
 
 /* ---------- العملاء ---------- */
 function cust(){
- const L=srt(C).filter(c=>(c.name||'').includes(q));
- const customerProducts=Object.keys(K).filter(k=>k!=='b');
+ const L=srt(C).filter(c=>(c.name||'').toLowerCase().includes(q.toLowerCase()));
  const importButton=ed?h('button',{on:{click:importExcelData}},'استيراد من Excel'):null;
- const rows=L.map(c=>h('tr',{class:'r',on:{click:()=>detail(c.id)}},td(c.name,'b'),...customerProducts.map(k=>td(fmt(ac(c,k))+(k==='i'||k==='e'?' $':' ج'))),td(pend(c).length?pend(c).length+' شيك آجل':'–','mut')));
- return h('div',{},h('div',{class:'tools'},importButton,ed?h('button',{class:'p',on:{click:addCustomer}},'+ عميل جديد'):null,wr?h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'):null,wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'):null,h('input',{placeholder:'بحث باسم العميل',value:q,on:{input:e=>{q=e.target.value;draw(true)}}})),
- h('div',{class:'w'},h('table',{},th('العميل','استيراد ($)','تصدير ($)','خطابات ضمان (ج)','الشيكات (ج)','شيكات آجلة قادمة'),h('tbody',{},rows))),C.length?'':h('p',{class:'mut'},'لا يوجد عملاء بعد.'));
+ const cards=L.map(c=>h('button',{class:'customer-row',on:{click:()=>detail(c.id)}},
+  h('span',{class:'customer-avatar'},(c.name||'ع').trim().slice(0,1)),
+  h('span',{class:'customer-main'},h('strong',{},c.name||'عميل بدون اسم'),h('small',{},(UM[c.assignedTo]?.name||UM[c.assignedTo]?.email||c.assignedName||'')+(pend(c).length?' · '+pend(c).length+' شيك آجل':''))),
+  h('span',{class:'customer-open'},'عرض المحقق  ›')));
+ return h('div',{class:'customers-page'},
+  h('div',{class:'tools customer-tools'},importButton,ed?h('button',{class:'p',on:{click:addCustomer}},'+ عميل جديد'):null,wr?h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'):null,wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'):null,
+   h('input',{class:'customer-search',placeholder:'ابحث باسم العميل',value:q,on:{input:e=>{q=e.target.value;draw(true)}}})),
+  h('div',{class:'customer-list'},cards.length?cards:h('div',{class:'empty-state'},C.length?'لا توجد نتائج مطابقة للبحث':'لا يوجد عملاء مسجلون بعد.')));
 }
 function addCustomer(){
  const ass=assignSelect('ass','');
@@ -319,8 +342,9 @@ function detail(id){
  const c=C.find(x=>x.id===id);if(!c)return;const f=c.info||{},ic=c.income||{};
  const ts=T.filter(t=>t.cid===id&&t.kind!=='b'&&t.year===year).sort((a,b)=>b.date.localeCompare(a.date)),cq=Q.filter(x=>x.cid===id);
  const kv=[['الفرع',f.home],['فرع الاستيراد',f.ib],['التصنيف',f.cat],['الكود',f.code],['Customer rank',f.rank],['شريحة السوق',f.share],['متعثر',f.fail?fmt(f.fail):'']].filter(x=>x[1]);
+ const achieved=h('section',{class:'customer-achievement'},h('h3',{},'المحقق خلال '+year),h('div',{class:'achievement-grid'},Object.entries(K).filter(([k])=>k!=='b').map(([k,n])=>h('div',{class:'achievement-item'},h('small',{},n),h('strong',{},fmt(ac(c,k))+' '+U[k])))));
  const yrs=[2023,2024,2025,2026];
- const o=modal(c.name,kv.length?h('div',{class:'kv'},kv.map(([a,b])=>h('div',{},h('span',{class:'lbl'},a),h('b',{},b)))):null,
+ const o=modal(c.name,achieved,kv.length?h('div',{class:'kv'},kv.map(([a,b])=>h('div',{},h('span',{class:'lbl'},a),h('b',{},b)))):null,
  h('h3',{},'الأرشيف السنوي'),h('div',{class:'w'},h('table',{},th('المنتج',...yrs.map(y=>y===2026?'2026 (4 شهور+)':y),'إيراد 2024','إيراد 2025'),h('tbody',{},Object.entries(K).filter(([k])=>k!=='b').map(([k,n])=>h('tr',{},td(n+' ('+U[k]+')','b'),...yrs.map(y=>td(z(ac(c,k,y)))),td(z(ic[k+'24'])),td(z(ic[k+'25']))))))),
  ed?h('div',{},h('h3',{},'الموظف المسؤول عن العميل'),assignSelect('newAss',c.assignedTo)):null,
  h('div',{class:'row'},ed?h('button',{class:'p',on:{click:async()=>{const aid=val(o,'newAss');if(aid){const au=UM[aid]||{};const update={assignedTo:aid,assignedName:au.name||au.email||''};if(aid!==c.assignedTo){const related=[...T.filter(x=>x.cid===id),...cq];for(let i=0;i<related.length;i+=450){const batch=db.batch();related.slice(i,i+450).forEach(x=>batch.update(db.collection(T.some(t=>t.id===x.id)?'tx':'cheques').doc(x.id),{assignedTo:aid}));await batch.commit()}}await db.collection('customers').doc(id).update(update)}o.remove()} }},'حفظ التعديل'):null,wr?h('button',{on:{click:()=>{o.remove();addTx(id)}}},'+ عملية'):null,wr?h('button',{on:{click:()=>{o.remove();addChq(id)}}},'+ شيك مستقل'):null),
