@@ -286,7 +286,7 @@ window.addEventListener('unhandledrejection',e=>{const v=document.querySelector(
 
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(x==='class')e.className=v;else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c))});return e};
 const K={i:'استيراد',e:'تصدير',l:'خطابات ضمان',c:'شيكات',b:'حسابات جديدة',d:'ودائع',p:'المدفوعات',v:'كريديت'},U={i:'$',e:'$',l:'ج',c:'ج',b:'عدد',d:'ج',p:'ج',v:'عدد'},S={rec:['مستلم','mut'],dep:['مودع بالبنك','mid'],col:['محصل','ok'],bnc:['مرتد','bad']};
-const fmt=n=>Math.round(n||0).toLocaleString('en-US'),z=n=>n?fmt(n):'–',yy=y=>String(y).slice(2),today=new Date().toISOString().slice(0,10);
+const fmt=n=>Math.round(n||0).toLocaleString('en-US'),z=n=>n?fmt(n):'–',yy=y=>String(y).slice(2),today=(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})();
 let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],P=[],year=new Date().getFullYear(),tab='dash',q='',fs='',ck='i';
 const hv=(c,k,y)=>((c.hist||{})[k+yy(y)])||0;
 const cnt=x=>x.kind&&x.count!==false&&x.status!=='bnc';
@@ -295,7 +295,7 @@ const ac=(c,k,y=year)=>hv(c,k,y)+ev(c,k,y).reduce((s,e)=>s+e.a,0);
 const pend=(c,k,y=year)=>Q.filter(x=>x.cid===c.id&&cnt(x)&&(!k||x.kind===k)&&x.due&&x.due>today&&+x.due.slice(0,4)===y);
 const chA=k=>k==='c'?Q.filter(x=>cnt(x)&&x.due<=today&&+x.due.slice(0,4)===year).reduce((s,x)=>s+(+x.amount||0),0):0;
 const tg=(c,k,y=year)=>((c.targets||{})[y]||{})[k]||0;
-const empT=(id,k,y=year)=>((((UM[id]||{}).targets||{})[y]||{})[k]||0);
+const empT=(id,k,y=year)=>{const t=(((UM[id]||{}).targets||{})[y]||{}),base=+t[k]||0;return k==='c'?Math.max(0,base-(+t.cReturned||0)):base};
 const pkgAch=(id,y=year)=>P.filter(x=>x.assignedTo===id&&+String(x.date||'').slice(0,4)===y).reduce((n,x)=>n+(+x.count||0),0);
 const pkgTotal=(y=year)=>P.filter(x=>+String(x.date||'').slice(0,4)===y).reduce((n,x)=>n+(+x.count||0),0);
 const teamTarget=k=>Object.entries(UM).filter(([id,u])=>u.role==='staff').reduce((n,[id])=>n+empT(id,k),0);
@@ -431,6 +431,15 @@ function addChq(cid){
  h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{const a=+val(o,'a'),d=val(o,'d');if(!a||!d)return;const customer=C.find(x=>x.id===val(o,'c'));if(!customer)return;await db.collection('cheques').doc('q'+Date.now().toString(36)).set({cid:customer.id,assignedTo:customer.assignedTo,kind:'c',no:val(o,'no'),bank:val(o,'bk'),amount:a,due:d,status:val(o,'s'),count:o.querySelector('#cn').checked,note:val(o,'nt'),by:uid,at:Date.now()});o.remove()} }},'حفظ'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
 
+async function processDueCheques(){
+ if(!db||!uid||!Q.length)return;
+ const due=Q.filter(x=>x.due&&x.due<=today&&x.status!=='col'&&x.status!=='bnc');
+ for(let i=0;i<due.length;i+=450){
+  const batch=db.batch();
+  due.slice(i,i+450).forEach(x=>batch.update(db.collection('cheques').doc(x.id),{status:'col',autoCollectedAt:firebase.firestore.FieldValue.serverTimestamp(),autoCollected:true}));
+  try{await batch.commit()}catch(e){console.error('تعذر تحديث الشيكات المستحقة تلقائيًا',e)}
+ }
+}
 function chq(){
  const L=Q.filter(x=>(!fs||x.status===fs)&&(!q||cn(x.cid).includes(q)||(x.no||'').includes(q))).sort((a,b)=>a.due.localeCompare(b.due));
  const sm=Object.entries(S).map(([k,v])=>{const l=Q.filter(x=>x.status===k);return h('div',{class:'card'},h('span',{class:'lbl'},v[0]+' ('+l.length+')'),h('span',{class:'big '+v[1],style:'font-size:20px'},fmt(l.reduce((a,x)=>a+(+x.amount||0),0))+' ج'))});
@@ -464,8 +473,9 @@ const ROLE={admin:'مدير النظام',manager:'مدير',staff:'موظف',vi
 function editEmployeeTargets(id){
  const u=UM[id]||{},current=(u.targets||{})[year]||{};
  const fields=Object.entries(K).flatMap(([k,n])=>inp('مستهدف '+n+' ('+U[k]+') لسنة '+year,'t_'+k,{type:'number',min:0,value:current[k]||0}));
- const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),h('p',{class:'lbl'},'المستهدفات سنوية ومستقلة لكل منتج. الشيكات لها مستهدف منفصل بالجنيه.'),...fields,
- h('div',{class:'row'},h('button',{class:'p',disabled:!adminMode,on:{click:async()=>{const t={};for(const k in K)t[k]=Math.max(0,+val(o,'t_'+k)||0);await db.collection('users').doc(id).update({targets:{...(u.targets||{}),[year]:t}});o.remove()} }},'حفظ المستهدفات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+ fields.push(...inp('إجمالي قيمة الشيكات المرتدة (جنيه) — تخصم من مستهدف الشيكات','t_cReturned',{type:'number',min:0,value:current.cReturned||0}));
+ const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),h('p',{class:'lbl'},'أدخل إجمالي قيمة الشيكات المرتدة خلال السنة. سيتم خصمها من مستهدف الشيكات تلقائيًا، مع عدم السماح بأن يصبح المستهدف أقل من صفر.'),...fields,
+ h('div',{class:'row'},h('button',{class:'p',disabled:!adminMode,on:{click:async()=>{const t={};for(const k in K)t[k]=Math.max(0,+val(o,'t_'+k)||0);t.cReturned=Math.max(0,+val(o,'t_cReturned')||0);await db.collection('users').doc(id).update({targets:{...(u.targets||{}),[year]:t}});o.remove()} }},'حفظ المستهدفات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
 function usersView(){
  const rows=Object.entries(UM).map(([id,u])=>{
@@ -487,7 +497,7 @@ function start(r){
  if(started===uid){draw();return}
  started=uid;
  const scoped=ed?null:uid;
- for(const [n,f] of [['customers',s=>C=s.docs.map(d=>({id:d.id,...d.data()}))],['tx',s=>T=s.docs.map(d=>({id:d.id,...d.data()}))],['cheques',s=>Q=s.docs.map(d=>({id:d.id,...d.data()}))],['packages',s=>P=s.docs.map(d=>({id:d.id,...d.data()}))]]){
+ for(const [n,f] of [['customers',s=>C=s.docs.map(d=>({id:d.id,...d.data()}))],['tx',s=>T=s.docs.map(d=>({id:d.id,...d.data()}))],['cheques',s=>{Q=s.docs.map(d=>({id:d.id,...d.data()}));processDueCheques()}],['packages',s=>P=s.docs.map(d=>({id:d.id,...d.data()}))]]){
   let ref=db.collection(n);if(scoped)ref=ref.where('assignedTo','==',scoped);
   unsubs.push(ref.onSnapshot(s=>{f(s);draw(true)},e=>{console.error('Firestore '+n,e);gate('تعذر تحميل البيانات',h('p',{},'راجع قواعد Firestore وتأكد أن كل سجل مرتبط بموظف مسؤول.'))}));
  }
@@ -495,6 +505,8 @@ function start(r){
  draw();
 }
 function boot(){
+ if(window.__chequeAutoTimer)clearInterval(window.__chequeAutoTimer);
+ window.__chequeAutoTimer=setInterval(()=>processDueCheques(),60000);
  if(!FIREBASE_CONFIG.projectId){$('#v').replaceChildren(h('div',{class:'card'},h('h3',{},'الإعداد ناقص'),h('p',{},'افتح index.html وضع بيانات Firebase في FIREBASE_CONFIG حسب ملف الدليل.')));return}
  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
  $('#out').onclick=()=>auth.signOut();
