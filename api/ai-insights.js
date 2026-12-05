@@ -1,6 +1,22 @@
 const FIREBASE_API_KEY = "AIzaSyCxRLw8qnoru4YgVjDRBzdahvR8octnKfg";
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  // Capacitor Android WebView sends cross-origin requests from its local app origin.
+  const origin = req.headers.origin || "";
+  const allowedOrigins = new Set([
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+    "https://client-follow-up-git-v9-development-sasa12221.vercel.app"
+  ]);
+  if (allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    res.setHeader("Access-Control-Max-Age", "86400");
+  }
+  if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
     const match = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
