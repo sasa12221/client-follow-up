@@ -697,6 +697,78 @@ tr.r:hover td{background:#F3F7FB!important}
  .analytics-card{background:#fff!important}
 }
 
+
+/* Modern Banking v2 — strong, final mobile and dashboard overrides */
+:root{color-scheme:light!important;--bg:#F3F6FA!important;--card:#FFFFFF!important;--ink:#18324D!important;--mut:#64788D!important;--pri:#173F66!important;--onpri:#FFFFFF!important;--acc:#B99552!important;--line:#DCE5EF!important;--soft:#EDF3F8!important}
+html,body{background:#F3F6FA!important;color:#18324D!important}
+body{font-family:"Cairo",Arial,sans-serif!important}
+body .top{background:linear-gradient(115deg,#102D4B,#19466F)!important;border-bottom:3px solid #B99552!important;box-shadow:0 8px 24px #102D4B20!important}
+body .brand h1{color:#fff!important;font-weight:800!important}
+body .brand small{color:#E5D2A8!important}
+body main{background:#F3F6FA!important}
+body .dashboard-clean{max-width:1160px!important}
+body .welcome{background:linear-gradient(120deg,#fff,#EEF4FA)!important;border:1px solid #DCE5EF!important;border-radius:18px!important;box-shadow:0 5px 18px #173F660D!important}
+body .welcome h2{color:#173F66!important}
+body .welcome p,body .welcome .eyebrow{color:#64788D!important}
+body .year-pill{background:#E8EFF6!important;color:#173F66!important;border:1px solid #DCE5EF!important}
+body .overview-stat,body .dashboard-clean .card,body .dash-section,body .analytics-card{
+ background:#fff!important;color:#18324D!important;border:1px solid #DCE5EF!important;
+ box-shadow:0 4px 16px #173F660C!important;border-radius:16px!important
+}
+body .overview-stat .lbl,body .dashboard-clean .lbl{color:#64788D!important}
+body .overview-stat .big,body .dashboard-clean .big{color:#173F66!important;font-weight:800!important}
+body .dashboard-clean .primary-actions button.p{background:#173F66!important;color:#fff!important;border:1px solid #173F66!important}
+body .dashboard-clean .primary-actions button:not(.p){background:#fff!important;color:#173F66!important;border:1px solid #C8D5E2!important}
+body .dashboard-clean .quick-links button{background:#EAF0F6!important;color:#173F66!important;border:1px solid #D6E1EB!important;box-shadow:none!important}
+body .dashboard-clean .quick-links button:active{background:#DCE8F3!important}
+body .dash-section>summary{color:#173F66!important;background:#fff!important;font-weight:800!important}
+body .dash-section>summary:after{color:#B99552!important}
+body .dash-section[open]>summary{background:#F3F7FB!important;border-bottom:1px solid #DCE5EF!important}
+body .dash-section .card,body .dash-section .analytics-card{color:#18324D!important}
+body .dash-section .card h3,body .analytics-card h3,body .analytics-product-title b{color:#24425F!important}
+body .analytics-row{background:#F5F8FB!important;border:1px solid #DCE5EF!important}
+body .analytics-metrics>div{background:#EDF3F8!important;border:1px solid #DCE5EF!important}
+body .analytics-metrics small,body .analytics-note{color:#64788D!important}
+body .analytics-metrics b{color:#18324D!important}
+body .analytics-track{background:#E2EAF2!important}
+body .analytics-track i{background:linear-gradient(90deg,#245985,#B99552)!important}
+body .w,body table{color:#18324D!important}
+body th{background:#EAF0F6!important;color:#294763!important}
+body td{color:#294763!important;border-color:#DCE5EF!important}
+body .chip{background:#EAF0F6!important;color:#294763!important;border-color:#D6E1EB!important}
+body .nav{background:transparent!important}
+body .nav button{color:#DCE7F1!important}
+body .nav button.on{background:#F3F6FA!important;color:#173F66!important}
+body #v .card{color:#18324D!important}
+body #v .card h3,body #v .card p,body #v .card label{color:#294763!important}
+body input,body select,body textarea{background:#fff!important;color:#18324D!important;border:1px solid #C8D5E2!important}
+body button{border-radius:11px!important;font-weight:700!important}
+body button.p{background:#173F66!important;color:#fff!important;border-color:#173F66!important}
+@media(max-width:700px){
+ body .top{padding:12px 12px 0!important}
+ body .brand h1{font-size:17px!important}
+ body .brand small{font-size:10px!important}
+ body main{padding:14px 12px 108px!important}
+ body .welcome{padding:16px!important;margin-bottom:14px!important}
+ body .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body .overview-stat{min-height:96px!important;padding:14px!important}
+ body .overview-stat .lbl{font-size:11px!important}
+ body .overview-stat .big{font-size:25px!important}
+ body .dashboard-clean .primary-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+ body .dashboard-clean .primary-actions button{min-width:0!important;width:100%!important;min-height:52px!important;font-size:14px!important}
+ body .dashboard-clean .primary-actions button:last-child{grid-column:1/-1!important}
+ body .dashboard-clean .quick-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body .dashboard-clean .quick-links button{min-height:54px!important;padding:10px 8px!important;font-size:13px!important;border-radius:13px!important}
+ body .dash-section{margin:10px 0!important;border-radius:15px!important}
+ body .dash-section>summary{padding:17px 15px!important;font-size:14px!important;color:#173F66!important}
+ body .dash-section>summary:after{color:#B99552!important}
+ body .dash-section>.card,body .dash-section>.grid{margin:9px!important}
+ body .nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:1000!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:5px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:1px solid #DCE5EF!important;box-shadow:0 -6px 20px #173F6612!important}
+ body .nav button{flex:0 0 75px!important;min-width:75px!important;height:66px!important;background:#fff!important;color:#64788D!important;border:1px solid #DCE5EF!important;border-radius:12px!important;padding:6px 4px!important}
+ body .nav button.on{background:#EAF0F6!important;color:#173F66!important;border-color:#B8CADD!important}
+ body .nav button span{color:inherit!important;font-size:10px!important}
+}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
