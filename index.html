@@ -1086,6 +1086,21 @@ tfoot td{background:#F6F4FC!important}
  .ai-attainment-meta{font-size:10px}
 }
 
+
+/* Make the AI navigation entry impossible to clip on desktop */
+@media(min-width:701px){
+ #nav{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;align-items:stretch!important;justify-content:flex-start!important;row-gap:6px!important}
+ #nav button{flex:0 0 auto!important;min-width:82px!important;white-space:nowrap!important}
+ #nav button.nav-ai{background:#7449E5!important;color:#fff!important;border:1px solid #7449E5!important;border-radius:13px 13px 0 0!important;box-shadow:0 3px 10px rgba(116,73,229,.18)!important}
+ #nav button.nav-ai .ic,#nav button.nav-ai span{color:#fff!important}
+ #nav button.nav-ai.on{background:#5F37CA!important;color:#fff!important}
+}
+@media(max-width:700px){
+ #nav{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important}
+ #nav button.nav-ai{background:#7449E5!important;color:#fff!important;border-color:#7449E5!important}
+ #nav button.nav-ai .ic,#nav button.nav-ai span{color:#fff!important}
+}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1741,9 +1756,19 @@ function aiView(){
 const TABS=[['dash','المتابعة',dash,'🏠'],['ai','الذكاء الاصطناعي',aiView,'✦'],['cust','العملاء',cust,'👥'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
 function lab(){document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=hs[i]||''))})}
 function draw(keepFocus){
- const nv=$('#nav');nv.replaceChildren(...TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)&&(t[0]!=='reports'||ed)&&(t[0]!=='ai'||wr)).map(([k,n,f,ic])=>h('button',{class:k===tab?'on':'',on:{click:()=>{tab=k;q='';fs='';draw()}}},h('b',{class:'ic'},ic),h('span',{},k==='alerts'?n+' ('+collectNotifications().length+')':n))));
+ const nv=$('#nav');
+ const activeRole=(UM[uid]||{}).role||'';
+ const canUseAI=ed||wr||['admin','manager','staff'].includes(activeRole);
+ const visibleTabs=TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)&&(t[0]!=='reports'||ed)&&(t[0]!=='ai'||canUseAI));
+ nv.replaceChildren(...visibleTabs.map(([k,n,f,ic])=>h('button',{
+  class:(k===tab?'on ':'')+(k==='ai'?'nav-ai':''),
+  'data-tab':k,
+  title:k==='ai'?'تحليل ومؤشرات الأداء باستخدام الذكاء الاصطناعي':n,
+  on:{click:()=>{tab=k;q='';fs='';draw()}}
+ },h('b',{class:'ic'},ic),h('span',{},k==='alerts'?n+' ('+collectNotifications().length+')':n))));
  const act=document.activeElement,id=act&&act.tagName==='INPUT'&&keepFocus?act.placeholder:null;
- $('#v').replaceChildren(TABS.find(t=>t[0]===tab)[2]());names();lab();
+ const selected=TABS.find(t=>t[0]===tab);
+ $('#v').replaceChildren(selected?selected[2]():dash());names();lab();
  if(id){const n=[...document.querySelectorAll('#v input')].find(i=>i.placeholder===id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
 }
 const ys=$('#yr');for(let y=2023;y<=2031;y++)ys.append(h('option',{value:y},'سنة '+y));ys.value=year;ys.onchange=()=>{year=+ys.value;draw()};
