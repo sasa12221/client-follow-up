@@ -503,6 +503,68 @@ td,th{border-color:#E9EEEA!important}
  .card{border-radius:14px!important}
 }
 @media(prefers-reduced-motion:no-preference){.card,.dash-section,.quick-links button{transition:box-shadow .2s ease,transform .2s ease!important}.card:hover{box-shadow:0 8px 24px #1A393212!important}}
+
+/* V13 — deep dark executive theme */
+:root{
+ --bg:#0B1220!important;--card:#141E2E!important;--ink:#E8EEF5!important;
+ --mut:#98A8BA!important;--pri:#4C9B8B!important;--onpri:#071712!important;
+ --acc:#D0AD70!important;--ok:#55B99B!important;--bad:#EF7884!important;
+ --line:#26364A!important;--soft:#1B293B!important;color-scheme:dark!important
+}
+html,body{background:#0B1220!important;color:#E8EEF5!important}
+body{background:radial-gradient(ellipse at 15% 0%,#172A3A 0,#0B1220 48%,#09111D 100%)!important}
+.top{background:linear-gradient(115deg,#080F1B 0%,#102638 55%,#153A3A 100%)!important;border-bottom:1px solid #263B4B!important;box-shadow:0 12px 35px #0005!important}
+.brand h1{color:#F1F5F8!important}
+.brand small{color:#D0AD70!important}
+.top select,.top #out{background:#17283A!important;color:#EAF1F5!important;border-color:#34495D!important}
+.nav button{color:#A9B8C7!important}
+.nav button.on{background:#0B1220!important;color:#70B7A5!important}
+main{color:#E8EEF5!important}
+.welcome{background:linear-gradient(115deg,#172638 0%,#1A302F 100%)!important;border:1px solid #304A50!important;box-shadow:0 14px 36px #0003!important}
+.welcome h2{color:#F0F4F7!important}
+.welcome p{color:#A6B6C4!important}
+.eyebrow{color:#D0AD70!important}
+.year-pill{background:#263A3A!important;color:#9AD0C1!important;border-color:#3B5A53!important}
+.card,.overview-stat{background:linear-gradient(145deg,#172335 0%,#131E2D 100%)!important;border:1px solid #2A3A4D!important;box-shadow:0 8px 24px #0003!important}
+.card h3{color:#E6EDF3!important}
+.lbl{color:#9AAABC!important}
+.big{color:#78BDAE!important}
+.overview-stat:before{background:linear-gradient(180deg,#D0AD70,#4C9B8B)!important}
+.quick-links button{background:#172638!important;color:#D6E5E1!important;border-color:#30465A!important;box-shadow:0 3px 12px #0002!important}
+.quick-links button:hover{background:#203849!important;border-color:#52776F!important}
+button,input,select,textarea{background:#172638!important;color:#E8EEF5!important;border-color:#35485D!important}
+button.p{background:linear-gradient(135deg,#397F74,#4C9B8B)!important;color:#071712!important;border-color:#4C9B8B!important;box-shadow:0 6px 18px #2C8B7933!important}
+button.p:hover{background:linear-gradient(135deg,#4C9B8B,#68B5A4)!important}
+.dash-section{background:#141E2E!important;border-color:#2B3B4F!important;box-shadow:0 6px 20px #0003!important}
+.dash-section>summary{color:#DCE7EC!important}
+.dash-section>summary:after{color:#D0AD70!important}
+.dash-section[open]>summary{background:#1B2B3B!important;border-color:#30465A!important}
+.chip{background:#20343B!important;border-color:#36544F!important;color:#A8D6C8!important}
+.pb{background:#29394B!important}
+.pb i{background:linear-gradient(90deg,#397F74,#D0AD70)!important}
+.w{background:#141E2E!important;border-color:#2B3B4F!important;box-shadow:0 4px 18px #0002!important}
+th{background:#1C2B3D!important;color:#AFC0CE!important}
+td,th{border-color:#2B3A4C!important}
+tr.r:hover td{background:#1D3041!important}
+.kv div{background:#1B2A3B!important;border-color:#304256!important}
+.m{background:#141E2E!important;border-color:#34465A!important;color:#E8EEF5!important;box-shadow:0 25px 80px #0009!important}
+.m h2,.m h3{color:#EEF3F7!important}
+.m label{color:#A5B4C3!important}
+.ov{background:#030812CC!important}
+.nav{background:#111C2B!important;border-color:#29394B!important}
+@media(max-width:700px){
+ body{background:#0B1220!important}
+ .nav{background:#111C2B!important;box-shadow:0 -8px 25px #0007!important}
+ .nav button{color:#91A2B4!important}
+ .nav button.on{background:#20363A!important;color:#83C7B6!important}
+ .overview-stat{background:linear-gradient(145deg,#1A2A3C,#141F2E)!important}
+ .welcome{background:linear-gradient(120deg,#172638,#1A302F)!important}
+ .w tr{background:#172335!important;border-color:#304156!important;box-shadow:0 4px 14px #0003!important}
+ .w td{color:#E2EAF0!important}
+ .w td::before{color:#98A8BA!important}
+ .w td:first-child{border-color:#304156!important}
+ .dash-section{background:#141E2E!important}
+}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
