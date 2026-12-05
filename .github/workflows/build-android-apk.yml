@@ -9,6 +9,7 @@ on:
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'icons/**'
+      - 'scripts/**'
       - 'capacitor.config.json'
       - 'package.json'
       - '.github/workflows/build-android-apk.yml'
