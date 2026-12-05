@@ -1010,9 +1010,32 @@ async function importExcelData(){
 }
 
 /* ---------- العملاء ---------- */
+let customerEmployeeFilter='';
 function cust(){
  const L=srt(C).filter(c=>(c.name||'').toLowerCase().includes(q.toLowerCase()));
  const importButton=ed?h('button',{on:{click:importExcelData}},'استيراد من Excel'):null;
+ if(ed){
+  if(customerEmployeeFilter){
+   const employee=UM[customerEmployeeFilter]||{}, employeeCustomers=L.filter(c=>c.assignedTo===customerEmployeeFilter);
+   const cards=employeeCustomers.map(c=>h('button',{class:'customer-row',on:{click:()=>detail(c.id)}},
+    h('span',{class:'customer-avatar'},(c.name||'ع').trim().slice(0,1)),
+    h('span',{class:'customer-main'},h('strong',{},c.name||'عميل بدون اسم'),h('small',{},(c.info&&c.info.contactName)||c.employeeBranch||'')),
+    h('span',{class:'customer-open'},'عرض المحقق  ›')));
+   return h('div',{class:'customers-page'},
+    h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'إدارة العلاقات'),h('h2',{},'عملاء الموظف: '+(employee.name||employee.email||'موظف')),h('p',{},'قائمة العملاء المسجلين على هذا الموظف')),h('span',{class:'directory-count'},employeeCustomers.length+' عميل')),
+    h('div',{class:'tools customer-tools'},h('button',{on:{click:()=>{customerEmployeeFilter='';q='';draw()}}},'‹ رجوع للموظفين'),importButton,h('input',{class:'customer-search',placeholder:'ابحث باسم العميل...',value:q,on:{input:e=>{q=e.target.value;draw(true)}}})),
+    h('div',{class:'customer-list'},cards.length?cards:h('div',{class:'empty-state'},'لا يوجد عملاء لهذا الموظف مطابقون للبحث.')));
+  }
+  const staff=Object.entries(UM).filter(([id,u])=>u.role==='staff').map(([id,u])=>({id,u,customers:L.filter(c=>c.assignedTo===id)})).sort((a,b)=>String(a.u.name||a.u.email||'').localeCompare(String(b.u.name||b.u.email||''),'ar'));
+  const cards=staff.map(({id,u,customers})=>h('button',{class:'customer-row',on:{click:()=>{customerEmployeeFilter=id;q='';draw()}}},
+   h('span',{class:'customer-avatar'},(u.name||u.email||'م').trim().slice(0,1)),
+   h('span',{class:'customer-main'},h('strong',{},u.name||u.email||'موظف بدون اسم'),h('small',{},(u.branch||'فرع غير محدد')+' · '+customers.length+' عميل')),
+   h('span',{class:'customer-open'},'عرض العملاء  ›')));
+  return h('div',{class:'customers-page'},
+   h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'إدارة العلاقات'),h('h2',{},'عملاء الموظفين'),h('p',{},'اختر اسم الموظف لعرض العملاء المسؤول عنهم')),h('span',{class:'directory-count'},staff.length+' موظف')),
+   h('div',{class:'tools customer-tools'},importButton,h('input',{class:'customer-search',placeholder:'ابحث باسم الموظف أو العميل...',value:q,on:{input:e=>{q=e.target.value;draw(true)}}})),
+   h('div',{class:'customer-list'},cards.length?cards:h('div',{class:'empty-state'},'لا يوجد موظفون مسجلون.')));
+ }
  const cards=L.map(c=>h('button',{class:'customer-row',on:{click:()=>detail(c.id)}},
   h('span',{class:'customer-avatar'},(c.name||'ع').trim().slice(0,1)),
   h('span',{class:'customer-main'},h('strong',{},c.name||'عميل بدون اسم'),h('small',{},(UM[c.assignedTo]?.name||UM[c.assignedTo]?.email||c.assignedName||'')+(pend(c).length?' · '+pend(c).length+' شيك آجل':''))),
