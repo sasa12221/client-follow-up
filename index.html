@@ -769,6 +769,19 @@ body button.p{background:#173F66!important;color:#fff!important;border-color:#17
  body .nav button span{color:inherit!important;font-size:10px!important}
 }
 
+
+/* Employee branch and personal performance */
+.branch-confirm{display:flex;flex-direction:column;gap:5px;background:#1A2A3D!important;border:1px solid #3A5066!important;padding:12px!important}
+.self-performance{background:#152235!important;border:1px solid #34475D!important;color:#F2F6FA!important}
+.self-performance h3,.self-performance b,.self-performance strong{color:#F2F6FA!important}
+.self-score{font-size:34px;font-weight:850;color:#7DD0B7;direction:ltr;text-align:right;margin:10px 0}
+.self-product-list{display:flex;flex-direction:column;gap:12px;margin-top:15px}
+.self-product{background:#1A2A3D;border:1px solid #34465A;border-radius:12px;padding:12px}
+.self-product .row{gap:8px}
+.self-product-metrics{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#C5D1DC;font-size:11px;margin:7px 0}
+.self-product .pb{height:8px;background:#34445A}
+.self-product .pb i{background:linear-gradient(90deg,#42A994,#D4B477)}
+@media(max-width:700px){.self-performance{padding:13px!important}.self-product{padding:10px}.self-product-metrics{flex-direction:column;gap:4px}}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -872,6 +885,18 @@ function dash(){
   leaderboard.length?h('div',{class:'employee-rating-list'},leaderboardCards):h('p',{class:'mut'},'لا يوجد موظفون مسجلون ضمن الفريق.'),
   h('p',{class:'lbl'},'طريقة الحساب: متوسط نسبة إنجاز كل منتج له مستهدف محدد فقط، حتى لا نجمع مبالغ بعملات ووحدات مختلفة. 100% فأكثر ممتاز، 85–99% جيد جدًا، 70–84% جيد، 50–69% مقبول، وأقل من 50% يحتاج تحسين.')
  );
+ const selfRows=Object.keys(K).map(k=>{
+  const assigned=C.filter(x=>x.assignedTo===uid),base=k==='b'?pkgAch(uid,year):assigned.reduce((n,x)=>n+ac(x,k),0);
+  const actual=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===uid&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0)):base;
+  const target=empT(uid,k),pct=target?actual/target*100:null;
+  return {k,name:K[k],actual,target,pct,unit:U[k]};
+ });
+ const selfTargets=selfRows.filter(x=>x.pct!==null),selfScore=selfTargets.length?selfTargets.reduce((n,x)=>n+x.pct,0)/selfTargets.length:null;
+ const selfRating=selfScore===null?'لم تحدد مستهدفات':selfScore>=100?'ممتاز':selfScore>=85?'جيد جدًا':selfScore>=70?'جيد':selfScore>=50?'مقبول':'يحتاج تحسين';
+ const selfPerformanceView=h('div',{class:'card self-performance'},h('div',{class:'row sb'},h('div',{},h('h3',{},'تقييمي وأدائي'),h('p',{class:'lbl'},'ملخص نسب تحقيق جميع المنتجات · '+year)),h('span',{class:'chip'},selfRating)),
+  h('div',{class:'self-score'},selfScore===null?'—':Math.round(selfScore)+'%'),
+  h('p',{class:'lbl'},selfScore===null?'لم يحدد المدير أي مستهدفات لك بعد':'متوسط تحقيق المنتجات التي لها مستهدف محدد'),
+  h('div',{class:'self-product-list'},selfRows.map(x=>h('div',{class:'self-product'},h('div',{class:'row sb'},h('b',{},x.name),h('strong',{dir:'ltr'},x.pct===null?'غير محدد':Math.round(x.pct)+'%')),h('div',{class:'self-product-metrics'},h('span',{},'المحقق: '+fmt(x.actual)+' '+x.unit),h('span',{},'المستهدف: '+(x.target?fmt(x.target)+' '+x.unit:'غير محدد'))),h('div',{class:'pb'},h('i',{style:'width:'+Math.min(100,Math.max(0,x.pct||0))+'%'}))))));
  const forecastElapsed=Math.min(1,Math.max(0,(Date.now()-new Date(year,0,1).getTime())/(new Date(year+1,0,1).getTime()-new Date(year,0,1).getTime())));
  const forecastCards=staff.map(([id,u])=>{
   const assigned=C.filter(c=>c.assignedTo===id);
@@ -940,6 +965,7 @@ function dash(){
   (adminMode||ed)?h('div',{class:'grid overview-grid'},
    ...[['إجمالي العملاء',C.length],['متابعات مفتوحة',F.filter(x=>x.status!=='done').length],['متابعات متأخرة',F.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length],['عمليات السنة',T.filter(x=>String(x.date||'').slice(0,4)===String(year)).length+P.filter(x=>String(x.date||'').slice(0,4)===String(year)).length]].map(([label,value])=>h('div',{class:'card overview-stat'},h('span',{class:'lbl'},label),h('strong',{class:'big'},fmt(value))))
   ):null,
+  !ed?selfPerformanceView:null,
   wr?h('div',{class:'tools dash-actions primary-actions'},h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'),h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'),h('button',{on:{click:()=>{tab='pkg';draw()}}},'+ فتح حساب جديد')):null,
   (adminMode||ed)?h('div',{class:'quick-links'},...[
    ['customers','العملاء'],['followups','مواعيد المتابعة'],['reports','التقارير'],['users','إدارة الموظفين'],['alerts','التنبيهات']
@@ -998,9 +1024,20 @@ function cust(){
   h('div',{class:'customer-list'},cards.length?cards:h('div',{class:'empty-state'},C.length?'لا توجد نتائج مطابقة للبحث':'لا يوجد عملاء مسجلون بعد.')));
 }
 function addCustomer(){
- const ass=assignSelect('ass','');
- const o=modal('عميل جديد',...inp('اسم العميل','n'),h('label',{},'الموظف المسؤول'),ass,
- h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{const n=val(o,'n').trim(),a=val(o,'ass');if(!n||!a){alert('اكتب اسم العميل واختر الموظف المسؤول');return}const u=UM[a]||{};const id='c'+Date.now().toString(36);await db.collection('customers').doc(id).set({name:n,hist:{},info:{},assignedTo:a,assignedName:u.name||u.email||'',createdAt:Date.now(),createdBy:uid});await writeAudit('create','customer',id,a,'إضافة عميل: '+n);o.remove()} }},'حفظ'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+ const staffMode=!ed,own=UM[uid]||{};
+ if(staffMode&&!String(own.branch||'').trim()){alert('لا يمكن إضافة عميل قبل تحديد فرعك من المدير.');return}
+ const ass=staffMode?null:assignSelect('ass','');
+ const o=modal('إضافة عميل جديد',...inp('اسم العميل','n'),
+  staffMode?h('div',{class:'card branch-confirm'},h('span',{class:'lbl'},'الموظف المسؤول'),h('b',{},own.name||own.email||'حسابي'),h('span',{class:'lbl'},'الفرع'),h('strong',{},own.branch)):h('div',{},h('label',{},'الموظف المسؤول'),ass),
+  h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{
+   const n=val(o,'n').trim(),a=staffMode?uid:val(o,'ass');
+   if(!n||!a){alert('اكتب اسم العميل واختر الموظف المسؤول');return}
+   const u=UM[a]||{},branch=String(u.branch||'').trim();
+   if(!branch){alert('حدد فرع الموظف أولاً من إدارة الموظفين');return}
+   const id='c'+Date.now().toString(36);
+   try{await db.collection('customers').doc(id).set({name:n,hist:{},info:{},assignedTo:a,assignedName:u.name||u.email||'',employeeBranch:branch,createdAt:Date.now(),createdBy:uid});await writeAudit('create','customer',id,a,'إضافة عميل: '+n+' · '+branch);o.remove()}
+   catch(e){console.error(e);alert('تعذر إضافة العميل: '+(e.message||e))}
+  }}},'حفظ'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
 
 function addTx(cid){
@@ -1159,9 +1196,10 @@ function usersView(){
  const rows=Object.entries(UM).map(([id,u])=>{
   const s=sel('',Object.entries(ROLE),u.role||'pending');s.disabled=!adminMode||id===uid;s.onchange=e=>db.collection('users').doc(id).update({role:e.target.value});
   const n=h('input',{value:u.name||'',placeholder:'الاسم'});n.disabled=!adminMode;n.onchange=e=>db.collection('users').doc(id).update({name:e.target.value});
-  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(['staff'].includes(u.role)?h('button',{disabled:!adminMode,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'));
+  const b=h('input',{value:u.branch||'',placeholder:'اكتب فرع الموظف'});b.disabled=!adminMode||u.role!=='staff';b.onchange=async e=>{const branch=e.target.value.trim();if(!branch){alert('اسم الفرع مطلوب للموظف');b.value=u.branch||'';return}try{await db.collection('users').doc(id).update({branch})}catch(err){alert('تعذر حفظ الفرع: '+err.message)}};
+  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(u.role==='staff'?b:'—'),td(['staff'].includes(u.role)?h('button',{disabled:!adminMode,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'));
  });
- return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{},th('الاسم','البريد','الصلاحية','مستهدفات المنتجات'),h('tbody',{},rows))),h('p',{class:'lbl'},'حدد مستهدفًا سنويًا لكل موظف في الاستيراد والتصدير وخطابات الضمان والشيكات. الموظف سيشاهد مستهدفاته ونسبة تحقيقه في لوحة المتابعة.'));
+ return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{},th('الاسم','البريد','الصلاحية','فرع الموظف','مستهدفات المنتجات'),h('tbody',{},rows))),h('p',{class:'lbl'},'حدد فرع كل موظف بصلاحية موظف، ثم حدد مستهدفاته السنوية لكل المنتجات. الموظف سيشاهد تقييمه ونسب تحقيقه.'));
 }
 
 function gate(title,note,out){$('#nav').replaceChildren();$('#rl').textContent='';$('#v').replaceChildren(h('div',{class:'card',style:'max-width:440px;margin:30px auto'},h('h3',{},title),note,out||null))}
