@@ -1013,6 +1013,48 @@ tfoot td{background:#F6F4FC!important}
  .nav button{flex-basis:70px!important;min-width:70px!important}
 }
 
+
+/* Dedicated employee AI analysis tab */
+.ai-performance-page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.ai-employee-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ai-employee-head h3{margin:4px 0;font-size:22px}
+.ai-employee-picker{display:flex;flex-direction:column;gap:5px;min-width:230px}
+.ai-employee-picker label{font-size:12px;color:var(--ds-text-secondary)}
+.ai-employee-picker select{min-width:220px}
+.ai-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ai-kpi{min-width:0;padding:18px!important}
+.ai-kpi .big{font-size:clamp(20px,3vw,32px)!important;margin-top:7px}
+.ai-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.ai-product-card{min-width:0;border:1px solid var(--ds-border);border-radius:18px;background:#FAF9FE;padding:15px}
+.ai-product-card>.row{margin-top:0;margin-bottom:10px}
+.ai-product-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0}
+.ai-product-numbers>div{min-width:0;display:flex;flex-direction:column;gap:3px;background:#F0EDFA;border:1px solid #E7E0FA;border-radius:12px;padding:8px}
+.ai-product-numbers small,.ai-activity-grid small{font-size:11px;color:var(--ds-text-secondary)}
+.ai-product-numbers b{font-size:13px;color:var(--ds-text-primary);overflow-wrap:anywhere}
+.ai-coach-card{background:linear-gradient(120deg,#F4F0FF,#fff)!important}
+.ai-coach-card .assistant-mark{width:38px;height:38px;flex:0 0 38px}
+.ai-coach-card .ai-result{margin-top:14px}
+.ai-result ul{margin:8px 0;padding-right:22px}
+.ai-result li{margin:7px 0;line-height:1.7}
+.ai-error{border-color:#F1C8CF!important;background:#FFF7F8!important;color:#A8323E!important}
+.ai-activity-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
+.ai-activity-grid>div{display:flex;flex-direction:column;gap:5px;padding:12px;background:#F8F6FE;border:1px solid var(--ds-border);border-radius:14px}
+.ai-activity-grid b{font-size:20px;color:var(--ds-primary)}
+@media(max-width:850px){.ai-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-activity-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+ .ai-performance-page{gap:12px}
+ .ai-employee-head{padding:15px!important}
+ .ai-employee-picker{width:100%;min-width:0}
+ .ai-employee-picker select{width:100%;min-width:0}
+ .ai-product-grid{grid-template-columns:1fr}
+ .ai-product-card{padding:13px}
+ .ai-product-numbers{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ai-product-numbers>div{padding:7px 5px}
+ .ai-product-numbers b{font-size:12px}
+ .ai-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ai-coach-card{padding:15px!important}
+}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1460,10 +1502,166 @@ function notificationsView(){
 }
 function auditView(){const rows=A.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,300);return h('div',{},h('div',{class:'card'},h('h3',{},'سجل التدقيق'),h('p',{class:'mut'},'سجل إضافات وتعديلات وحذف ومتابعات النظام. السجل للقراءة فقط داخل التطبيق.')),h('div',{class:'w'},h('table',{},th('التاريخ','الإجراء','النوع','التفاصيل','بواسطة'),h('tbody',{},rows.map(x=>h('tr',{},td(new Date(x.at||0).toLocaleString('ar-EG')),td(x.action),td(x.entity),td(x.summary||''),td(who(x.by))))))));}
 /* ---------- الواجهة ---------- */
-const TABS=[['dash','المتابعة',dash,'🏠'],['cust','العملاء',cust,'👥'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
+
+/* ---------- مستشار الأداء بالذكاء الاصطناعي ---------- */
+let aiSelectedEmployee='', aiBusyKey='', aiResultsCache={};
+function getAiEmployeeMetrics(id){
+ const assigned=C.filter(c=>c.assignedTo===id);
+ const empFollowups=F.filter(x=>x.assignedTo===id);
+ const empCheques=Q.filter(x=>x.assignedTo===id);
+ const todayKey=today;
+ const limitKey=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+ const openFollowups=empFollowups.filter(x=>x.status!=='done');
+ const overdueFollowups=openFollowups.filter(x=>String(x.date||'').slice(0,10)<todayKey);
+ const products=Object.entries(K).map(([k,name])=>{
+  const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k,year),0);
+  const aggregateReturns=k==='c'?empCheques.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0):0;
+  const actual=k==='c'?Math.max(0,base-aggregateReturns):base;
+  const target=empT(id,k,year);
+  const pct=target?actual/target*100:null;
+  return {key:k,name,actual,target,pct,unit:U[k],gap:target?Math.max(0,target-actual):0};
+ });
+ const targeted=products.filter(x=>x.pct!==null);
+ const average=targeted.length?targeted.reduce((n,x)=>n+x.pct,0)/targeted.length:null;
+ const overdueCheques=empCheques.filter(x=>x.status!=='col'&&x.status!=='bnc'&&x.due&&x.due<todayKey).length;
+ const chequesDueSoon=empCheques.filter(x=>x.status!=='col'&&x.status!=='bnc'&&x.due&&x.due>=todayKey&&x.due<=limitKey).length;
+ const operations=T.filter(x=>x.assignedTo===id&&x.kind!=='b'&&String(x.date||'').slice(0,4)===String(year)).length+
+  P.filter(x=>x.assignedTo===id&&String(x.date||'').slice(0,4)===String(year)).length;
+ return {id,assigned,products,average,overdueFollowups:overdueFollowups.length,openFollowups:openFollowups.length,
+  completedFollowups:empFollowups.filter(x=>x.status==='done').length,chequesDueSoon,overdueCheques,operations};
+}
+function aiView(){
+ const employees=Object.entries(UM).filter(([id,u])=>u.role==='staff').sort((a,b)=>(a[1].name||a[1].email||'').localeCompare(b[1].name||b[1].email||'','ar'));
+ if(!ed)aiSelectedEmployee=uid;
+ else if(!employees.some(([id])=>id===aiSelectedEmployee))aiSelectedEmployee=employees.length?employees[0][0]:'';
+ if(!aiSelectedEmployee||(!ed&&aiSelectedEmployee!==uid)){
+  return h('div',{class:'card'},h('h3',{},'مستشار الأداء الذكي'),h('p',{class:'lbl'},ed?'لا يوجد موظفون بصلاحية موظف لتحليل أدائهم بعد.':'تعذر تحديد حساب الموظف الحالي.'));
+ }
+ const id=aiSelectedEmployee;
+ const u=UM[id]||{};
+ const metrics=getAiEmployeeMetrics(id);
+ const cacheKey=id+'_'+year;
+ const cached=aiResultsCache[cacheKey];
+ const name=u.name||u.email||'الموظف';
+ const totalGaps=metrics.products.filter(x=>x.target>0&&x.actual<x.target).length;
+
+ let employeePicker=h('span',{class:'chip'},'تحليل أدائك الشخصي');
+ if(ed){
+  const picker=sel('aiEmployee',employees.map(([eid,eu])=>[eid,eu.name||eu.email||'موظف']),id);
+  picker.onchange=e=>{aiSelectedEmployee=e.target.value;draw()};
+  employeePicker=h('div',{class:'ai-employee-picker'},h('label',{for:'aiEmployee'},'اختر الموظف المطلوب تحليل أدائه'),picker);
+ }
+
+ const kpiItems=[
+  ['متوسط تحقيق المستهدفات',metrics.average===null?'غير محدد':Math.round(metrics.average)+'%',metrics.average===null?'لا توجد مستهدفات محددة':'متوسط المنتجات ذات المستهدف'],
+  ['منتجات بها فجوة',String(totalGaps),'من المنتجات ذات المستهدف المحدد'],
+  ['العملاء المسندون',fmt(metrics.assigned.length),''],
+  ['متابعات متأخرة',fmt(metrics.overdueFollowups),'تحتاج إلى إجراء']
+ ];
+ const kpis=h('div',{class:'ai-kpi-grid'},kpiItems.map(x=>
+  h('div',{class:'card ai-kpi'},h('span',{class:'lbl'},x[0]),h('strong',{class:'big'},x[1]),x[2]?h('small',{class:'lbl'},x[2]):null)
+ ));
+
+ const productCards=h('div',{class:'ai-product-grid'},metrics.products.map(p=>{
+  const pct=p.pct===null?null:Math.max(0,p.pct);
+  const titleRow=h('div',{class:'row sb'},h('b',{},p.name),h('strong',{class:p.pct===null?'mut':p.pct>=100?'ok':'bad',dir:'ltr'},p.pct===null?'غير محدد':Math.round(p.pct)+'%'));
+  const numbers=h('div',{class:'ai-product-numbers'},
+   ...[
+    ['المحقق',fmt(p.actual)+' '+p.unit],
+    ['المستهدف',p.target?fmt(p.target)+' '+p.unit:'غير محدد'],
+    ['الفجوة',p.target?fmt(p.gap)+' '+p.unit:'—']
+   ].map(x=>h('div',{},h('small',{},x[0]),h('b',{dir:'ltr'},x[1])))
+  );
+  const progress=h('div',{class:'pb'},h('i',{style:'width:'+Math.min(100,pct||0)+'%'}));
+  const note=h('small',{class:'lbl'},p.pct===null?'لم يحدد مستهدف لهذا المنتج':p.pct>=100?'تم تحقيق المستهدف أو تجاوزه':'متبقي '+fmt(p.gap)+' '+p.unit+' للوصول للمستهدف');
+  return h('div',{class:'ai-product-card'},titleRow,numbers,progress,note);
+ }));
+
+ let resultView;
+ if(cached&&cached.error){
+  resultView=h('div',{class:'ai-result ai-error'},'تعذر التحليل: '+cached.error);
+ }else if(cached){
+  const resultChildren=[
+   h('div',{class:'row sb'},h('h3',{},'تحليل Gemini وخطة العمل'),h('span',{class:'chip'},'آخر تحليل: '+new Date(cached.at).toLocaleString('ar-EG'))),
+   h('p',{},cached.summary||'تم التحليل.'),
+   h('h4',{},'توصيات عملية'),
+   h('ul',{},(cached.actions||[]).map(x=>h('li',{},x)))
+  ];
+  if(cached.dailyPlan)resultChildren.push(h('p',{},h('b',{},'خطة اليوم: '),cached.dailyPlan));
+  if(cached.weeklyPlan)resultChildren.push(h('p',{},h('b',{},'خطة الأسبوع: '),cached.weeklyPlan));
+  if(cached.caveats)resultChildren.push(h('small',{},'ملاحظات: '+cached.caveats));
+  resultView=h('div',{class:'ai-result'},resultChildren);
+ }else{
+  resultView=h('div',{class:'ai-result'},'اضغط على زر التحليل للحصول على تشخيص الفجوات وخطة عملية مبنية على مؤشرات الموظف المختار.');
+ }
+
+ const isBusy=aiBusyKey===cacheKey;
+ const runButton=h('button',{class:'p',disabled:isBusy,on:{click:async()=>{
+  if(aiBusyKey)return;
+  aiBusyKey=cacheKey;
+  draw();
+  try{
+   const currentUser=auth.currentUser;
+   if(!currentUser)throw new Error('انتهت الجلسة، سجّل الدخول مرة أخرى.');
+   const payload={
+    year:year,
+    products:metrics.products.map(p=>({name:p.name,actual:p.actual,target:p.target,unit:p.unit,achievementPercent:p.pct===null?null:Math.round(p.pct),gap:p.gap})),
+    customers:metrics.assigned.length,
+    openFollowups:metrics.openFollowups,
+    overdueFollowups:metrics.overdueFollowups,
+    completedFollowups:metrics.completedFollowups,
+    chequesDueSoon:metrics.chequesDueSoon
+   };
+   const token=await currentUser.getIdToken();
+   const response=await fetch('/api/ai-insights',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload)});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||'تعذر إكمال التحليل');
+   aiResultsCache[cacheKey]={...data,at:Date.now()};
+  }catch(e){
+   aiResultsCache[cacheKey]={error:e.message||'خطأ غير معروف',at:Date.now()};
+  }finally{
+   aiBusyKey='';
+   draw();
+  }
+ }}},isBusy?'جاري تحليل أداء '+name+'…':'✦ حلّل أداء '+name+' بالذكاء الاصطناعي');
+
+ const welcome=h('div',{class:'welcome'},
+  h('div',{},h('span',{class:'eyebrow'},'SMART PERFORMANCE · AI'),h('h2',{},'تحليل ومؤشرات الأداء'),h('p',{},'تحليل الفجوات وخطة تحسين أداء الموظف بناءً على بيانات النظام الفعلية')),
+  h('span',{class:'year-pill'},'السنة المالية · '+year)
+ );
+ const employeeHead=h('div',{class:'card ai-employee-head'},
+  h('div',{class:'row sb'},
+   h('div',{},h('span',{class:'lbl'},'الموظف محل التحليل'),h('h3',{},name),h('span',{class:'lbl'},u.branch?'الفرع: '+u.branch:'مؤشرات سنة '+year)),
+   employeePicker
+  )
+ );
+ const coach=h('div',{class:'card ai-coach-card'},
+  h('div',{class:'row sb'},h('div',{},h('h3',{},'مستشار الأداء الذكي'),h('p',{class:'lbl'},'Gemini يحلل أداء هذا الموظف فقط ويقترح خطوات قابلة للتنفيذ')),h('span',{class:'assistant-mark'},'✦')),
+  runButton,resultView
+ );
+ const activityItems=[
+  ['متابعات مفتوحة',metrics.openFollowups],
+  ['متابعات مكتملة',metrics.completedFollowups],
+  ['شيكات مستحقة خلال 30 يوم',metrics.chequesDueSoon],
+  ['شيكات متأخرة',metrics.overdueCheques],
+  ['عمليات السنة',metrics.operations]
+ ];
+ const activity=h('div',{class:'card ai-activity-card'},
+  h('h3',{},'مؤشرات المتابعة والتشغيل'),
+  h('div',{class:'ai-activity-grid'},activityItems.map(x=>h('div',{},h('small',{},x[0]),h('b',{},fmt(x[1]))))),
+  h('p',{class:'lbl'},'تُرسل إلى Gemini مؤشرات مجمعة فقط، دون أسماء العملاء أو أرقام حساباتهم أو بياناتهم الشخصية.')
+ );
+ const productPanel=h('div',{class:'card analytics-card'},
+  h('div',{class:'analytics-heading'},h('h3',{},'مؤشرات الأداء حسب المنتج'),h('span',{class:'chip'},'محقق · مستهدف · فجوة')),
+  productCards
+ );
+ return h('div',{class:'ai-performance-page'},[welcome,employeeHead,kpis,productPanel,coach,activity]);
+}
+
+const TABS=[['dash','المتابعة',dash,'🏠'],['ai','الذكاء الاصطناعي',aiView,'✦'],['cust','العملاء',cust,'👥'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
 function lab(){document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=hs[i]||''))})}
 function draw(keepFocus){
- const nv=$('#nav');nv.replaceChildren(...TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)&&(t[0]!=='reports'||ed)).map(([k,n,f,ic])=>h('button',{class:k===tab?'on':'',on:{click:()=>{tab=k;q='';fs='';draw()}}},h('b',{class:'ic'},ic),h('span',{},k==='alerts'?n+' ('+collectNotifications().length+')':n))));
+ const nv=$('#nav');nv.replaceChildren(...TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)&&(t[0]!=='reports'||ed)&&(t[0]!=='ai'||wr)).map(([k,n,f,ic])=>h('button',{class:k===tab?'on':'',on:{click:()=>{tab=k;q='';fs='';draw()}}},h('b',{class:'ic'},ic),h('span',{},k==='alerts'?n+' ('+collectNotifications().length+')':n))));
  const act=document.activeElement,id=act&&act.tagName==='INPUT'&&keepFocus?act.placeholder:null;
  $('#v').replaceChildren(TABS.find(t=>t[0]===tab)[2]());names();lab();
  if(id){const n=[...document.querySelectorAll('#v input')].find(i=>i.placeholder===id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
