@@ -1248,6 +1248,8 @@ function boot(){
  },e=>{console.error('Firebase Auth state failed',e);finishBoot();gate('تعذر التحقق من تسجيل الدخول',h('p',{},(e.code||'')+' · '+(e.message||'تحقق من الاتصال ثم أعد المحاولة.')),h('button',{class:'p',on:{click:()=>location.reload()}},'إعادة المحاولة'))})
  }catch(e){console.error('Firebase boot failed',e);finishBoot();gate('تعذر تشغيل Firebase',h('p',{},e.message||String(e)))}
 }
+window.addEventListener('error',e=>{console.error('Application runtime error',e.error||e.message);const v=document.getElementById('v');if(v){const box=document.createElement('div');box.className='card';box.style.cssText='margin:20px;direction:rtl;text-align:right';const title=document.createElement('h3');title.textContent='حدث خطأ أثناء تشغيل النظام';const msg=document.createElement('p');msg.textContent=(e.message||'خطأ غير معروف')+(e.filename?' · '+e.filename.split('/').pop():'')+(e.lineno?' · سطر '+e.lineno:'');box.append(title,msg);v.replaceChildren(box)}});
+window.addEventListener('unhandledrejection',e=>{console.error('Application async error',e.reason);const v=document.getElementById('v');if(v){const box=document.createElement('div');box.className='card';box.style.cssText='margin:20px;direction:rtl;text-align:right';const title=document.createElement('h3');title.textContent='تعذر إكمال تحميل بيانات النظام';const msg=document.createElement('p');msg.textContent=(e.reason&&(e.reason.message||e.reason.code))||'حدث خطأ غير متوقع أثناء الاتصال بالخدمة';box.append(title,msg);v.replaceChildren(box)}});
 boot();
 </script><script>
 if ("serviceWorker" in navigator && location.protocol === "https:") {
