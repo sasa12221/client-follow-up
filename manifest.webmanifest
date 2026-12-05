@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "نظام متابعة العملاء",
-  "short_name": "متابعة العملاء",
-  "description": "نظام متابعة العملاء وإدارة علاقات العملاء",
+  "name": "NEXORA – Smart Client Management",
+  "short_name": "NEXORA",
+  "description": "NEXORA Smart Client Management",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
