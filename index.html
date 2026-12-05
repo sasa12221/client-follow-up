@@ -565,6 +565,22 @@ tr.r:hover td{background:#1D3041!important}
  .w td:first-child{border-color:#304156!important}
  .dash-section{background:#141E2E!important}
 }
+
+/* Analytics charts */
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px}
+.analytics-card{min-width:0;padding:18px!important}
+.analytics-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.analytics-heading h3{margin:0!important}
+.analytics-list{display:flex;flex-direction:column;gap:15px}
+.analytics-row{min-width:0}
+.analytics-row .row{margin:0;gap:8px}
+.analytics-value{font-size:12px;color:var(--ink);font-weight:750;white-space:nowrap}
+.analytics-track{height:9px;border-radius:20px;background:var(--line);overflow:hidden;margin:7px 0 4px}
+.analytics-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#398D80,#D0AD70)}
+.analytics-row small{font-size:11px}
+.analytics-card .bars{height:190px}
+.analytics-card .bc i{background:linear-gradient(180deg,#69B5A4,#347C72)}
+@media(max-width:700px){.analytics-grid{grid-template-columns:1fr;margin:8px}.analytics-card{padding:13px!important}.analytics-heading{align-items:flex-start}.analytics-value{font-size:11px}.analytics-card .bars{height:160px}}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -700,6 +716,25 @@ function dash(){
  const lim=new Date(Date.now()+30*864e5).toISOString().slice(0,10),soon=open.filter(x=>x.due<=lim).slice(0,6),od=open.filter(x=>x.due<today).length;
  const mv=Array(12).fill(0);if(ck==='b')P.filter(x=>+String(x.date||'').slice(0,4)===year).forEach(x=>{const m=+String(x.date||'').slice(5,7);if(m>=1&&m<=12)mv[m-1]+=(+x.count||0)});else C.forEach(c=>ev(c,ck,year).forEach(e=>mv[e.m-1]+=e.a));const mx=Math.max(...mv,1);
  const chart=h('div',{class:'bars'},mv.map((v,i)=>h('div',{class:'bc'},h('small',{},v?fmt(v):''),h('i',{style:'height:'+(v/mx*100)+'%'}),h('span',{},i+1))));
+ const productAnalytics=Object.entries(K).map(([k,n])=>{
+  const actual=k==='b'?pkgTotal(year):k==='c'?Math.max(0,C.reduce((a,x)=>a+ac(x,k),0)-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo&&(adminMode||ed||x.assignedTo===uid)&&String(x.due||'').slice(0,4)===String(year)).reduce((a,x)=>a+(Number(x.amount)||0),0)):C.reduce((a,x)=>a+ac(x,k),0);
+  const target=adminMode||ed?teamTarget(k):empT(uid,k),pct=target?actual/target*100:0;
+  return {name:n,actual,target,pct,unit:U[k]};
+ });
+ const productAnalyticsView=h('div',{class:'analytics-list'},productAnalytics.map(x=>h('div',{class:'analytics-row'},
+  h('div',{class:'row sb'},h('b',{},x.name),h('span',{class:'analytics-value'},fmt(x.actual)+' / '+(x.target?fmt(x.target):'—')+' '+x.unit)),
+  h('div',{class:'analytics-track'},h('i',{style:'width:'+Math.min(100,Math.max(0,x.pct))+'%'})),
+  h('div',{class:'row sb'},h('small',{class:'lbl'},x.target?'نسبة التحقيق':'لم يحدد مستهدف'),h('small',{class:x.pct>=100?'ok':x.pct>=70?'mid':'mut'},x.target?Math.round(x.pct)+'%':'—'))
+  )
+ )));
+ const employeeAnalyticsView=leaderboard.length?h('div',{class:'analytics-list'},leaderboard.slice(0,8).map((x,i)=>h('div',{class:'analytics-row'},
+  h('div',{class:'row sb'},h('b',{},(i+1)+'. '+x.name),h('strong',{class:'analytics-value'},x.score===null?'—':Math.round(x.score)+'%')),
+  h('div',{class:'analytics-track'},h('i',{style:'width:'+Math.min(100,Math.max(0,x.score||0))+'%'}))
+ ))):h('p',{class:'mut'},'لا توجد بيانات موظفين كافية لعرض الرسم.');
+ const analyticsView=h('div',{class:'analytics-grid'},
+  h('div',{class:'card analytics-card'},h('div',{class:'analytics-heading'},h('h3',{},'تحقيق المستهدف حسب المنتج'),h('span',{class:'chip'},year)),productAnalyticsView),
+  (adminMode||ed)?h('div',{class:'card analytics-card'},h('div',{class:'analytics-heading'},h('h3',{},'مقارنة أداء الموظفين'),h('span',{class:'chip'},'أعلى 8')),employeeAnalyticsView):null
+ );
  const feed=[...T.filter(t=>t.kind!=='b').map(t=>({at:t.at||0,txt:cn(t.cid)+' · '+K[t.kind]+' · '+fmt(t.amount)+' '+U[t.kind],by:t.by})),...P.map(x=>({at:x.at||0,txt:'فتح حساب جديد · '+fmt(x.count),by:x.by})),...Q.map(x=>({at:x.at||0,txt:'شيك '+(x.no||'')+' · '+cn(x.cid)+' · '+fmt(x.amount)+' ج',by:x.by}))].filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,8);
  const adminOverview=(adminMode||ed)?h('div',{},h('div',{class:'grid'},
   ...[['إجمالي العملاء',C.length],['موعد متابعة مفتوح',F.filter(x=>x.status!=='done').length],['متابعات متأخرة',F.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length],['عمليات مسجلة خلال السنة',T.filter(x=>String(x.date||'').slice(0,4)===String(year)).length+P.filter(x=>String(x.date||'').slice(0,4)===String(year)).length]].map(([label,value])=>h('div',{class:'card'},h('span',{class:'lbl'},label),h('span',{class:'big'},fmt(value))))),
@@ -722,7 +757,7 @@ function dash(){
   (adminMode||ed)?h('details',{class:'dash-section'},h('summary',{},'أداء الموظفين وتقييمهم'),h('div',{class:'card'},h('h3',{},'المحقق مقابل المستهدف · '+year),h('div',{class:'w'},h('table',{},th('الموظف',...Object.entries(K).map(([k,n])=>n+' · محقق / مستهدف')),h('tbody',{},employeeRows)))),leaderboardView):null,
   (adminMode||ed)?h('details',{class:'dash-section'},h('summary',{},'توقع تحقيق المستهدف بنهاية السنة'),forecastView):null,
   h('details',{class:'dash-section'},h('summary',{},'مركز التنبيهات'),h('div',{class:'card'},h('p',{class:'lbl'},'تابع الشيكات والمتابعات والتنبيهات الإدارية من صفحة التنبيهات.'),h('button',{class:'p',on:{click:()=>{tab='alerts';draw()} }},'فتح مركز التنبيهات'))),
-  h('details',{class:'dash-section'},h('summary',{},'التحليل الشهري'),h('div',{class:'card'},h('div',{class:'row sb'},h('h3',{},'التحقيق الشهري · '+K[ck]+' · '+year),h('div',{class:'row'},Object.entries(K).map(([k,n])=>h('button',{class:k===ck?'p':'',on:{click:()=>{ck=k;draw()}}},n)))),chart)),
+  h('details',{class:'dash-section',open:true},h('summary',{},'التحليلات والرسوم البيانية'),analyticsView,h('div',{class:'card analytics-card'},h('div',{class:'analytics-heading'},h('h3',{},'اتجاه الإنجاز الشهري · '+K[ck]),h('div',{class:'row'},Object.entries(K).map(([k,n])=>h('button',{class:k===ck?'p':'',on:{click:()=>{ck=k;draw()}}},n)))),chart)),
   h('details',{class:'dash-section'},h('summary',{},'الشيكات المفتوحة وآخر نشاط'),h('div',{class:'grid detail-grid'},h('div',{class:'card'},h('h3',{},'الشيكات المستحقة خلال 30 يوم'),h('p',{class:'lbl'},open.length+' شيك مفتوح · '+od+' متأخر'),soon.length?soon.map(x=>h('div',{class:'row sb'},h('span',{},cn(x.cid)+' · '+(x.no||'')),h('b',{class:x.due<today?'bad':''},fmt(x.amount)+' ج · '+x.due))):h('p',{class:'mut'},'لا توجد شيكات مستحقة قريباً.')),h('div',{class:'card'},h('h3',{},'آخر نشاط الفريق'),feed.length?feed.map(x=>h('div',{class:'row sb'},h('span',{},x.txt),who(x.by))):h('p',{class:'mut'},'لا يوجد نشاط مسجل بعد.'))))
  );
 }
