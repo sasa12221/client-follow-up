@@ -114,6 +114,29 @@ tr.r:hover td{background:#F5F8FC}
  #v>.card{margin:28px auto;padding:24px 18px}
 }
 @media(prefers-reduced-motion:no-preference){.card{animation:crmIn .28s ease both}@keyframes crmIn{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:none}}}
+
+/* CRM dashboard sidebar + analytics */
+@media(min-width:701px){
+ .top{position:fixed;right:0;top:0;bottom:0;width:238px;padding:22px 14px;overflow-y:auto;z-index:7;box-shadow:-5px 0 22px #10254118}
+ .top .in{width:100%;max-width:none;margin:0}
+ .brand{align-items:flex-start;flex-direction:column;gap:16px}
+ .brand h1{font-size:20px}.brand>.row{width:100%;display:flex;flex-wrap:wrap}
+ .brand>.row #rl{width:100%}.brand>.row select{flex:1}
+ .nav{display:flex;flex-direction:column;gap:7px;margin-top:24px;overflow:visible}
+ .nav button{width:100%;text-align:right;border-radius:11px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+ .nav button.on{background:#fff;color:#17345F}
+ main{margin-right:238px;max-width:none;padding:28px clamp(18px,3vw,38px)}
+}
+.rpt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rpt-head h2{margin:0;color:var(--ink);font-size:22px}.rpt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.rpt-kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 15px #17345F0A;min-width:0}
+.rpt-num{display:block;font-size:26px;color:var(--pri);margin:4px 0}
+.rpt-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
+.rpt-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rpt-line:last-child{border:0}.rpt-line small{display:block}
+.rpt-service{margin:14px 0}.rpt-track{height:8px;background:var(--soft);border-radius:10px;overflow:hidden;margin:7px 0 3px}
+.rpt-track i{height:100%;display:block;background:linear-gradient(90deg,#244B78,#C49A45);border-radius:10px}
+@media(max-width:700px){.rpt-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.rpt-kpi{padding:12px}.rpt-num{font-size:21px}.rpt-grid{grid-template-columns:1fr}.rpt-head h2{font-size:19px}}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"></main>
@@ -242,6 +265,32 @@ function chq(){
  return h('div',{},h('div',{class:'grid'},[h('div',{class:'card'},h('span',{class:'lbl'},'إجمالي شيكات اليوم ('+Q.filter(x=>x.due===today).length+')'),h('span',{class:'big',style:'font-size:20px'},fmt(Q.filter(x=>x.due===today).reduce((a,x)=>a+(+x.amount||0),0))+' ج')),h('div',{class:'card'},h('span',{class:'lbl'},'المحقق من الشيكات '+year),h('span',{class:'big ok',style:'font-size:20px'},Object.keys(K).map(k=>[k,chA(k)]).filter(x=>x[1]).map(x=>fmt(x[1])+' '+U[x[0]]).join(' + ')||'0'))],sm),h('div',{class:'tools'},wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ شيك جديد'):null,fl,h('input',{placeholder:'بحث بالعميل أو رقم الشيك',value:q,on:{input:e=>{q=e.target.value;draw(true)}}}),h('span',{class:'sp'}),h('button',{on:{click:()=>csv('cheques.csv',[['العميل','رقم الشيك','النوع','البنك','المبلغ','الاستحقاق','الحالة'],...L.map(x=>[cn(x.cid),x.no,'الشيكات',x.bank,x.amount,x.due,cstat(x)])])}},'تصدير CSV')),
   h('div',{class:'w'},h('table',{},th('رقم الشيك','العميل','يُحسب في','البنك','المبلغ','الاستحقاق','الحالة','الأثر على المحقق','سجّله',''),h('tbody',{},rows))),Q.length?'':h('p',{class:'mut'},'لا توجد شيكات مسجلة.'));
 }
+
+/* ===== تقارير وتحليلات CRM ===== */
+function reportsView(){
+ const keys=Object.keys(K);
+ const actual=k=>C.reduce((s,c)=>s+ac(c,k),0);
+ const target=k=>C.reduce((s,c)=>s+tg(c,k),0);
+ const allA=keys.reduce((s,k)=>s+actual(k),0),allT=keys.reduce((s,k)=>s+target(k),0);
+ const pct=(a,t)=>t?Math.round(a/t*100):0;
+ const late=Q.filter(x=>x.due<today&&!['col','bnc'].includes(x.status));
+ const upcoming=Q.filter(x=>x.due>=today&&x.due<=new Date(Date.now()+30*864e5).toISOString().slice(0,10)&&!['col','bnc'].includes(x.status));
+ const card=(label,value,note)=>h('div',{class:'rpt-kpi'},h('span',{class:'lbl'},label),h('b',{class:'rpt-num'},value),h('small',{class:'mut'},note||''));
+ const service=keys.map(k=>{const a=actual(k),t=target(k),p=pct(a,t);return h('div',{class:'rpt-service'},h('div',{class:'row sb',style:'margin:0'},h('b',{},K[k]),h('span',{},fmt(a)+' / '+fmt(t)+' '+U[k])),h('div',{class:'rpt-track'},h('i',{style:'width:'+Math.min(100,p)+'%'})),h('small',{class:'mut'},t?'تحقيق '+p+'%':'لم يحدد مستهدف'))});
+ const top=C.map(c=>({c,a:keys.reduce((s,k)=>s+ac(c,k),0),t:keys.reduce((s,k)=>s+tg(c,k),0)})).sort((a,b)=>b.a-a.a).slice(0,8);
+ const rank=top.map((x,i)=>h('div',{class:'rpt-line'},h('span',{},(i+1)+'. '+x.c.name),h('b',{},fmt(x.a))));
+ const team=ed?Object.entries(UM).filter(([id,u])=>u.role==='staff').map(([id,u])=>{const cc=C.filter(c=>c.assignedTo===id),a=keys.reduce((s,k)=>s+cc.reduce((v,c)=>v+ac(c,k),0),0),t=keys.reduce((s,k)=>s+cc.reduce((v,c)=>v+tg(c,k),0),0);return {name:u.name||u.email||'موظف',count:cc.length,a,t,p:pct(a,t)}}).sort((a,b)=>b.p-a.p):[];
+ const teamTable=ed?h('div',{class:'w'},h('table',{},th('الموظف','العملاء','المحقق','المستهدف','الإنجاز'),h('tbody',{},team.map(x=>h('tr',{},td(x.name,'b'),td(x.count),td(fmt(x.a)),td(fmt(x.t)),td(x.t?x.p+'%':'—',x.t?cls(x.p):'mut')))))):h('p',{class:'mut'},'تفاصيل أداء الفريق متاحة للمدير فقط.');
+ const customerNeeds=C.map(c=>({c,late:late.filter(x=>x.cid===c.id).length,next:pend(c).length})).filter(x=>x.late||x.next).sort((a,b)=>b.late-a.late||b.next-a.next).slice(0,8);
+ const needs=customerNeeds.length?customerNeeds.map(x=>h('div',{class:'rpt-line'},h('span',{},h('b',{},x.c.name),h('small',{class:'mut'},' · متأخر '+x.late+' · قادم '+x.next)),h('button',{on:{click:()=>detail(x.c.id)}},'فتح'))):h('p',{class:'mut'},'لا توجد متابعات معلقة ظاهرة.');
+ const rows=[['العميل','الموظف المسؤول',...keys.flatMap(k=>[K[k]+' محقق',K[k]+' مستهدف']),'إجمالي المحقق','نسبة الإنجاز'],...C.map(c=>{const a=keys.reduce((s,k)=>s+ac(c,k),0),t=keys.reduce((s,k)=>s+tg(c,k),0);return [c.name,(UM[c.assignedTo]||{}).name||c.assignedName||'',...keys.flatMap(k=>[ac(c,k),tg(c,k)]),a,t?pct(a,t)+'%':'—']})];
+ return h('div',{},h('div',{class:'rpt-head'},h('div',{},h('h2',{},'التقارير والتحليلات'),h('span',{class:'lbl'},'ملخص العملاء والأداء · '+year)),h('button',{class:'p',on:{click:()=>csv('CRM-Report-'+year+'.csv',rows)}},'تصدير Excel / CSV')),
+ h('div',{class:'rpt-kpis'},card('إجمالي العملاء',fmt(C.length),'ضمن نطاق صلاحيتك'),card('إجمالي المحقق',fmt(allA),'كل الخدمات'),card('إجمالي المستهدف',fmt(allT),'السنة المحددة'),card('نسبة الإنجاز',allT?pct(allA,allT)+'%':'—',allT?'المحقق مقارنة بالمستهدف':'لا توجد مستهدفات')),
+ h('div',{class:'rpt-grid'},h('section',{class:'card'},h('h3',{},'تحقيق المستهدف حسب الخدمة'),...service),h('section',{class:'card'},h('h3',{},'أعلى العملاء حسب المحقق'),...(rank.length?rank:[h('p',{class:'mut'},'لا توجد بيانات بعد.')]))),
+ h('div',{class:'rpt-grid'},h('section',{class:'card'},h('h3',{},'مؤشرات الشيكات'),h('div',{class:'rpt-line'},h('span',{},'الشيكات المتأخرة'),h('b',{class:late.length?'bad':''},fmt(late.length))),h('div',{class:'rpt-line'},h('span',{},'شيكات خلال 30 يوم'),h('b',{},fmt(upcoming.length))),h('div',{class:'rpt-line'},h('span',{},'عملاء بلا محقق'),h('b',{},fmt(C.filter(c=>!keys.some(k=>ac(c,k)>0)).length)))),h('section',{class:'card'},h('h3',{},'العملاء الذين يحتاجون متابعة'),needs)),
+ h('section',{class:'card'},h('h3',{},'مقارنة أداء الموظفين'),teamTable));
+}
+
 /* ---------- الأرشيف ---------- */
 function arch(){
  const L=srt(C).filter(c=>(c.name||'').includes(q)),inc=(c,k)=>year===2024||year===2025?(c.income||{})[k+yy(year)]||0:0;
@@ -252,7 +301,7 @@ function arch(){
   h('div',{class:'w'},h('table',{},th('العميل','استيراد ($)','تصدير ($)','خطابات ضمان (ج)','شيكات (ج)','إيراد استيراد','إيراد تصدير','إيراد خطابات','إيراد شيكات'),h('tbody',{},R.map(r=>h('tr',{},td(r[0],'b'),...r.slice(1).map(v=>td(z(v)))))),h('tfoot',{},h('tr',{},td('الإجمالي'),...[1,2,3,4,5,6,7,8].map(i=>td(z(sum(i)))))))));
 }
 /* ---------- الواجهة ---------- */
-const TABS=[['dash','المتابعة',dash,'🏠'],['cust','العملاء',cust,'👥'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['users','المستخدمون',usersView,'⚙️']];
+const TABS=[['dash','لوحة التحكم',dash,'▦'],['cust','العملاء',cust,'♙'],['chq','الشيكات',chq,'▤'],['reports','التقارير',reportsView,'▥'],['arch','الأرشيف',arch,'▣'],['users','المستخدمون',usersView,'⚙']];
 function lab(){document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=hs[i]||''))})}
 function draw(keepFocus){
  const nv=$('#nav');nv.replaceChildren(...TABS.filter(t=>t[0]!=='users'||ed).map(([k,n,f,ic])=>h('button',{class:k===tab?'on':'',on:{click:()=>{tab=k;q='';fs='';draw()}}},h('b',{class:'ic'},ic),h('span',{},n))));
