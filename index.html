@@ -492,6 +492,34 @@ function dash(){
   leaderboard.length?h('div',{class:'employee-rating-list'},leaderboardCards):h('p',{class:'mut'},'لا يوجد موظفون مسجلون ضمن الفريق.'),
   h('p',{class:'lbl'},'طريقة الحساب: متوسط نسبة إنجاز كل منتج له مستهدف محدد فقط، حتى لا نجمع مبالغ بعملات ووحدات مختلفة. 100% فأكثر ممتاز، 85–99% جيد جدًا، 70–84% جيد، 50–69% مقبول، وأقل من 50% يحتاج تحسين.')
  );
+ const forecastElapsed=Math.min(1,Math.max(0,(Date.now()-new Date(year,0,1).getTime())/(new Date(year+1,0,1).getTime()-new Date(year,0,1).getTime())));
+ const forecastCards=staff.map(([id,u])=>{
+  const assigned=C.filter(c=>c.assignedTo===id);
+  const metrics=Object.keys(K).map(k=>{
+   const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0);
+   const actual=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0)):base;
+   const target=empT(id,k);
+   if(!target)return null;
+   const projected=forecastElapsed>0?actual/forecastElapsed:null;
+   const projectedPct=projected===null?null:projected/target*100;
+   const status=projectedPct===null?'لا توجد بيانات كافية':projectedPct>=100?'على المسار لتحقيق المستهدف':projectedPct>=85?'قريب من المستهدف':'يحتاج تسريع الأداء';
+   const tone=projectedPct===null?'mut':projectedPct>=100?'ok':projectedPct>=85?'mid':'bad';
+   return {name:K[k],unit:U[k],actual,target,projected,projectedPct,status,tone,remaining:Math.max(0,target-actual)};
+  }).filter(Boolean);
+  return h('div',{class:'employee-rating-card'},
+   h('div',{class:'row sb'},h('b',{},u.name||u.email||'موظف'),h('span',{class:'chip'},metrics.length+' مستهدف')),
+   metrics.length?metrics.map(m=>h('div',{style:'padding:10px 0;border-top:1px solid #D7DEE6'},
+    h('div',{class:'row sb'},h('b',{},m.name),h('span',{class:m.tone},m.status)),
+    h('div',{class:'employee-rating-meta'},h('span',{},'الحالي: '+fmt(m.actual)+' '+m.unit),h('span',{},'المستهدف: '+fmt(m.target)+' '+m.unit)),
+    h('div',{class:'employee-rating-meta'},h('span',{},'توقع نهاية السنة: '+(m.projected===null?'—':fmt(Math.round(m.projected))+' '+m.unit)),h('span',{},'المتبقي: '+fmt(m.remaining)+' '+m.unit)),
+    h('div',{class:'pb employee-rating-bar'},h('i',{style:'width:'+Math.min(100,Math.max(0,m.projectedPct||0))+'%'}))
+   )):h('p',{class:'lbl'},'لم يتم تحديد مستهدفات سنوية لهذا الموظف.')
+  );
+ });
+ const forecastView=h('div',{class:'card'},
+  h('div',{class:'row sb'},h('div',{},h('h3',{},'توقع تحقيق المستهدف بنهاية السنة'),h('p',{class:'lbl'},'تقدير حسابي وفق متوسط الإنجاز منذ بداية السنة · '+year)),h('span',{class:'chip'},Math.round(forecastElapsed*100)+'% من السنة')),
+  forecastElapsed>0?forecastCards.map(x=>x):h('p',{class:'mut'},'سيظهر التوقع بعد تسجيل إنجازات خلال السنة.')
+ );
  const open=Q.filter(x=>x.status!=='col'&&x.status!=='bnc').sort((a,b)=>a.due.localeCompare(b.due));
  const lim=new Date(Date.now()+30*864e5).toISOString().slice(0,10),soon=open.filter(x=>x.due<=lim).slice(0,6),od=open.filter(x=>x.due<today).length;
  const mv=Array(12).fill(0);if(ck==='b')P.filter(x=>+String(x.date||'').slice(0,4)===year).forEach(x=>{const m=+String(x.date||'').slice(5,7);if(m>=1&&m<=12)mv[m-1]+=(+x.count||0)});else C.forEach(c=>ev(c,ck,year).forEach(e=>mv[e.m-1]+=e.a));const mx=Math.max(...mv,1);
@@ -508,7 +536,7 @@ function dash(){
  return h('div',{},h('section',{class:'welcome'},h('div',{},h('span',{class:'eyebrow'},'لوحة مؤشرات الأداء'),h('h2',{},adminMode?'نظرة عامة على أداء الفريق':ed?'متابعة أداء الموظفين':'ملخص أدائك'),h('p',{},'متابعة العملاء والعمليات والحسابات الجديدة في مكان واحد')),h('span',{class:'year-pill'},'السنة المالية · '+year)),adminOverview,wr?h('div',{class:'tools dash-actions'},h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'),h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'),h('button',{on:{click:()=>{tab='pkg';draw()} }},'+ فتح حساب جديد')):null,
  h('div',{class:'grid'},cards,chequeCard),
  h('div',{class:'card'},h('div',{class:'row sb'},h('h3',{},'مركز التنبيهات الذكي'),h('span',{class:'chip'},'شيكات · متابعات · مستهدفات · عملاء')),(()=>{const alerts=[...Q.filter(x=>x.due&&x.status!=='col'&&x.status!=='bnc'&&x.due<=new Date(Date.now()+30*864e5).toISOString().slice(0,10)).map(x=>({date:x.due,late:x.due<today,title:(x.due<today?'شيك متأخر · ':'شيك قريب · ')+(x.no||'')+' · '+cn(x.cid),amount:x.amount,level:x.due<today?'bad':'mid'})),...F.filter(x=>x.status!=='done').map(x=>({date:x.date,late:new Date(x.date)<new Date(),title:'متابعة · '+cn(x.cid)+' · '+x.title,level:new Date(x.date)<new Date()?'bad':'mid'}))];if(ed){const elapsed=year===new Date().getFullYear()?(Date.now()-new Date(year,0,1).getTime())/(new Date(year+1,0,1).getTime()-new Date(year,0,1).getTime()):year<new Date().getFullYear()?1:0;staff.forEach(([id,u])=>{if(!elapsed)return;Object.keys(K).forEach(k=>{const target=empT(id,k);if(!target)return;const assigned=C.filter(c=>c.assignedTo===id),base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0),actual=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0)):base;if(actual<target*elapsed)alerts.push({date:today,late:true,title:'تأخر عن المسار المتوقع · '+(u.name||u.email||'موظف')+' · '+K[k]+' ('+Math.round(actual/target*100)+'% من المستهدف)',level:'bad'})})});C.forEach(c=>{const hasUpcoming=F.some(f=>f.cid===c.id&&f.status!=='done'&&String(f.date||'').slice(0,10)>=today);if(!hasUpcoming)alerts.push({date:today,late:false,title:'لا توجد متابعة قادمة · '+c.name,level:'mid'})})}alerts.sort((a,b)=>(a.level==='bad'?-1:1)-(b.level==='bad'?-1:1)||String(a.date).localeCompare(String(b.date)));const visible=alerts.slice(0,18);return visible.length?visible.map(x=>h('div',{class:'row sb'},h('span',{},x.title),h('span',{class:x.level|| (x.late?'bad':'mut')},String(x.date).replace('T',' ')),x.amount?h('b',{},fmt(x.amount)+' ج'):null)):h('p',{class:'mut'},'لا توجد تنبيهات مستحقة حاليًا')})()),
- (adminMode||ed)?h('div',{},h('div',{class:'card'},h('h3',{},'أداء الموظفين · '+year),h('div',{class:'w'},h('table',{},th('الموظف',...Object.entries(K).map(([k,n])=>n+' · محقق / مستهدف')),h('tbody',{},employeeRows)))),leaderboardView):null,
+ (adminMode||ed)?h('div',{},h('div',{class:'card'},h('h3',{},'أداء الموظفين · '+year),h('div',{class:'w'},h('table',{},th('الموظف',...Object.entries(K).map(([k,n])=>n+' · محقق / مستهدف')),h('tbody',{},employeeRows)))),leaderboardView,forecastView):null,
  h('div',{class:'card'},h('div',{class:'row sb'},h('h3',{},'التحقيق الشهري · '+K[ck]+' · '+year),h('div',{class:'row'},Object.entries(K).map(([k,n])=>h('button',{class:k===ck?'p':'',on:{click:()=>{ck=k;draw()}}},n)))),chart),
  h('div',{class:'grid',style:'margin-top:16px'},
  h('div',{class:'card'},h('h3',{},'الشيكات المستحقة خلال 30 يوم'),h('p',{class:'lbl'},open.length+' شيك مفتوح · '+od+' متأخر'),soon.length?soon.map(x=>h('div',{class:'row sb'},h('span',{},cn(x.cid)+' · '+(x.no||'')),h('b',{class:x.due<today?'bad':''},fmt(x.amount)+' ج · '+x.due))):h('p',{class:'mut'},'لا توجد شيكات مستحقة قريباً.')),
