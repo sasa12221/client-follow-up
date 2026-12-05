@@ -36,19 +36,69 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Prepare web assets
         run: npm run build:web
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Build debug APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 secret"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD secret"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS secret"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD secret"; exit 1; }
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/client-followup-release.jks
+          cat > android/keystore.properties <<EOF
+          storeFile=app/client-followup-release.jks
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          marker = "android {"
+          if marker not in s:
+              raise SystemExit("Could not find android block in generated Gradle file")
+          signing = """
+              signingConfigs {
+                  release {
+                      def props = new Properties()
+                      def propsFile = rootProject.file('keystore.properties')
+                      props.load(new FileInputStream(propsFile))
+                      storeFile file(props['storeFile'])
+                      storePassword props['storePassword']
+                      keyAlias props['keyAlias']
+                      keyPassword props['keyPassword']
+                  }
+              }
+          """
+          s = s.replace(marker, marker + signing, 1)
+          pattern = r"(buildTypes\\s*\\{\\s*release\\s*\\{)"
+          s, n = re.subn(pattern, r"\\1\\n            signingConfig signingConfigs.release", s, count=1)
+          if n != 1:
+              raise SystemExit("Could not configure release signing in build.gradle")
+          p.write_text(s)
+          PY
+      - name: Build signed release APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease
+      - name: Verify APK signature
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: client-followup-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: client-followup-android-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
