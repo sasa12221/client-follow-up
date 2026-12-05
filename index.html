@@ -1101,6 +1101,12 @@ tfoot td{background:#F6F4FC!important}
  #nav button.nav-ai .ic,#nav button.nav-ai span{color:#fff!important}
 }
 
+
+.employee-delete{background:#FFF2F3!important;color:#B42336!important;border:1px solid #F0BFC7!important;border-radius:12px!important;font-weight:800!important}
+.employee-delete:hover{background:#FCE4E7!important;border-color:#D98B97!important}
+.employee-delete:disabled{opacity:.45!important}
+@media(max-width:700px){.employee-delete{width:100%;white-space:normal}}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1772,7 +1778,7 @@ function draw(keepFocus){
 }
 const ys=$('#yr');for(let y=2023;y<=2031;y++)ys.append(h('option',{value:y},'سنة '+y));ys.value=year;ys.onchange=()=>{year=+ys.value;draw()};
 let auth,UM={},started='',unsubs=[];
-const ROLE={admin:'مدير النظام',manager:'مدير',staff:'موظف',viewer:'متابعة فقط',pending:'بانتظار الموافقة',disabled:'موظف موقوف'};let adminMode=false;
+const ROLE={admin:'مدير النظام',manager:'مدير',staff:'موظف',viewer:'متابعة فقط',pending:'بانتظار الموافقة',disabled:'موظف موقوف',deleted:'محذوف'};let adminMode=false;
 function editEmployeeTargets(id){
  if(!ed){alert('لا تملك صلاحية تعديل مستهدفات الموظفين.');return}
  const u=UM[id]||{},current=(u.targets||{})[year]||{};
@@ -1790,6 +1796,28 @@ function editEmployeeTargets(id){
   }catch(e){console.error('Save employee targets failed',e);alert('تعذر حفظ المستهدفات: '+(e.message||e.code||'خطأ غير معروف'))}
  }}},'حفظ المستهدفات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
+async function deleteEmployee(id){
+ const u=UM[id]||{};
+ if(!adminMode||id===uid||u.role!=='staff'){
+  alert('حذف الموظفين متاح لمدير النظام فقط.');
+  return;
+ }
+ const label=u.name||u.email||id;
+ const confirmedEmail=prompt('حذف الموظف نهائيًا من النظام مع منع دخوله؟\\n\\nستظل بيانات العملاء والعمليات والشيكات وسجل التدقيق محفوظة، ولن يتم حذفها.\\n\\nللتأكيد اكتب البريد الإلكتروني للموظف:');
+ if(confirmedEmail===null)return;
+ if(confirmedEmail.trim().toLowerCase()!==String(u.email||'').trim().toLowerCase()){
+  alert('البريد الإلكتروني غير مطابق. لم يتم حذف الموظف.');
+  return;
+ }
+ try{
+  await db.collection('users').doc(id).update({role:'deleted',deletedAt:Date.now(),deletedBy:uid,previousRole:'staff'});
+  await writeAudit('delete','employee',id,id,'إزالة الموظف من النظام: '+label);
+  alert('تم حذف الموظف من قائمة المستخدمين ومنع دخوله إلى النظام. تم الاحتفاظ ببياناته التاريخية.');
+ }catch(e){
+  console.error('Delete employee failed',e);
+  alert('تعذر حذف الموظف: '+(e.message||e.code||'خطأ غير معروف'));
+ }
+}
 async function deactivateEmployee(id){
  const u=UM[id]||{};
  if(!adminMode||id===uid||u.role!=='staff'){alert('إيقاف الموظفين متاح لمدير النظام فقط.');return}
@@ -1802,14 +1830,15 @@ async function deactivateEmployee(id){
  }catch(e){console.error('Deactivate employee failed',e);alert('تعذر إيقاف الموظف: '+(e.message||e.code||'خطأ غير معروف'))}
 }
 function usersView(){
- const rows=Object.entries(UM).map(([id,u])=>{
+ const rows=Object.entries(UM).filter(([id,u])=>u.role!=='deleted').map(([id,u])=>{
   const s=sel('',Object.entries(ROLE),u.role||'pending');s.disabled=!adminMode||id===uid;s.onchange=async e=>{try{await db.collection('users').doc(id).update({role:e.target.value})}catch(err){alert('تعذر تغيير الصلاحية: '+(err.message||err.code))}};
   const n=h('input',{value:u.name||'',placeholder:'الاسم'});n.disabled=!adminMode;n.onchange=async e=>{try{await db.collection('users').doc(id).update({name:e.target.value})}catch(err){alert('تعذر حفظ الاسم: '+(err.message||err.code))}};
   const b=h('input',{value:u.branch||'',placeholder:'اكتب فرع الموظف'});b.disabled=!adminMode||u.role!=='staff';b.onchange=async e=>{const branch=e.target.value.trim();if(!branch){alert('اسم الفرع مطلوب للموظف');b.value=u.branch||'';return}try{await db.collection('users').doc(id).update({branch})}catch(err){alert('تعذر حفظ الفرع: '+err.message)}};
   const remove=u.role==='staff'?h('button',{class:'bad',disabled:!adminMode||id===uid,on:{click:()=>deactivateEmployee(id)}},'إيقاف الموظف'):'—';
-  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(u.role==='staff'?b:'—'),td(['staff'].includes(u.role)?h('button',{disabled:!ed,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'),td(remove));
+  const removeForever=u.role==='staff'?h('button',{class:'employee-delete',disabled:!adminMode||id===uid,on:{click:()=>deleteEmployee(id)}},'حذف الموظف'):'—';
+  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(u.role==='staff'?b:'—'),td(u.role==='staff'?h('button',{disabled:!ed,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'),td(remove),td(removeForever));
  });
- return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{},th('الاسم','البريد','الصلاحية','فرع الموظف','مستهدفات المنتجات','إجراء'),h('tbody',{},rows))),h('p',{class:'lbl'},'تعديل المستهدفات متاح لمدير النظام والمدير. إيقاف الموظف متاح لمدير النظام فقط، ويحتفظ بكل بياناته التاريخية.'));
+ return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{},th('الاسم','البريد','الصلاحية','فرع الموظف','مستهدفات المنتجات','إيقاف مؤقت','حذف الموظف'),h('tbody',{},rows))),h('p',{class:'lbl'},'إيقاف الموظف مؤقتًا قابل لإعادة التفعيل. حذف الموظف يزيله من قائمة المستخدمين ويمنع دخوله، مع الاحتفاظ ببياناته التاريخية. الإجراء متاح لمدير النظام فقط.'));
 }
 
 function gate(title,note,out){$('#nav').replaceChildren();$('#rl').textContent='';$('#v').replaceChildren(h('div',{class:'card',style:'max-width:440px;margin:30px auto'},h('h3',{},title),note,out||null))}
@@ -1854,6 +1883,7 @@ function boot(){
    finishBoot();const data=s.data()||{},r=data.role||'pending';adminMode=r==='admin';ed=adminMode||r==='manager';wr=ed||r==='staff';
    if(r==='pending')return gate('بانتظار الموافقة',h('p',{},'تم إنشاء حسابك ('+u.email+'). اطلب من المدير يفعّل صلاحيتك ثم حدّث الصفحة.'));
    if(r==='disabled')return gate('الحساب موقوف',h('p',{},'تم إيقاف هذا الحساب من إدارة النظام. تواصل مع مدير النظام إذا كنت تعتقد أن ذلك حدث بالخطأ.'),h('button',{class:'p',on:{click:()=>auth.signOut()}},'تسجيل الخروج'));
+   if(r==='deleted')return gate('تم حذف الحساب',h('p',{},'تم حذف هذا الموظف من النظام ومنع دخوله. إذا كان الحذف بالخطأ، تواصل مع مدير النظام.'),h('button',{class:'p',on:{click:()=>auth.signOut()}},'تسجيل الخروج'));
    UM[uid]=data;start(r)
   },e=>{console.error('User profile listener failed',e);finishBoot();gate('تعذر تحميل صلاحيات الحساب',h('p',{},'لم نتمكن من قراءة ملف المستخدم من Firebase.'),h('p',{class:'bad'},(e.code||'')+' · '+(e.message||'راجع صلاحيات Firestore واتصال الإنترنت')))}))
  },e=>{console.error('Firebase Auth state failed',e);finishBoot();gate('تعذر التحقق من تسجيل الدخول',h('p',{},(e.code||'')+' · '+(e.message||'تحقق من الاتصال ثم أعد المحاولة.')),h('button',{class:'p',on:{click:()=>location.reload()}},'إعادة المحاولة'))})
