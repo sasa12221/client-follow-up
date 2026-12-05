@@ -782,6 +782,31 @@ body button.p{background:#173F66!important;color:#fff!important;border-color:#17
 .self-product .pb{height:8px;background:#34445A}
 .self-product .pb i{background:linear-gradient(90deg,#42A994,#D4B477)}
 @media(max-width:700px){.self-performance{padding:13px!important}.self-product{padding:10px}.self-product-metrics{flex-direction:column;gap:4px}}
+
+/* Approved performance dashboard visual system */
+.dashboard-clean{max-width:100%;color:#172B45}
+.dashboard-clean .welcome{background:linear-gradient(120deg,#172E50 0%,#294B78 100%)!important;border:0!important;color:#fff!important;box-shadow:0 12px 28px #172e5026!important;border-radius:18px!important;padding:24px 26px!important}
+.dashboard-clean .welcome h2,.dashboard-clean .welcome p,.dashboard-clean .welcome .eyebrow{color:#fff!important}
+.dashboard-clean .welcome p{opacity:.82}.dashboard-clean .welcome .eyebrow{color:#E8C985!important}
+.dashboard-clean .year-pill{background:#ffffff1c!important;border:1px solid #ffffff38!important;color:#fff!important}
+.performance-assistant{display:flex;gap:15px;align-items:flex-start;margin:0 0 20px;padding:19px 21px;border:1px solid #E4DDF5;border-radius:17px;background:linear-gradient(115deg,#F7F3FF,#FFFFFF 75%);box-shadow:0 5px 18px #43306f0c}
+.assistant-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#6E55A5;color:#fff;font-size:23px}
+.assistant-copy{min-width:0;flex:1}.assistant-topline{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#493873;font-size:13px}
+.assistant-preview{padding:3px 9px;border-radius:20px;background:#EAE3F7;color:#604A8A;font-size:10px;font-weight:700}
+.assistant-copy h3{margin:7px 0 3px;color:#2C2342!important;font-size:16px}.assistant-copy p{margin:0;color:#4E5262!important;font-size:13px}.assistant-copy small{display:block;margin-top:7px;color:#777287;font-size:10px}
+.dashboard-clean .overview-stat{position:relative;overflow:hidden;min-height:112px;border-radius:15px!important;border-top:3px solid #6E55A5!important}
+.dashboard-clean .overview-stat .big{font-size:28px;color:#263F65!important}
+.dashboard-clean .analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.dashboard-clean .analytics-card{border-radius:16px!important}.dashboard-clean .analytics-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dashboard-clean .bars{height:190px;padding:10px 8px 0;border-bottom:1px solid #DCE3ED;gap:9px}
+.dashboard-clean .bc i{background:linear-gradient(180deg,#8067B5,#4D6592)!important;border-radius:7px 7px 2px 2px!important;min-height:3px}
+.dashboard-clean .bc small{font-size:10px;color:#526273}.dashboard-clean .bc span{font-size:11px;color:#65758A}
+.dashboard-clean .dash-section>summary{padding:13px 16px;border-radius:12px;background:#E9EEF5;color:#294563;font-weight:800;cursor:pointer;list-style:none}
+.dashboard-clean .dash-section>summary::-webkit-details-marker{display:none}
+.dashboard-clean .dash-section[open]>summary{margin-bottom:12px;background:#E5EAF3}
+.dashboard-clean .employee-rating-card{border:1px solid #E2E8F0;border-radius:13px;background:#fff;padding:14px}
+@media(max-width:700px){.dashboard-clean .welcome{padding:18px 16px!important}.performance-assistant{padding:15px 13px;gap:11px}.assistant-mark{width:36px;height:36px;flex-basis:36px}.assistant-copy h3{font-size:14px}.assistant-copy p{font-size:12px}.dashboard-clean .overview-stat{min-height:95px}.dashboard-clean .overview-stat .big{font-size:23px}.dashboard-clean .bars{height:155px;gap:5px}}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -958,10 +983,28 @@ function dash(){
    ...[['reports','التقارير الشهرية'],['followups','مواعيد المتابعة'],['alerts','التنبيهات'],['audit','سجل التدقيق'],['users','إدارة الموظفين']].map(([key,label])=>h('button',{on:{click:()=>{tab=key;draw()}}},label))
   ))
  ):null;
+ const allFollowups=F.filter(x=>x.status!=='done');
+ const overdueFollowups=allFollowups.filter(x=>String(x.date||'').slice(0,10)<today).length;
+ const targetRows=Object.entries(K).map(([k,name])=>{
+  const actual=k==='b'?((adminMode||ed)?pkgTotal(year):pkgAch(uid,year)):C.filter(c=>(adminMode||ed)||c.assignedTo===uid).reduce((n,c)=>n+ac(c,k),0);
+  const target=(adminMode||ed)?teamTarget(k):empT(uid,k);
+  return {name,actual,target,pct:target?actual/target*100:null};
+ }).filter(x=>x.target>0);
+ const weakest=targetRows.filter(x=>x.pct!==null).sort((a,b)=>a.pct-b.pct)[0];
+ const insightTitle=overdueFollowups?'ابدأ بالمتابعات المتأخرة':weakest&&weakest.pct<70?'ركز على '+weakest.name:'استمر في متابعة العملاء بانتظام';
+ const insightText=overdueFollowups?'لديك '+fmt(overdueFollowups)+' متابعة متأخرة تحتاج إلى تحديث حالتها أو تحديد موعد جديد.':weakest&&weakest.pct<70?'نسبة تحقيق '+weakest.name+' هي '+Math.round(weakest.pct)+'% من المستهدف. راجع العملاء والفرص المرتبطة بهذا المنتج.':'لا تظهر مؤشرات الأداء الحالية فجوة حادة في المستهدفات المحددة. حافظ على انتظام المتابعة وسجل العمليات أولًا بأول.';
+ const performanceAssistant=h('section',{class:'performance-assistant'},
+  h('div',{class:'assistant-mark'},'✦'),
+  h('div',{class:'assistant-copy'},h('div',{class:'assistant-topline'},h('b',{},'مساعد الأداء'),h('span',{class:'assistant-preview'},'تحليل آلي · معاينة')),
+   h('h3',{},insightTitle),h('p',{},insightText),
+   h('small',{},'يعتمد هذا الملخص على قواعد تحليلية وبيانات النظام الحالية، وليس اتصالًا بنموذج ذكاء اصطناعي خارجي.')
+  )
+ );
  const tq=Q.filter(x=>x.due===today);
  const chequeCard=h('div',{class:'card'},h('span',{class:'lbl'},'شيكات مستحقة اليوم ('+tq.length+')'),h('span',{class:'big',style:'font-size:22px'},fmt(tq.reduce((a,x)=>a+(+x.amount||0),0))+' ج'),tq.slice(0,4).map(x=>h('div',{class:'row sb'},h('span',{class:'lbl'},cn(x.cid)+' · '+(x.no||'')),h('b',{},fmt(x.amount)+' ج'))));
  return h('div',{class:'dashboard-clean'},
   h('section',{class:'welcome'},h('div',{},h('span',{class:'eyebrow'},'لوحة الإدارة'),h('h2',{},adminMode?'نظرة عامة على الفريق':ed?'متابعة أداء الموظفين':'ملخص أدائك'),h('p',{},'كل ما تحتاجه لمتابعة العمل في مكان واحد')),h('span',{class:'year-pill'},'السنة المالية · '+year)),
+  performanceAssistant,
   (adminMode||ed)?h('div',{class:'grid overview-grid'},
    ...[['إجمالي العملاء',C.length],['متابعات مفتوحة',F.filter(x=>x.status!=='done').length],['متابعات متأخرة',F.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length],['عمليات السنة',T.filter(x=>String(x.date||'').slice(0,4)===String(year)).length+P.filter(x=>String(x.date||'').slice(0,4)===String(year)).length]].map(([label,value])=>h('div',{class:'card overview-stat'},h('span',{class:'lbl'},label),h('strong',{class:'big'},fmt(value))))
   ):null,
