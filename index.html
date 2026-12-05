@@ -1033,7 +1033,7 @@ const $=s=>document.querySelector(s);
 window.addEventListener('error',e=>{const v=document.querySelector('#v');if(v){const card=document.createElement('div');card.className='card';card.style.cssText='direction:rtl;margin:20px auto;max-width:650px';const h=document.createElement('h3');h.textContent='حدث خطأ في تشغيل البرنامج';const p=document.createElement('p');p.textContent=(e.message||'خطأ غير معروف')+' · سطر '+(e.lineno||'؟');card.append(h,p);v.replaceChildren(card)}});
 window.addEventListener('unhandledrejection',e=>{const v=document.querySelector('#v');if(v){const card=document.createElement('div');card.className='card';card.style.cssText='direction:rtl;margin:20px auto;max-width:650px';const h=document.createElement('h3');h.textContent='تعذر إكمال العملية';const p=document.createElement('p');p.textContent=e.reason?.message||e.reason?.code||'خطأ غير معروف';card.append(h,p);v.replaceChildren(card)}});
 
-const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(x==='class')e.className=v;else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c))});return e};
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(x==='class')e.className=v;else if(x==='disabled')e.disabled=!!v;else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c))});return e};
 const K={i:'استيراد',e:'تصدير',l:'خطابات ضمان',c:'شيكات',b:'حسابات جديدة',d:'ودائع',p:'المدفوعات',v:'كريديت'},U={i:'$',e:'$',l:'ج',c:'ج',b:'عدد',d:'ج',p:'ج',v:'عدد'},S={rec:['مستلم','mut'],dep:['مودع بالبنك','mid'],col:['محصل','ok'],bnc:['مرتد','bad']};
 const fmt=n=>Math.round(n||0).toLocaleString('en-US'),z=n=>n?fmt(n):'–',yy=y=>String(y).slice(2),today=(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})();
 let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],P=[],F=[],A=[],year=new Date().getFullYear(),tab='dash',q='',fs='',ck='i';
@@ -1472,31 +1472,42 @@ const ys=$('#yr');for(let y=2023;y<=2031;y++)ys.append(h('option',{value:y},'س�
 let auth,UM={},started='',unsubs=[];
 const ROLE={admin:'مدير النظام',manager:'مدير',staff:'موظف',viewer:'متابعة فقط',pending:'بانتظار الموافقة',disabled:'موظف موقوف'};let adminMode=false;
 function editEmployeeTargets(id){
+ if(!ed){alert('لا تملك صلاحية تعديل مستهدفات الموظفين.');return}
  const u=UM[id]||{},current=(u.targets||{})[year]||{};
  const fields=Object.entries(K).flatMap(([k,n])=>inp('مستهدف '+n+' ('+U[k]+') لسنة '+year,'t_'+k,{type:'number',min:0,value:current[k]||0}));
  fields.push(...inp('إجمالي قيمة الشيكات المرتدة (جنيه) — تخصم من مستهدف الشيكات','t_cReturned',{type:'number',min:0,value:current.cReturned||0}));
- const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),h('p',{class:'lbl'},'أدخل إجمالي قيمة الشيكات المرتدة خلال السنة. سيتم خصمها من مستهدف الشيكات تلقائيًا، مع عدم السماح بأن يصبح المستهدف أقل من صفر.'),...fields,
- h('div',{class:'row'},h('button',{class:'p',disabled:!adminMode,on:{click:async()=>{const t={};for(const k in K)t[k]=Math.max(0,+val(o,'t_'+k)||0);t.cReturned=Math.max(0,+val(o,'t_cReturned')||0);await db.collection('users').doc(id).update({targets:{...(u.targets||{}),[year]:t}});await writeAudit('update','employee_targets',id,id,'تعديل مستهدفات الموظف لسنة '+year);o.remove()} }},'حفظ المستهدفات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+ const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),h('p',{class:'lbl'},'أدخل مستهدفات الموظف للسنة المختارة. سيتم الاحتفاظ بمستهدفات السنوات الأخرى كما هي، وخصم الشيكات المرتدة من المحقق.'),...fields,
+ h('div',{class:'row'},h('button',{class:'p',disabled:!ed,on:{click:async()=>{
+  if(!ed)return alert('لا تملك صلاحية تعديل المستهدفات.');
+  const t={};for(const k in K)t[k]=Math.max(0,Number(val(o,'t_'+k))||0);
+  t.cReturned=Math.max(0,Number(val(o,'t_cReturned'))||0);
+  try{
+   await db.collection('users').doc(id).update({targets:{...(UM[id]?.targets||u.targets||{}),[year]:t}});
+   await writeAudit('update','employee_targets',id,id,'تعديل مستهدفات الموظف لسنة '+year);
+   o.remove();alert('تم حفظ مستهدفات الموظف بنجاح.');
+  }catch(e){console.error('Save employee targets failed',e);alert('تعذر حفظ المستهدفات: '+(e.message||e.code||'خطأ غير معروف'))}
+ }}},'حفظ المستهدفات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
 async function deactivateEmployee(id){
  const u=UM[id]||{};
- if(!adminMode||id===uid||u.role!=='staff')return;
+ if(!adminMode||id===uid||u.role!=='staff'){alert('إيقاف الموظفين متاح لمدير النظام فقط.');return}
  const label=u.name||u.email||id;
  if(!confirm('تأكيد إيقاف الموظف '+label+'؟\\nسيُمنع من دخول النظام، وستظل بياناته التاريخية والعملاء والعمليات محفوظة. يمكن إعادة تفعيله لاحقًا بتغيير الصلاحية إلى موظف.'))return;
  try{
   await db.collection('users').doc(id).update({role:'disabled',disabledAt:Date.now(),disabledBy:uid});
+  await writeAudit('deactivate','employee',id,id,'إيقاف الموظف '+label);
   alert('تم إيقاف الموظف مع الاحتفاظ بجميع سجلاته.');
- }catch(e){alert('تعذر إيقاف الموظف: '+(e.message||e))}
+ }catch(e){console.error('Deactivate employee failed',e);alert('تعذر إيقاف الموظف: '+(e.message||e.code||'خطأ غير معروف'))}
 }
 function usersView(){
  const rows=Object.entries(UM).map(([id,u])=>{
-  const s=sel('',Object.entries(ROLE),u.role||'pending');s.disabled=!adminMode||id===uid;s.onchange=e=>db.collection('users').doc(id).update({role:e.target.value});
-  const n=h('input',{value:u.name||'',placeholder:'الاسم'});n.disabled=!adminMode;n.onchange=e=>db.collection('users').doc(id).update({name:e.target.value});
+  const s=sel('',Object.entries(ROLE),u.role||'pending');s.disabled=!adminMode||id===uid;s.onchange=async e=>{try{await db.collection('users').doc(id).update({role:e.target.value})}catch(err){alert('تعذر تغيير الصلاحية: '+(err.message||err.code))}};
+  const n=h('input',{value:u.name||'',placeholder:'الاسم'});n.disabled=!adminMode;n.onchange=async e=>{try{await db.collection('users').doc(id).update({name:e.target.value})}catch(err){alert('تعذر حفظ الاسم: '+(err.message||err.code))}};
   const b=h('input',{value:u.branch||'',placeholder:'اكتب فرع الموظف'});b.disabled=!adminMode||u.role!=='staff';b.onchange=async e=>{const branch=e.target.value.trim();if(!branch){alert('اسم الفرع مطلوب للموظف');b.value=u.branch||'';return}try{await db.collection('users').doc(id).update({branch})}catch(err){alert('تعذر حفظ الفرع: '+err.message)}};
   const remove=u.role==='staff'?h('button',{class:'bad',disabled:!adminMode||id===uid,on:{click:()=>deactivateEmployee(id)}},'إيقاف الموظف'):'—';
-  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(u.role==='staff'?b:'—'),td(['staff'].includes(u.role)?h('button',{disabled:!adminMode,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'),td(remove));
+  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(u.role==='staff'?b:'—'),td(['staff'].includes(u.role)?h('button',{disabled:!ed,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'),td(remove));
  });
- return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{},th('الاسم','البريد','الصلاحية','فرع الموظف','مستهدفات المنتجات','إجراء'),h('tbody',{},rows))),h('p',{class:'lbl'},'إيقاف الموظف يمنع دخوله ويحافظ على العملاء والعمليات وسجل التدقيق. يمكن إعادة تفعيله بتغيير الصلاحية إلى موظف.'));
+ return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{},th('الاسم','البريد','الصلاحية','فرع الموظف','مستهدفات المنتجات','إجراء'),h('tbody',{},rows))),h('p',{class:'lbl'},'تعديل المستهدفات متاح لمدير النظام والمدير. إيقاف الموظف متاح لمدير النظام فقط، ويحتفظ بكل بياناته التاريخية.'));
 }
 
 function gate(title,note,out){$('#nav').replaceChildren();$('#rl').textContent='';$('#v').replaceChildren(h('div',{class:'card',style:'max-width:440px;margin:30px auto'},h('h3',{},title),note,out||null))}
