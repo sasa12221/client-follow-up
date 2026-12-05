@@ -56,8 +56,9 @@ jobs:
           test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS secret"; exit 1; }
           test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD secret"; exit 1; }
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/client-followup-release.jks
+          keytool -list -keystore android/app/client-followup-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           cat > android/keystore.properties <<EOF
-          storeFile=app/client-followup-release.jks
+          storeFile=client-followup-release.jks
           storePassword=$ANDROID_KEYSTORE_PASSWORD
           keyAlias=$ANDROID_KEY_ALIAS
           keyPassword=$ANDROID_KEY_PASSWORD
