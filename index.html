@@ -807,6 +807,15 @@ body button.p{background:#173F66!important;color:#fff!important;border-color:#17
 .dashboard-clean .employee-rating-card{border:1px solid #E2E8F0;border-radius:13px;background:#fff;padding:14px}
 @media(max-width:700px){.dashboard-clean .welcome{padding:18px 16px!important}.performance-assistant{padding:15px 13px;gap:11px}.assistant-mark{width:36px;height:36px;flex-basis:36px}.assistant-copy h3{font-size:14px}.assistant-copy p{font-size:12px}.dashboard-clean .overview-stat{min-height:95px}.dashboard-clean .overview-stat .big{font-size:23px}.dashboard-clean .bars{height:155px;gap:5px}}
 
+
+/* Mobile KPI number overflow fix */
+.big{display:block;max-width:100%;min-width:0;font-size:clamp(17px,4.2vw,23px)!important;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{min-width:0;overflow:hidden}
+.ai-result{margin-top:12px;padding:12px;border:1px solid #D7DEE6;border-radius:10px;background:#F7F9FB;white-space:normal;overflow-wrap:anywhere}
+.ai-result h3{margin:0 0 8px}.ai-result p{margin:7px 0;line-height:1.7}
+.performance-assistant button{margin-top:8px;max-width:100%;white-space:normal}
+@media(max-width:380px){.big{font-size:17px!important}.card{padding:10px!important}.grid{gap:7px}}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -993,11 +1002,25 @@ function dash(){
  const weakest=targetRows.filter(x=>x.pct!==null).sort((a,b)=>a.pct-b.pct)[0];
  const insightTitle=overdueFollowups?'ابدأ بالمتابعات المتأخرة':weakest&&weakest.pct<70?'ركز على '+weakest.name:'استمر في متابعة العملاء بانتظام';
  const insightText=overdueFollowups?'لديك '+fmt(overdueFollowups)+' متابعة متأخرة تحتاج إلى تحديث حالتها أو تحديد موعد جديد.':weakest&&weakest.pct<70?'نسبة تحقيق '+weakest.name+' هي '+Math.round(weakest.pct)+'% من المستهدف. راجع العملاء والفرص المرتبطة بهذا المنتج.':'لا تظهر مؤشرات الأداء الحالية فجوة حادة في المستهدفات المحددة. حافظ على انتظام المتابعة وسجل العمليات أولًا بأول.';
+ const aiResult=h('div',{class:'ai-result','aria-live':'polite'},'اضغط لتحليل الفجوة ووضع خطة عملية بناءً على أرقامك الحالية.');
+ const aiButton=h('button',{class:'p',on:{click:async()=>{
+  aiButton.disabled=true;aiButton.textContent='جاري تحليل بياناتك…';aiResult.textContent='يتم تجهيز مؤشرات الأداء وإرسال الأرقام المجمعة بشكل آمن…';
+  try{
+   const currentUser=auth.currentUser;if(!currentUser)throw new Error('انتهت الجلسة، سجّل الدخول مرة أخرى.');
+   const products=productAnalytics.map(x=>({name:x.name,actual:x.actual,target:x.target,unit:x.unit,achievementPercent:x.target?Math.round(x.pct):null,gap:Math.max(0,x.target-x.actual)}));
+   const payload={year,products,customers:C.length,openFollowups:allFollowups.length,overdueFollowups,completedFollowups:F.filter(x=>x.status==='done').length,chequesDueSoon:open.filter(x=>x.due<=lim).length};
+   const token=await currentUser.getIdToken();
+   const response=await fetch('/api/ai-insights',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload)});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||'تعذر إكمال التحليل');
+   aiResult.replaceChildren(h('h3',{},'خطة إغلاق الفجوة'),h('p',{},data.summary||'تم التحليل.'),...(Array.isArray(data.actions)?data.actions.map(x=>h('p',{},'• '+x)):[]),data.dailyPlan?h('p',{},'خطة اليوم: '+data.dailyPlan):null,data.weeklyPlan?h('p',{},'خطة الأسبوع: '+data.weeklyPlan):null,data.caveats?h('small',{},'ملاحظات: '+data.caveats):null);
+  }catch(e){aiResult.textContent='لم يكتمل التحليل: '+(e.message||'خطأ غير متوقع')}
+  finally{aiButton.disabled=false;aiButton.textContent='✦ حلّل الفجوة بالذكاء الاصطناعي'}
+ }}},'✦ حلّل الفجوة بالذكاء الاصطناعي');
  const performanceAssistant=h('section',{class:'performance-assistant'},
   h('div',{class:'assistant-mark'},'✦'),
-  h('div',{class:'assistant-copy'},h('div',{class:'assistant-topline'},h('b',{},'مساعد الأداء'),h('span',{class:'assistant-preview'},'تحليل آلي · معاينة')),
-   h('h3',{},insightTitle),h('p',{},insightText),
-   h('small',{},'يعتمد هذا الملخص على قواعد تحليلية وبيانات النظام الحالية، وليس اتصالًا بنموذج ذكاء اصطناعي خارجي.')
+  h('div',{class:'assistant-copy'},h('div',{class:'assistant-topline'},h('b',{},'مستشار الأداء الذكي'),h('span',{class:'assistant-preview'},'Gemini AI')),
+   h('h3',{},insightTitle),h('p',{},insightText),aiButton,aiResult,
+   h('small',{},'يتم إرسال مؤشرات مجمعة فقط دون أسماء العملاء أو أرقام الحسابات أو بياناتهم الشخصية.')
   )
  );
  const tq=Q.filter(x=>x.due===today);
