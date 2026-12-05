@@ -15,19 +15,16 @@ const sharp = require("sharp");
     }
   }
 
-  const drawable = path.join(root, "drawable");
-  fs.mkdirSync(drawable, { recursive: true });
-  await sharp(svg).resize(432, 432, { fit: "contain" }).png().toFile(path.join(drawable, "ic_launcher_foreground.png"));
-
+  // Use the full branded PNG launcher icons directly.
+  // Remove adaptive-icon XML resources because some launchers were showing
+  // the Capacitor/Android fallback foreground instead of the NEXORA artwork.
   const adaptive = path.join(root, "mipmap-anydpi-v26");
-  fs.mkdirSync(adaptive, { recursive: true });
-  const xml = `<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@color/ic_launcher_background"/>
-  <foreground android:drawable="@drawable/ic_launcher_foreground"/>
-</adaptive-icon>`;
-  fs.writeFileSync(path.join(adaptive, "ic_launcher.xml"), xml);
-  fs.writeFileSync(path.join(adaptive, "ic_launcher_round.xml"), xml);
+  for (const name of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
+    const file = path.join(adaptive, name);
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+  }
+  const drawableForeground = path.join(root, "drawable", "ic_launcher_foreground.png");
+  if (fs.existsSync(drawableForeground)) fs.unlinkSync(drawableForeground);
 
   const values = path.join(root, "values");
   fs.mkdirSync(values, { recursive: true });
