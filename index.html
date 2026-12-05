@@ -966,7 +966,7 @@ function dash(){
    ...[['إجمالي العملاء',C.length],['متابعات مفتوحة',F.filter(x=>x.status!=='done').length],['متابعات متأخرة',F.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length],['عمليات السنة',T.filter(x=>String(x.date||'').slice(0,4)===String(year)).length+P.filter(x=>String(x.date||'').slice(0,4)===String(year)).length]].map(([label,value])=>h('div',{class:'card overview-stat'},h('span',{class:'lbl'},label),h('strong',{class:'big'},fmt(value))))
   ):null,
   !ed?selfPerformanceView:null,
-  wr?h('div',{class:'tools dash-actions primary-actions'},h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'),h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'),h('button',{on:{click:()=>{tab='pkg';draw()}}},'+ فتح حساب جديد')):null,
+  h('div',{class:'tools dash-actions primary-actions'},(ed||UM[uid]?.role==='staff')?h('button',{class:'p',on:{click:addCustomer}},'+ إضافة عميل'):null,wr?h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'),h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'),h('button',{on:{click:()=>{tab='pkg';draw()}}},'+ فتح حساب جديد')):null,
   (adminMode||ed)?h('div',{class:'quick-links'},...[
    ['customers','العملاء'],['followups','مواعيد المتابعة'],['reports','التقارير'],['users','إدارة الموظفين'],['alerts','التنبيهات']
   ].map(([key,label])=>h('button',{on:{click:()=>{tab=key;draw()}}},label))):null,
@@ -1019,7 +1019,7 @@ function cust(){
   h('span',{class:'customer-open'},'عرض المحقق  ›')));
  return h('div',{class:'customers-page'},
   h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'إدارة العلاقات'),h('h2',{},'دليل العملاء'),h('p',{},'اختر اسم العميل لعرض الأداء والعمليات المسجلة')),h('span',{class:'directory-count'},L.length+' عميل')),
-  h('div',{class:'tools customer-tools'},importButton,ed?h('button',{class:'p',on:{click:addCustomer}},'+ عميل جديد'):null,wr?h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'):null,wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'):null,
+  h('div',{class:'tools customer-tools'},importButton,(ed||UM[uid]?.role==='staff')?h('button',{class:'p',on:{click:addCustomer}},'+ إضافة عميل'):null,wr?h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'):null,wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'):null,
    h('input',{class:'customer-search',placeholder:'ابحث باسم العميل...',value:q,on:{input:e=>{q=e.target.value;draw(true)}}})),
   h('div',{class:'customer-list'},cards.length?cards:h('div',{class:'empty-state'},C.length?'لا توجد نتائج مطابقة للبحث':'لا يوجد عملاء مسجلون بعد.')));
 }
