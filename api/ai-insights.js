@@ -22,9 +22,23 @@ module.exports = async function handler(req, res) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return res.status(503).json({ error: "لم يتم إعداد GEMINI_API_KEY في إعدادات Vercel بعد." });
     const prompt = "أنت مستشار أداء لموظف خدمة عملاء في بنك بمصر. حلل المؤشرات التالية فقط، ولا تخترع عملاء أو فرصًا أو أرقامًا. أعط توصيات قابلة للتنفيذ وبالعربية المصرية المهنية. فرّق بين فجوة القيمة وعدد الحسابات حسب الوحدة. اقترح أولويات مبنية على البيانات، واذكر إذا كانت البيانات غير كافية. أعد JSON فقط بالمفاتيح: summary (string), actions (array of 3-6 strings), dailyPlan (string), weeklyPlan (string), caveats (string). المؤشرات: " + JSON.stringify(metrics);
-    const gemini = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(apiKey), { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.35}}) });
-    const result = await gemini.json();
-    if (!gemini.ok) return res.status(502).json({ error: "تعذر الاتصال بخدمة Gemini. راجع المفتاح وإعدادات الخدمة." });
+    // Gemini 2.0 Flash was retired by Google on June 1, 2026.
+    // Use a currently supported, cost-efficient model; this can be changed in Vercel via GEMINI_MODEL.
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const gemini = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
+      body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.35,maxOutputTokens:1400}})
+    });
+    let result;
+    try { result = await gemini.json(); }
+    catch (_) { return res.status(502).json({ error: "خدمة Gemini أعادت استجابة غير مفهومة (HTTP " + gemini.status + ")." }); }
+    if (!gemini.ok) {
+      const upstreamMessage = result && result.error && result.error.message ? String(result.error.message).slice(0,500) : "لم توضح Google سبب الرفض.";
+      const upstreamStatus = result && result.error && result.error.status ? " · " + String(result.error.status).slice(0,80) : "";
+      console.error("Gemini upstream error", { httpStatus: gemini.status, status: upstreamStatus, message: upstreamMessage, model });
+      return res.status(502).json({ error: "Google Gemini رفضت الطلب (HTTP " + gemini.status + upstreamStatus + "): " + upstreamMessage });
+    }
     const raw = result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
     if (!raw) return res.status(502).json({ error: "لم يصل رد صالح من Gemini." });
     let parsed; try { parsed = JSON.parse(raw); } catch (_) { return res.status(502).json({ error: "صيغة رد الذكاء الاصطناعي غير صالحة." }); }
