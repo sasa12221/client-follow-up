@@ -18,7 +18,21 @@ service cloud.firestore {
     }
     match /customers/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
-      allow create: if isManager() && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0;
+      allow create: if
+        (isManager()
+          && request.resource.data.assignedTo is string
+          && request.resource.data.assignedTo.size() > 0
+          && exists(userPath(request.resource.data.assignedTo))
+          && get(userPath(request.resource.data.assignedTo)).data.role == 'staff'
+          && get(userPath(request.resource.data.assignedTo)).data.branch is string
+          && get(userPath(request.resource.data.assignedTo)).data.branch.size() > 0
+          && request.resource.data.employeeBranch == get(userPath(request.resource.data.assignedTo)).data.branch)
+        ||
+        (isStaff()
+          && request.resource.data.assignedTo == request.auth.uid
+          && get(userPath(request.auth.uid)).data.branch is string
+          && get(userPath(request.auth.uid)).data.branch.size() > 0
+          && request.resource.data.employeeBranch == get(userPath(request.auth.uid)).data.branch);
       allow update, delete: if isManager();
     }
     match /tx/{id} {
