@@ -1107,6 +1107,14 @@ tfoot td{background:#F6F4FC!important}
 .employee-delete:disabled{opacity:.45!important}
 @media(max-width:700px){.employee-delete{width:100%;white-space:normal}}
 
+
+/* Keep both employee actions visible in one compact column */
+.users-table{width:100%!important;min-width:760px!important;table-layout:auto!important}
+.users-table th,.users-table td{padding:10px 11px!important;vertical-align:middle!important}
+.employee-actions{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-width:180px}
+.employee-actions button{min-height:36px!important;padding:6px 9px!important;font-size:12px!important;white-space:nowrap!important}
+.employee-actions .employee-delete{background:#FFF2F3!important;color:#B42336!important;border:1px solid #F0BFC7!important}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1834,11 +1842,12 @@ function usersView(){
   const s=sel('',Object.entries(ROLE),u.role||'pending');s.disabled=!adminMode||id===uid;s.onchange=async e=>{try{await db.collection('users').doc(id).update({role:e.target.value})}catch(err){alert('تعذر تغيير الصلاحية: '+(err.message||err.code))}};
   const n=h('input',{value:u.name||'',placeholder:'الاسم'});n.disabled=!adminMode;n.onchange=async e=>{try{await db.collection('users').doc(id).update({name:e.target.value})}catch(err){alert('تعذر حفظ الاسم: '+(err.message||err.code))}};
   const b=h('input',{value:u.branch||'',placeholder:'اكتب فرع الموظف'});b.disabled=!adminMode||u.role!=='staff';b.onchange=async e=>{const branch=e.target.value.trim();if(!branch){alert('اسم الفرع مطلوب للموظف');b.value=u.branch||'';return}try{await db.collection('users').doc(id).update({branch})}catch(err){alert('تعذر حفظ الفرع: '+err.message)}};
-  const remove=u.role==='staff'?h('button',{class:'bad',disabled:!adminMode||id===uid,on:{click:()=>deactivateEmployee(id)}},'إيقاف الموظف'):'—';
+  const remove=u.role==='staff'?h('button',{class:'bad',disabled:!adminMode||id===uid,on:{click:()=>deactivateEmployee(id)}},'إيقاف مؤقت'):'—';
   const removeForever=u.role==='staff'?h('button',{class:'employee-delete',disabled:!adminMode||id===uid,on:{click:()=>deleteEmployee(id)}},'حذف الموظف'):'—';
-  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(u.role==='staff'?b:'—'),td(u.role==='staff'?h('button',{disabled:!ed,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'),td(remove),td(removeForever));
+  const actions=u.role==='staff'?h('div',{class:'employee-actions'},remove,removeForever):'—';
+  return h('tr',{},td(n),td(u.email||'','mut'),td(s),td(actions),td(u.role==='staff'?b:'—'),td(u.role==='staff'?h('button',{disabled:!ed,on:{click:()=>editEmployeeTargets(id)}},'تحديد المستهدفات'):'–'));
  });
- return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{},th('الاسم','البريد','الصلاحية','فرع الموظف','مستهدفات المنتجات','إيقاف مؤقت','حذف الموظف'),h('tbody',{},rows))),h('p',{class:'lbl'},'إيقاف الموظف مؤقتًا قابل لإعادة التفعيل. حذف الموظف يزيله من قائمة المستخدمين ويمنع دخوله، مع الاحتفاظ ببياناته التاريخية. الإجراء متاح لمدير النظام فقط.'));
+ return h('div',{},h('div',{class:'tools'},h('span',{class:'chip'},'المستهدفات السنوية · '+year)),h('div',{class:'w'},h('table',{class:'users-table'},th('الاسم','البريد','الصلاحية','إجراءات الموظف','فرع الموظف','مستهدفات المنتجات'),h('tbody',{},rows))),h('p',{class:'lbl'},'إيقاف الموظف مؤقتًا قابل لإعادة التفعيل. حذف الموظف يزيله من قائمة المستخدمين ويمنع دخوله، مع الاحتفاظ ببياناته التاريخية. الإجراء متاح لمدير النظام فقط.'));
 }
 
 function gate(title,note,out){$('#nav').replaceChildren();$('#rl').textContent='';$('#v').replaceChildren(h('div',{class:'card',style:'max-width:440px;margin:30px auto'},h('h3',{},title),note,out||null))}
