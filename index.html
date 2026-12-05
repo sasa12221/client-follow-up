@@ -1225,18 +1225,28 @@ function start(r){
 function boot(){
  if(window.__chequeAutoTimer)clearInterval(window.__chequeAutoTimer);
  window.__chequeAutoTimer=setInterval(()=>processDueCheques(),60000);
- if(!FIREBASE_CONFIG.projectId){$('#v').replaceChildren(h('div',{class:'card'},h('h3',{},'الإعداد ناقص'),h('p',{},'افتح index.html وضع بيانات Firebase في FIREBASE_CONFIG حسب ملف الدليل.')));return}
- firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+ let bootDone=false;
+ const bootTimer=setTimeout(()=>{
+  if(bootDone)return;
+  const retry=h('button',{class:'p',on:{click:()=>location.reload()}},'إعادة المحاولة');
+  $('#v').replaceChildren(h('div',{class:'card',style:'max-width:560px;margin:28px auto;text-align:center;direction:rtl'},h('h3',{},'تعذر الاتصال بالنظام'),h('p',{},'استغرق الاتصال بخدمات Firebase وقتًا أطول من المتوقع. تأكد من الإنترنت ثم أعد المحاولة.'),retry));
+ },15000);
+ const finishBoot=()=>{bootDone=true;clearTimeout(bootTimer)};
+ if(!FIREBASE_CONFIG.projectId){finishBoot();$('#v').replaceChildren(h('div',{class:'card'},h('h3',{},'الإعداد ناقص'),h('p',{},'افتح index.html وضع بيانات Firebase في FIREBASE_CONFIG حسب ملف الدليل.')));return}
+ try{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
  $('#out').onclick=()=>auth.signOut();
- auth.onAuthStateChanged(async u=>{
+ auth.onAuthStateChanged(u=>{
   unsubs.forEach(f=>f());unsubs=[];started='';C=[];T=[];Q=[];P=[];F=[];A=[];UM={};
-  if(!u){uid='';ed=wr=false;return authScreen()}
+  if(!u){finishBoot();uid='';ed=wr=false;return authScreen()}
   uid=u.uid;const ref=db.collection('users').doc(uid);
-  try{const sn=await ref.get();if(!sn.exists)await ref.set({email:u.email,role:'pending',name:''})}catch(e){}
-  unsubs.push(ref.onSnapshot(s=>{const r=(s.data()||{}).role||'pending';adminMode=r==='admin';ed=adminMode||r==='manager';wr=ed||r==='staff';
+  unsubs.push(ref.onSnapshot(s=>{
+   if(!s.exists){ref.set({email:u.email,role:'pending',name:''}).catch(e=>{console.error('Create user profile failed',e);finishBoot();gate('تعذر إنشاء ملف الحساب',h('p',{},(e.code||'')+' · '+(e.message||'تحقق من صلاحيات Firestore.')))});return}
+   finishBoot();const data=s.data()||{},r=data.role||'pending';adminMode=r==='admin';ed=adminMode||r==='manager';wr=ed||r==='staff';
    if(r==='pending')return gate('بانتظار الموافقة',h('p',{},'تم إنشاء حسابك ('+u.email+'). اطلب من المدير يفعّل صلاحيتك ثم حدّث الصفحة.'));
-   UM[uid]=s.data()||{};start(r)},e=>{console.error('User profile listener failed',e);gate('تعذر تحميل صلاحيات الحساب',h('p',{},'لم نتمكن من قراءة ملف المستخدم من Firebase.'),h('p',{class:'bad'},(e.code||'')+' · '+(e.message||'راجع صلاحيات Firestore واتصال الإنترنت')))}))
- });
+   UM[uid]=data;start(r)
+  },e=>{console.error('User profile listener failed',e);finishBoot();gate('تعذر تحميل صلاحيات الحساب',h('p',{},'لم نتمكن من قراءة ملف المستخدم من Firebase.'),h('p',{class:'bad'},(e.code||'')+' · '+(e.message||'راجع صلاحيات Firestore واتصال الإنترنت')))}))
+ },e=>{console.error('Firebase Auth state failed',e);finishBoot();gate('تعذر التحقق من تسجيل الدخول',h('p',{},(e.code||'')+' · '+(e.message||'تحقق من الاتصال ثم أعد المحاولة.')),h('button',{class:'p',on:{click:()=>location.reload()}},'إعادة المحاولة'))})
+ }catch(e){console.error('Firebase boot failed',e);finishBoot();gate('تعذر تشغيل Firebase',h('p',{},e.message||String(e)))}
 }
 boot();
 </script><script>
