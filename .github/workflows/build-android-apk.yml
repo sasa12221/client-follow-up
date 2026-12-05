@@ -65,7 +65,8 @@ jobs:
           ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
           tree.write(p, encoding='utf-8', xml_declaration=True)
           print('Manifest now explicitly references NEXORA launcher icons.')
-          PY      - name: Configure release signing
+          PY
+      - name: Configure release signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
