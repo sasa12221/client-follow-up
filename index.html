@@ -785,7 +785,7 @@ body button.p{background:#173F66!important;color:#fff!important;border-color:#17
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
 /* ===== ضع بيانات مشروع Firebase هنا (من إعدادات المشروع > تطبيقاتك > Web) ===== */
 const FIREBASE_CONFIG={
@@ -1250,12 +1250,29 @@ function boot(){
 }
 window.addEventListener('error',e=>{console.error('Application runtime error',e.error||e.message);const v=document.getElementById('v');if(v){const box=document.createElement('div');box.className='card';box.style.cssText='margin:20px;direction:rtl;text-align:right';const title=document.createElement('h3');title.textContent='حدث خطأ أثناء تشغيل النظام';const msg=document.createElement('p');msg.textContent=(e.message||'خطأ غير معروف')+(e.filename?' · '+e.filename.split('/').pop():'')+(e.lineno?' · سطر '+e.lineno:'');box.append(title,msg);v.replaceChildren(box)}});
 window.addEventListener('unhandledrejection',e=>{console.error('Application async error',e.reason);const v=document.getElementById('v');if(v){const box=document.createElement('div');box.className='card';box.style.cssText='margin:20px;direction:rtl;text-align:right';const title=document.createElement('h3');title.textContent='تعذر إكمال تحميل بيانات النظام';const msg=document.createElement('p');msg.textContent=(e.reason&&(e.reason.message||e.reason.code))||'حدث خطأ غير متوقع أثناء الاتصال بالخدمة';box.append(title,msg);v.replaceChildren(box)}});
-boot();
+// Firebase boot is started after SDK scripts load asynchronously.
 </script><script>
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(err => console.warn("PWA service worker:", err));
   });
 }
+</script>
+<script>
+(async function loadFirebaseAndStart(){
+ const v=document.getElementById('v');
+ const showError=(title,detail)=>{const box=document.createElement('div');box.className='card';box.style.cssText='max-width:560px;margin:28px auto;text-align:center;direction:rtl';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=detail;const b=document.createElement('button');b.className='p';b.textContent='إعادة المحاولة';b.onclick=()=>location.reload();box.append(h,p,b);v.replaceChildren(box)};
+ const urls=[
+ 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+ 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
+ 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
+ ];
+ for(const url of urls){
+  try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.async=true;const timer=setTimeout(()=>{s.remove();reject(new Error('انتهت مهلة تحميل مكتبة Firebase'))},12000);s.onload=()=>{clearTimeout(timer);resolve()};s.onerror=()=>{clearTimeout(timer);reject(new Error('تعذر تحميل مكتبات Firebase من gstatic'))};document.head.appendChild(s)})}
+  catch(e){console.error('Firebase SDK loading failed',url,e);showError('تعذر تحميل خدمات Firebase',e.message+' · تأكد من اتصال الإنترنت أو جرّب فتح النظام من Chrome.');return}
+ }
+ if(!window.firebase){showError('خدمات Firebase غير متاحة','تم تحميل الملفات لكن لم تظهر مكتبة Firebase.');return}
+ try{boot()}catch(e){console.error('Application boot failed',e);showError('تعذر تشغيل النظام',e.message||String(e))}
+})();
 </script>
 </body></html>
