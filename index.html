@@ -1592,17 +1592,21 @@ function reportsView(){
     actual[k]=customers.reduce((sum,c)=>{
      const events=ev(c,k,year).filter(item=>String(item.m).padStart(2,'0')===reportMonth);
      let value=events.reduce((n,item)=>n+(+item.a||0),0);
-     if(k==='c'){
-      const returned=Q.filter(x=>x.cid===c.id&&x.kind==='c'&&x.status==='bnc'&&String(x.due||'').slice(0,7)===month).reduce((n,x)=>n+(+x.amount||0),0);
-      value=Math.max(0,value-returned);
-     }
+     // Individual bounced cheques are already excluded by ev()/cnt().
      return sum+value;
     },0);
+    if(k==='c'){
+     // Aggregate returned-cheque entries have no customer id; deduct once by employee and month.
+     const aggregateReturned=Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,7)===month).reduce((n,x)=>n+(+x.amount||0),0);
+     actual[k]=Math.max(0,actual[k]-aggregateReturned);
+    }
    }
   });
   const target=(UM[id].targets||{})[year]||{};
   const cells=Object.keys(K).map(k=>{
-   const monthly=(+target[k]||0)/12;
+   // Match annual dashboard: deduct returned-cheque allowance from the annual cheque target.
+   const annualTarget=k==='c'?Math.max(0,(+target[k]||0)-(+target.cReturned||0)):(+target[k]||0);
+   const monthly=annualTarget/12;
    const pct=monthly>0?actual[k]/monthly*100:null;
    return {k,actual:actual[k],target:monthly,pct};
   });
@@ -1932,8 +1936,8 @@ function editEmployeeTargets(id){
  };
  const saveButton=()=>h('button',{type:'button',class:'p target-save-primary',disabled:!ed,on:{click:save}},'حفظ المستهدفات');
  const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),
-  h('p',{class:'lbl'},'أدخل مستهدفات الموظف للسنة المختارة. سيتم الاحتفاظ بمستهدفات السنوات الأخرى كما هي، وخصم الشيكات المرتدة من المحقق.'),
   h('div',{class:'target-save-top'},saveButton()),
+  h('p',{class:'lbl'},'أدخل مستهدفات الموظف للسنة المختارة. سيتم الاحتفاظ بمستهدفات السنوات الأخرى كما هي، وخصم الشيكات المرتدة من المستهدف السنوي.'),
   ...fields,
   h('div',{class:'row target-actions'},saveButton(),h('button',{type:'button',on:{click:()=>o.remove()}},'إلغاء'))
  );
