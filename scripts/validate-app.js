@@ -10,7 +10,7 @@ for (const file of ["capacitor.config.json", "manifest.webmanifest", "package.js
 }
 
 const html = read("index.html");
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 if (!scripts.length) fail("No inline JavaScript blocks found in index.html");
 scripts.forEach((match, index) => {
   const code = match[1].trim();
@@ -21,11 +21,11 @@ scripts.forEach((match, index) => {
 
 for (const [label, pattern] of [
   ["Arabic app title", /<title>خُطوة/],
-  ["employee target editor", /function editEmployeeTargets\\(id\\)/],
+  ["employee target editor", /function editEmployeeTargets\(id\)/],
   ["visible target save action", /target-save-primary/],
-  ["monthly report view", /function reportsView\\(\\)/],
+  ["monthly report view", /function reportsView\(\)/],
   ["monthly cheque target adjustment", /annualTarget=k==='c'/],
-  ["employee aggregate cheque return handling", /aggregateReturn===true&&x\\.status==='bnc'/]
+  ["employee aggregate cheque return handling", /aggregateReturn===true&&x\.status==='bnc'/]
 ]) if (!pattern.test(html)) fail("Missing required feature/check: " + label);
 
 try { new vm.Script(read("api/ai-insights.js"), { filename: "api/ai-insights.js" }); }
