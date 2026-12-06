@@ -1183,6 +1183,10 @@ button.p{background:linear-gradient(135deg,#6735C5,#9255E8)!important;border-col
 /* Keep employee target actions visible on small mobile screens */
 .ov .m .target-actions{position:sticky;bottom:-18px;z-index:8;display:flex;gap:10px;flex-wrap:nowrap;padding:12px 0 max(12px,env(safe-area-inset-bottom));margin:14px -2px -18px;background:linear-gradient(180deg,#FFFFFFE8,#FFFFFF 28%);border-top:1px solid #E4DFEC;box-shadow:0 -8px 18px #21134D0A}
 .ov .m .target-actions button{flex:1;min-height:48px;white-space:nowrap}
+
+/* Always-visible primary save action at top of target editor */
+.ov .m .target-save-top{position:sticky;top:52px;z-index:6;background:#fff;padding:8px 0 12px;margin:0 0 12px;border-bottom:1px solid #E8E2F1}
+.ov .m .target-save-primary{width:100%;min-height:50px;font-size:16px;font-weight:800;box-shadow:0 5px 15px #6735C533}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1916,8 +1920,7 @@ function editEmployeeTargets(id){
  const u=UM[id]||{},current=(u.targets||{})[year]||{};
  const fields=Object.entries(K).flatMap(([k,n])=>inp('مستهدف '+n+' ('+U[k]+') لسنة '+year,'t_'+k,{type:'number',min:0,value:current[k]||0}));
  fields.push(...inp('إجمالي قيمة الشيكات المرتدة (جنيه) — تخصم من مستهدف الشيكات','t_cReturned',{type:'number',min:0,value:current.cReturned||0}));
- const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),h('p',{class:'lbl'},'أدخل مستهدفات الموظف للسنة المختارة. سيتم الاحتفاظ بمستهدفات السنوات الأخرى كما هي، وخصم الشيكات المرتدة من المحقق.'),...fields,
- h('div',{class:'row target-actions'},h('button',{class:'p',disabled:!ed,on:{click:async()=>{
+ const save=async()=>{
   if(!ed)return alert('لا تملك صلاحية تعديل المستهدفات.');
   const t={};for(const k in K)t[k]=Math.max(0,Number(val(o,'t_'+k))||0);
   t.cReturned=Math.max(0,Number(val(o,'t_cReturned'))||0);
@@ -1926,7 +1929,14 @@ function editEmployeeTargets(id){
    await writeAudit('update','employee_targets',id,id,'تعديل مستهدفات الموظف لسنة '+year);
    o.remove();alert('تم حفظ مستهدفات الموظف بنجاح.');
   }catch(e){console.error('Save employee targets failed',e);alert('تعذر حفظ المستهدفات: '+(e.message||e.code||'خطأ غير معروف'))}
- }}},'حفظ المستهدفات'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+ };
+ const saveButton=()=>h('button',{type:'button',class:'p target-save-primary',disabled:!ed,on:{click:save}},'حفظ المستهدفات');
+ const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),
+  h('p',{class:'lbl'},'أدخل مستهدفات الموظف للسنة المختارة. سيتم الاحتفاظ بمستهدفات السنوات الأخرى كما هي، وخصم الشيكات المرتدة من المحقق.'),
+  h('div',{class:'target-save-top'},saveButton()),
+  ...fields,
+  h('div',{class:'row target-actions'},saveButton(),h('button',{type:'button',on:{click:()=>o.remove()}},'إلغاء'))
+ );
 }
 async function deleteEmployee(id){
  const u=UM[id]||{};
