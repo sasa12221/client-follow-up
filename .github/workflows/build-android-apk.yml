@@ -44,7 +44,7 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Generate NEXORA launcher icons
+      - name: Generate Khotwa launcher icons
         run: node scripts/generate-android-icons.js
 
       - name: Set Android launcher icon and app label
@@ -61,10 +61,10 @@ jobs:
               raise SystemExit('AndroidManifest.xml has no application element')
           app.set(ns + 'icon', '@mipmap/ic_launcher')
           app.set(ns + 'roundIcon', '@mipmap/ic_launcher_round')
-          app.set(ns + 'label', 'NEXORA')
+          app.set(ns + 'label', 'خُطوة')
           ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
           tree.write(p, encoding='utf-8', xml_declaration=True)
-          print('Manifest now explicitly references NEXORA launcher icons.')
+          print('Manifest now explicitly sets the Arabic Khotwa app label and launcher icons.')
           PY
       - name: Configure release signing
         env:
