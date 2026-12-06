@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="theme-color" content="#7449E5"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>نظام متابعة العملاء</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="theme-color" content="#17113F"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>خُطوة | إدارة العملاء</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F3F1EC;--card:#fff;--ink:#1B2A41;--mut:#667085;--pri:#14213D;--onpri:#fff;--acc:#C58A12;--ok:#1E7B6F;--bad:#B23A48;--line:#E3DFD3;--soft:#F8F6F1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -1138,8 +1138,28 @@ tfoot td{background:#F6F4FC!important}
  .users-wrap .employee-actions button{width:auto!important;min-width:82px!important;font-size:11px!important;padding:6px 7px!important}
 }
 
+
+/* ===== KHOTWA brand identity ===== */
+:root{--bg:#F4F3FA;--card:#FFFFFF;--ink:#211B3A;--mut:#77718F;--pri:#7541C8;--onpri:#FFFFFF;--acc:#D9AD55;--line:#E8E2F1;--soft:#F2EDFA;color-scheme:light}
+body{background:radial-gradient(ellipse at 85% 0%,#EEE5FC 0,transparent 38%),var(--bg);color:var(--ink)}
+.top{background:linear-gradient(120deg,#10102F 0%,#21134D 58%,#39206F 100%)!important;border-bottom:3px solid #B66BFF!important;box-shadow:0 10px 30px #17113F25!important}
+.brand h1{color:#fff!important;font-size:28px!important;letter-spacing:0!important}
+.brand small{color:#E7C77E!important;font-weight:700}
+.top select,.top #out{background:#FFFFFF12!important;color:#fff!important;border-color:#FFFFFF38!important}
+.nav{background:transparent}
+.nav button{color:#E7DFF6!important}
+.nav button.on{background:var(--bg)!important;color:#6030A8!important}
+button.p{background:linear-gradient(135deg,#6735C5,#9255E8)!important;border-color:#6735C5!important;color:#fff!important;box-shadow:0 4px 13px #6735C52A}
+.big{color:#6735C5!important}
+.pb i{background:linear-gradient(90deg,#6735C5,#B66BFF)!important}
+.chip{border-color:#E4D8F5}
+.welcome{background:linear-gradient(115deg,#fff 0%,#F6F1FC 72%,#EEE5FA 100%);border-color:#E4D8F5}
+.welcome h2{color:#39206F}
+.year-pill{background:#F0E8FA;border-color:#E3D5F3;color:#6030A8}
+.nav button.on{border-color:#E4D8F5}
+@media(max-width:700px){.nav button.on{background:#F0E8FA!important;color:#6030A8!important}}
 </style></head><body>
-<div class="top"><div class="in"><div class="brand"><div><h1>نظام متابعة العملاء</h1><small>التحقيقات · الشيكات الآجلة · الأرشيف</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
+<div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
 
 <script>
