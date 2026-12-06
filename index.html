@@ -1187,6 +1187,14 @@ button.p{background:linear-gradient(135deg,#6735C5,#9255E8)!important;border-col
 /* Always-visible primary save action at top of target editor */
 .ov .m .target-save-top{position:sticky;top:52px;z-index:6;background:#fff;padding:8px 0 12px;margin:0 0 12px;border-bottom:1px solid #E8E2F1}
 .ov .m .target-save-primary{width:100%;min-height:50px;font-size:16px;font-weight:800;box-shadow:0 5px 15px #6735C533}
+
+/* Executive compact tabbed information layout */
+.tabbed-section{margin:18px 0 8px;background:#fff;border:1px solid #D7DEE6;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #1725360A}
+.section-tabs{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#E9EEF3;border-bottom:1px solid #D7DEE6;scrollbar-width:thin}
+.section-tab{flex:0 0 auto;min-height:40px;padding:8px 15px;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:#526273!important;font-size:13px;font-weight:700;white-space:nowrap}
+.section-tab.active{background:#183A5A!important;color:#fff!important;border-color:#183A5A!important;box-shadow:0 2px 7px #183A5A22!important}
+.section-tab-content{padding:14px;min-width:0}.section-tab-content>.grid{margin-bottom:0}
+@media(max-width:700px){.tabbed-section{margin:14px 0}.section-tabs{padding:8px;gap:5px}.section-tab{min-height:38px;padding:7px 12px;font-size:12px}.section-tab-content{padding:9px}}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1247,6 +1255,13 @@ const dbad=(txt,fn)=>ed?h('button',{on:{click:fn}},txt):null;
 const staffOptions=()=>Object.entries(UM).filter(([id,u])=>u.role==='staff').map(([id,u])=>[id,u.name||u.email||id]);
 const assignSelect=(id,value)=>sel(id,[['','اختر الموظف المسؤول'],...staffOptions()],value||'');
 /* ---------- لوحة المتابعة ---------- */
+let uiTabState={};
+function tabbedPanel(key,items){
+ const active=items.some(x=>x.id===uiTabState[key])?uiTabState[key]:items[0]?.id;
+ const nav=h('div',{class:'section-tabs',role:'tablist'},items.map(x=>h('button',{class:active===x.id?'section-tab active':'section-tab',role:'tab','aria-selected':active===x.id,on:{click:()=>{uiTabState[key]=x.id;draw()}}},x.label)));
+ const current=items.find(x=>x.id===active);
+ return h('section',{class:'tabbed-section'},nav,h('div',{class:'section-tab-content'},current?current.content:null));
+}
 function dash(){
  const staff=Object.entries(UM).filter(([id,u])=>u.role==='staff');
  const cards=Object.entries(K).map(([k,n])=>{
@@ -1405,11 +1420,13 @@ function dash(){
   (adminMode||ed)?h('div',{class:'quick-links'},...[
    ['customers','العملاء'],['followups','مواعيد المتابعة'],['reports','التقارير'],['users','إدارة الموظفين'],['alerts','التنبيهات']
   ].map(([key,label])=>h('button',{on:{click:()=>{tab=key;draw()}}},label))):null,
-  h('details',{class:'dash-section'},h('summary',{},'مؤشرات المنتجات والشيكات'),h('div',{class:'grid detail-grid'},cards,chequeCard)),
-  (adminMode||ed)?h('details',{class:'dash-section'},h('summary',{},'أداء الموظفين وتقييمهم'),h('div',{class:'card'},h('h3',{},'المحقق مقابل المستهدف · '+year),h('div',{class:'w'},h('table',{},th('الموظف',...Object.entries(K).map(([k,n])=>n+' · محقق / مستهدف')),h('tbody',{},employeeRows)))),leaderboardView):null,
-  (adminMode||ed)?h('details',{class:'dash-section'},h('summary',{},'توقع تحقيق المستهدف بنهاية السنة'),forecastView):null,
-  h('details',{class:'dash-section'},h('summary',{},'مركز التنبيهات'),h('div',{class:'card'},h('p',{class:'lbl'},'تابع الشيكات والمتابعات والتنبيهات الإدارية من صفحة التنبيهات.'),h('button',{class:'p',on:{click:()=>{tab='alerts';draw()} }},'فتح مركز التنبيهات'))),
-  h('details',{class:'dash-section'},h('summary',{},'الشيكات المفتوحة وآخر نشاط'),h('div',{class:'grid detail-grid'},h('div',{class:'card'},h('h3',{},'الشيكات المستحقة خلال 30 يوم'),h('p',{class:'lbl'},open.length+' شيك مفتوح · '+od+' متأخر'),soon.length?soon.map(x=>h('div',{class:'row sb'},h('span',{},cn(x.cid)+' · '+(x.no||'')),h('b',{class:x.due<today?'bad':''},fmt(x.amount)+' ج · '+x.due))):h('p',{class:'mut'},'لا توجد شيكات مستحقة قريباً.')),h('div',{class:'card'},h('h3',{},'آخر نشاط الفريق'),feed.length?feed.map(x=>h('div',{class:'row sb'},h('span',{},x.txt),who(x.by))):h('p',{class:'mut'},'لا يوجد نشاط مسجل بعد.'))))
+  tabbedPanel('dashboard-details',[
+   {id:'products',label:'المنتجات والشيكات',content:h('div',{class:'grid detail-grid'},cards,chequeCard)},
+   ...(adminMode||ed?[{id:'team',label:'أداء الموظفين',content:h('div',{},h('div',{class:'card'},h('h3',{},'المحقق مقابل المستهدف · '+year),h('div',{class:'w'},h('table',{},th('الموظف',...Object.entries(K).map(([k,n])=>n+' · محقق / مستهدف')),h('tbody',{},employeeRows)))),leaderboardView)}]:[]),
+   ...(adminMode||ed?[{id:'forecast',label:'التوقعات السنوية',content:forecastView}]:[]),
+   {id:'alerts',label:'التنبيهات',content:h('div',{class:'card'},h('p',{class:'lbl'},'تابع الشيكات والمتابعات والتنبيهات الإدارية من مركز التنبيهات.'),h('button',{class:'p',on:{click:()=>{tab='alerts';draw()} }},'فتح مركز التنبيهات'))},
+   {id:'activity',label:'الشيكات وآخر نشاط',content:h('div',{class:'grid detail-grid'},h('div',{class:'card'},h('h3',{},'الشيكات المستحقة خلال 30 يوم'),h('p',{class:'lbl'},open.length+' شيك مفتوح · '+od+' متأخر'),soon.length?soon.map(x=>h('div',{class:'row sb'},h('span',{},cn(x.cid)+' · '+(x.no||'')),h('b',{class:x.due<today?'bad':''},fmt(x.amount)+' ج · '+x.due))):h('p',{class:'mut'},'لا توجد شيكات مستحقة قريباً.')),h('div',{class:'card'},h('h3',{},'آخر نشاط الفريق'),feed.length?feed.map(x=>h('div',{class:'row sb'},h('span',{},x.txt),who(x.by))):h('p',{class:'mut'},'لا يوجد نشاط مسجل بعد.'))))}
+  ])
  );
 }
 
