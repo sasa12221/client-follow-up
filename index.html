@@ -1195,6 +1195,49 @@ button.p{background:linear-gradient(135deg,#6735C5,#9255E8)!important;border-col
 .section-tab.active{background:#183A5A!important;color:#fff!important;border-color:#183A5A!important;box-shadow:0 2px 7px #183A5A22!important}
 .section-tab-content{padding:14px;min-width:0}.section-tab-content>.grid{margin-bottom:0}
 @media(max-width:700px){.tabbed-section{margin:14px 0}.section-tabs{padding:8px;gap:5px}.section-tab{min-height:38px;padding:7px 12px;font-size:12px}.section-tab-content{padding:9px}}
+
+/* Executive mobile layout corrections */
+.team-performance-section{display:flex;flex-direction:column;gap:14px;min-width:0}
+.team-performance-panel{min-width:0}
+.team-performance-heading,.activity-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.team-performance-heading h3,.activity-card-heading h3{margin:0!important}
+.team-performance-employee{display:flex;flex-direction:column;gap:12px;min-width:0}
+.team-employee-summary{display:flex;justify-content:space-between;align-items:center;background:#F2F5F8;border:1px solid #D7DEE6;border-radius:10px;padding:10px 13px;color:#526273;font-size:13px}
+.team-employee-summary strong{color:#183A5A;font-size:16px}
+.team-product-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.team-product-row{min-width:0;border:1px solid #D7DEE6;border-radius:10px;background:#fff;padding:12px}
+.team-product-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.team-product-head b{color:#24384C;font-size:14px}
+.team-product-percent{font-weight:800;font-size:15px;white-space:nowrap}
+.team-product-percent.ok{color:#176B52!important}.team-product-percent.mid{color:#936D21!important}.team-product-percent.bad{color:#A8323E!important}
+.team-product-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.team-product-values>div{min-width:0;display:flex;flex-direction:column;gap:5px;background:#F3F5F7;border:1px solid #E0E5EA;border-radius:8px;padding:9px}
+.team-product-values small,.team-product-note{font-size:11px;color:#526273!important}
+.team-product-values strong{font-size:12px;color:#24384C;overflow-wrap:anywhere;text-align:left;line-height:1.5}
+.team-product-track{height:7px;border-radius:20px;background:#E6EBF0;overflow:hidden;margin-top:10px}
+.team-product-track i{display:block;height:100%;border-radius:20px;background:#315D7E}
+.activity-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.activity-card{min-width:0;display:flex;flex-direction:column;gap:9px}
+.activity-card-heading{margin-bottom:2px}
+.team-cheque-list,.team-activity-list{display:flex;flex-direction:column;gap:8px}
+.team-cheque-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 11px;border:1px solid #DDE4EA;border-radius:9px;background:#F8FAFC}
+.team-cheque-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.team-cheque-main b,.team-activity-item b{font-size:13px;color:#24384C;overflow-wrap:anywhere}
+.team-cheque-main small{font-size:11px;color:#526273;line-height:1.5}
+.team-cheque-item>strong{white-space:nowrap;font-size:13px}
+.team-activity-item{padding:10px 11px;border:1px solid #DDE4EA;border-radius:9px;background:#F8FAFC;min-width:0}
+.team-activity-meta{display:flex;align-items:center;gap:7px;margin-top:6px;color:#526273;font-size:11px}
+.activity-open-button{align-self:flex-start;background:#E9EEF3!important;color:#183A5A!important;border:1px solid #D7DEE6!important;min-height:36px;padding:6px 11px;font-size:12px;margin-top:3px}
+@media(max-width:700px){
+ .team-product-list{grid-template-columns:minmax(0,1fr)!important}
+ .team-product-row{padding:11px}
+ .team-product-values strong{font-size:12px}
+ .activity-detail-grid,.detail-grid{grid-template-columns:minmax(0,1fr)!important}
+ .activity-card{width:100%;padding:13px!important}
+ .team-cheque-item,.team-activity-item{padding:10px}
+ .team-activity-item b{font-size:12px;line-height:1.65}
+ .activity-open-button{width:100%}
+}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1271,11 +1314,28 @@ function dash(){
   const unit=U[k];
   return h('div',{class:'card'},h('span',{class:'lbl'},n+' · '+year+' ('+unit+')'),h('span',{class:'big'},fmt(achieved)),h('span',{class:'lbl'},target?'المستهدف '+fmt(target)+' · '+Math.round(pct)+'%':'لم يتم تحديد مستهدف الموظف'),h('div',{class:'pb'},h('i',{style:'width:'+Math.min(100,pct)+'%'})));
  });
- const employeeRows=staff.map(([id,u])=>{
+ const employeePerformanceTabs=staff.map(([id,u])=>{
   const assigned=C.filter(c=>c.assignedTo===id);
-  const cells=Object.keys(K).map(k=>{const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0),a=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0)):base,t=empT(id,k),p=t?a/t*100:0;return td(fmt(a)+' / '+fmt(t)+(t?' · '+Math.round(p)+'%':' · لا يوجد مستهدف'))});
-  return h('tr',{},td(u.name||u.email||'موظف','b'),...cells);
+  const productItems=Object.entries(K).map(([k,label])=>{
+   const base=k==='b'?pkgAch(id,year):assigned.reduce((sum,c)=>sum+ac(c,k),0);
+   const actual=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((sum,x)=>sum+(Number(x.amount)||0),0)):base;
+   const target=empT(id,k),pct=target?actual/target*100:null;
+   const tone=pct===null?'mut':pct>=100?'ok':pct>=70?'mid':'bad';
+   return h('div',{class:'team-product-row'},
+    h('div',{class:'team-product-head'},h('b',{},label),h('span',{class:'team-product-percent '+tone,dir:'ltr'},pct===null?'غير محدد':Math.round(pct)+'%')),
+    h('div',{class:'team-product-values'},
+     h('div',{},h('small',{},'المحقق'),h('strong',{dir:'ltr'},fmt(actual)+' '+U[k])),
+     h('div',{},h('small',{},'المستهدف'),h('strong',{dir:'ltr'},target?fmt(target)+' '+U[k]:'غير محدد'))
+    ),
+    pct===null?h('small',{class:'team-product-note'},'لم يتم تحديد مستهدف لهذا المنتج'):h('div',{class:'team-product-track'},h('i',{style:'width:'+Math.min(100,Math.max(0,pct))+'%'}))
+   );
+  });
+  return {id:'employee-'+id,label:u.name||u.email||'موظف',content:h('div',{class:'team-performance-employee'},
+   h('div',{class:'team-employee-summary'},h('span',{},'العملاء المسندون'),h('strong',{dir:'ltr'},fmt(assigned.length))),
+   h('div',{class:'team-product-list'},productItems)
+  )};
  });
+ const employeePerformanceContent=employeePerformanceTabs.length?tabbedPanel('team-performance-employee',employeePerformanceTabs):h('p',{class:'mut'},'لا يوجد موظفون مسجلون ضمن الفريق.');
 
  const leaderboard=staff.map(([id,u])=>{
   const assigned=C.filter(x=>x.assignedTo===id);
@@ -1422,10 +1482,29 @@ function dash(){
   ].map(([key,label])=>h('button',{on:{click:()=>{tab=key;draw()}}},label))):null,
   tabbedPanel('dashboard-details',[
    {id:'products',label:'المنتجات والشيكات',content:h('div',{class:'grid detail-grid'},cards,chequeCard)},
-   ...(adminMode||ed?[{id:'team',label:'أداء الموظفين',content:h('div',{},h('div',{class:'card'},h('h3',{},'المحقق مقابل المستهدف · '+year),h('div',{class:'w'},h('table',{},th('الموظف',...Object.entries(K).map(([k,n])=>n+' · محقق / مستهدف')),h('tbody',{},employeeRows)))),leaderboardView)}]:[]),
+   ...(adminMode||ed?[{id:'team',label:'أداء الموظفين',content:h('div',{class:'team-performance-section'},h('div',{class:'card team-performance-panel'},h('div',{class:'team-performance-heading'},h('h3',{},'المحقق مقابل المستهدف'),h('span',{class:'chip'},year)),employeePerformanceContent),leaderboardView)}]:[]),
    ...(adminMode||ed?[{id:'forecast',label:'التوقعات السنوية',content:forecastView}]:[]),
    {id:'alerts',label:'التنبيهات',content:h('div',{class:'card'},h('p',{class:'lbl'},'تابع الشيكات والمتابعات والتنبيهات الإدارية من مركز التنبيهات.'),h('button',{class:'p',on:{click:()=>{tab='alerts';draw()} }},'فتح مركز التنبيهات'))},
-   {id:'activity',label:'الشيكات وآخر نشاط',content:h('div',{class:'grid detail-grid'},h('div',{class:'card'},h('h3',{},'الشيكات المستحقة خلال 30 يوم'),h('p',{class:'lbl'},open.length+' شيك مفتوح · '+od+' متأخر'),soon.length?soon.map(x=>h('div',{class:'row sb'},h('span',{},cn(x.cid)+' · '+(x.no||'')),h('b',{class:x.due<today?'bad':''},fmt(x.amount)+' ج · '+x.due))):h('p',{class:'mut'},'لا توجد شيكات مستحقة قريباً.')),h('div',{class:'card'},h('h3',{},'آخر نشاط الفريق'),feed.length?feed.map(x=>h('div',{class:'row sb'},h('span',{},x.txt),who(x.by))):h('p',{class:'mut'},'لا يوجد نشاط مسجل بعد.')))}
+   {id:'activity',label:'الشيكات وآخر نشاط',content:h('div',{class:'grid detail-grid activity-detail-grid'},
+    h('div',{class:'card activity-card'},
+     h('div',{class:'activity-card-heading'},h('h3',{},'الشيكات المستحقة خلال 30 يوم'),h('span',{class:'chip'},open.length+' مفتوح')),
+     h('p',{class:'lbl'},od+' شيك متأخر'),
+     soon.length?h('div',{class:'team-cheque-list'},soon.slice(0,5).map(x=>h('div',{class:'team-cheque-item'},
+      h('div',{class:'team-cheque-main'},h('b',{},cn(x.cid)),h('small',{},'رقم الشيك: '+(x.no||'—')+' · الاستحقاق: '+x.due)),
+      h('strong',{class:x.due<today?'bad':'',dir:'ltr'},fmt(x.amount)+' ج')
+     ))):h('p',{class:'mut'},'لا توجد شيكات مستحقة قريباً.'),
+     soon.length>5?h('small',{class:'team-product-note'},'يتم عرض أقرب 5 شيكات فقط'):null,
+     h('button',{class:'activity-open-button',on:{click:()=>{tab='chq';draw()} }},'فتح كل الشيكات')
+    ),
+    h('div',{class:'card activity-card'},
+     h('div',{class:'activity-card-heading'},h('h3',{},'آخر نشاط الفريق'),h('span',{class:'chip'},feed.length+' عمليات')),
+     feed.length?h('div',{class:'team-activity-list'},feed.slice(0,5).map(x=>h('div',{class:'team-activity-item'},
+      h('b',{},x.txt),h('div',{class:'team-activity-meta'},h('small',{},'المسؤول'),who(x.by))
+     ))):h('p',{class:'mut'},'لا يوجد نشاط مسجل بعد.'),
+     feed.length>5?h('small',{class:'team-product-note'},'يتم عرض أحدث 5 عمليات'):null,
+     h('button',{class:'activity-open-button',on:{click:()=>{tab='audit';draw()} }},'فتح سجل التدقيق')
+    )
+   )}
   ])
  );
 }
