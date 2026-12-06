@@ -1318,6 +1318,46 @@ input,select{border-color:#DDE3EC!important;border-radius:11px!important}
 @media(max-width:420px){.more-menu-grid{grid-template-columns:1fr}}
 
 .cheque-review-notice{margin:0 0 12px;padding:12px 14px;border:1px solid #E7CC91;border-right:4px solid #B58A3A;border-radius:12px;background:#FFF9EA;color:#5C4A24;font-size:13px;line-height:1.7}.cheque-review-notice b{display:block;margin-bottom:3px;color:#60491C}
+
+/* Keep the complete More menu reachable above the fixed mobile navigation */
+.more-menu-overlay{
+ position:fixed!important;inset:0!important;z-index:10000!important;
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ padding: max(16px,env(safe-area-inset-top,0px)) 12px calc(92px + env(safe-area-inset-bottom,0px))!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+ background:rgba(12,22,39,.62)!important;
+}
+.more-menu-panel{
+ width:min(680px,100%)!important;max-width:680px!important;
+ max-height:calc(100vh - 124px - env(safe-area-inset-bottom,0px))!important;
+ max-height:calc(100dvh - 124px - env(safe-area-inset-bottom,0px))!important;
+ min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+ margin:0 auto!important;flex:0 0 auto!important;
+ border-radius:20px!important;padding:16px!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+.more-menu-panel .modal-head{
+ position:sticky!important;top:-16px!important;z-index:3!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;margin:-16px -16px 12px!important;padding:14px 16px 12px!important;
+ background:#fff!important;border-bottom:1px solid #E6EAF1!important;
+}
+.more-menu-panel .modal-head h2{margin:0!important;font-size:21px!important;line-height:1.35}
+.more-menu-panel .modal-close{flex:0 0 44px!important;width:44px!important;min-width:44px!important;min-height:44px!important}
+.more-menu-panel .more-menu-grid{padding-bottom:6px}
+@media(max-width:700px){
+ .more-menu-overlay{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(94px + env(safe-area-inset-bottom,0px))!important}
+ .more-menu-panel{
+  max-height:calc(100vh - 120px - env(safe-area-inset-bottom,0px))!important;
+  max-height:calc(100dvh - 120px - env(safe-area-inset-bottom,0px))!important;
+  padding:14px!important;border-radius:18px!important
+ }
+ .more-menu-panel .modal-head{top:-14px!important;margin:-14px -14px 10px!important;padding:12px 14px!important}
+ .more-menu-panel .modal-head h2{font-size:20px!important}
+ .more-menu-grid{grid-template-columns:1fr!important;gap:8px!important}
+ .more-menu-item{min-height:52px!important;padding:10px 12px!important}
+}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -2084,6 +2124,9 @@ function openMoreMenu(items){
   h('span',{class:'more-menu-icon'},ic),h('b',{},label),h('span',{class:'more-menu-arrow'},'›')
  ));
  menu=modal('المزيد من الأقسام',h('p',{class:'more-menu-hint'},'الأقسام الإضافية والإدارية'),h('div',{class:'more-menu-grid'},choices));
+ menu.classList.add('more-menu-overlay');
+ const menuPanel=menu.querySelector('.m');
+ if(menuPanel)menuPanel.classList.add('more-menu-panel');
 }
 
 function lab(){document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=hs[i]||''))})}
