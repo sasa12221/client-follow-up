@@ -1802,10 +1802,12 @@ function getAiEmployeeMetrics(id){
   const actual=k==='c'?Math.max(0,base-aggregateReturns):base;
   const target=empT(id,k,year);
   const pct=target?actual/target*100:null;
-  return {key:k,name,actual,target,pct,unit:U[k],gap:target?Math.max(0,target-actual):0};
+  const weight=empW(id,k,year);
+  const points=target>0&&weight>0?weight*Math.min(130,Math.max(0,pct))/100:0;
+  return {key:k,name,actual,target,pct,weight,points,unit:U[k],gap:target?Math.max(0,target-actual):0};
  });
- const targeted=products.filter(x=>x.pct!==null&&x.weight>0),totalWeight=targeted.reduce((n,x)=>n+x.weight,0),earnedPoints=targeted.reduce((n,x)=>n+x.points,0);
- const average=totalWeight?earnedPoints/totalWeight*100:null;
+ const score=weightedScore(id,products);
+ const average=score.percent;
  const overdueCheques=empCheques.filter(x=>x.status!=='col'&&x.status!=='bnc'&&x.due&&x.due<todayKey).length;
  const chequesDueSoon=empCheques.filter(x=>x.status!=='col'&&x.status!=='bnc'&&x.due&&x.due>=todayKey&&x.due<=limitKey).length;
  const operations=T.filter(x=>x.assignedTo===id&&x.kind!=='b'&&String(x.date||'').slice(0,4)===String(year)).length+
