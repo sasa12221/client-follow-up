@@ -6,6 +6,9 @@ on:
       - v9-development
     paths:
       - 'index.html'
+      - 'api/**'
+      - 'firestore.rules'
+      - 'README.md'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'icons/**'
@@ -38,6 +41,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
       - name: Install dependencies
         run: npm install
+      - name: Validate application sources
+        run: node scripts/validate-app.js
       - name: Prepare web assets
         run: npm run build:web
       - name: Generate Android project
