@@ -1,6 +1,6 @@
 {
   "appId": "com.clientfollowup.crm",
-  "appName": "NEXORA",
+  "appName": "خُطوة",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
