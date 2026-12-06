@@ -1358,6 +1358,7 @@ input,select{border-color:#DDE3EC!important;border-radius:11px!important}
  .more-menu-grid{grid-template-columns:1fr!important;gap:8px!important}
  .more-menu-item{min-height:52px!important;padding:10px 12px!important}
 }
+.team-product-points{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:9px 0 4px;padding:9px 11px;border-radius:10px;background:#F3F0FC;color:#55418A;font-size:12px}.team-product-points strong{font-size:13px;color:#3D2D72}.team-employee-points-summary{margin:12px 0;padding:13px 14px;border:1px solid #DCD4F5;border-radius:13px;background:linear-gradient(120deg,#F7F4FF,#F1F6FC)}.team-employee-points-summary>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.team-employee-points-summary span{font-size:13px;color:#5B6070}.team-employee-points-summary strong{font-size:17px;color:#30215F}.team-employee-points-summary small{display:block;margin-top:5px;color:#687386;font-size:12px}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1440,6 +1441,7 @@ function dash(){
    const base=k==='b'?pkgAch(id,year):assigned.reduce((sum,c)=>sum+ac(c,k),0);
    const actual=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((sum,x)=>sum+(Number(x.amount)||0),0)):base;
    const target=empT(id,k),pct=target?actual/target*100:null;
+   const weight=empW(id,k),earnedPoints=target>0&&weight>0?weight*Math.min(130,Math.max(0,pct))/100:0;
    const tone=pct===null?'mut':pct>=100?'ok':pct>=70?'mid':'bad';
    return h('div',{class:'team-product-row'},
     h('div',{class:'team-product-head'},h('b',{},label),h('span',{class:'team-product-percent '+tone,dir:'ltr'},pct===null?'غير محدد':Math.round(pct)+'%')),
@@ -1447,11 +1449,13 @@ function dash(){
      h('div',{},h('small',{},'المحقق'),h('strong',{dir:'ltr'},fmt(actual)+' '+U[k])),
      h('div',{},h('small',{},'المستهدف'),h('strong',{dir:'ltr'},target?fmt(target)+' '+U[k]:'غير محدد'))
     ),
+    h('div',{class:'team-product-points'},h('span',{},'وزن المنتج: '+weight+' نقطة'),h('strong',{},'النقاط المحتسبة: '+earnedPoints.toFixed(2)+' / '+weight.toFixed(2))),
     pct===null?h('small',{class:'team-product-note'},'لم يتم تحديد مستهدف لهذا المنتج'):h('div',{class:'team-product-track'},h('i',{style:'width:'+Math.min(100,Math.max(0,pct))+'%'}))
    );
   });
   return {id:'employee-'+id,label:u.name||u.email||'موظف',content:h('div',{class:'team-performance-employee'},
    h('div',{class:'team-employee-summary'},h('span',{},'العملاء المسندون'),h('strong',{dir:'ltr'},fmt(assigned.length))),
+   h('div',{class:'team-employee-points-summary'},(()=>{const score=weightedScore(id,Object.entries(K).map(([k])=>{const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0);const returned=k==='c'?Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0):0;return {key:k,actual:k==='c'?Math.max(0,base-returned):base,target:empT(id,k)}}));return h('div',{},h('span',{},'إجمالي النقاط المحتسبة'),h('strong',{},score.points.toFixed(2)+' / '+score.total.toFixed(2)+' نقطة'),h('small',{},score.percent===null?'لا توجد مستهدفات محددة':('النتيجة الموزونة: '+score.percent.toFixed(1)+'%')));})()),
    h('div',{class:'team-product-list'},productItems)
   )};
  });
@@ -1475,7 +1479,7 @@ function dash(){
    h('div',{class:'row sb'},h('b',{},(i+1)+'. '+x.name),h('span',{class:'chip '+color},x.rating)),
    h('div',{class:'employee-rating-number'},x.score===null?'لم تحدد مستهدفات':Math.round(x.score)+'%'),
    x.score===null?h('p',{class:'lbl'},'حدد مستهدفًا سنويًا واحدًا على الأقل لعرض النسبة'):h('div',{class:'pb employee-rating-bar'},h('i',{style:'width:'+Math.min(100,Math.max(0,x.score))+'%'})),
-   h('div',{class:'employee-rating-meta'},h('span',{},'العملاء: '+fmt(x.customers)),h('span',{},'متابعات مكتملة: '+fmt(x.done)),h('span',{},'متأخرة: '+fmt(x.late)),h('span',{},'العمليات: '+fmt(x.acts)))
+   h('div',{class:'employee-rating-meta'},h('span',{},'النقاط المحتسبة: '+x.weightedPoints),h('span',{},'العملاء: '+fmt(x.customers)),h('span',{},'متابعات مكتملة: '+fmt(x.done)),h('span',{},'متأخرة: '+fmt(x.late)),h('span',{},'العمليات: '+fmt(x.acts)))
   );
  });
  const leaderboardView=h('div',{class:'card'},
