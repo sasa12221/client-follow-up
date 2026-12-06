@@ -1534,10 +1534,16 @@ function dash(){
    const products=productAnalytics.map(x=>({name:x.name,actual:x.actual,target:x.target,unit:x.unit,achievementPercent:x.target?Math.round(x.pct):null,gap:Math.max(0,x.target-x.actual)}));
    const payload={year,products,customers:C.length,openFollowups:allFollowups.length,overdueFollowups,completedFollowups:F.filter(x=>x.status==='done').length,chequesDueSoon:open.filter(x=>x.due<=lim).length};
    const token=await currentUser.getIdToken();
-   const response=await fetch('https://client-follow-up-git-v9-development-sasa12221.vercel.app/api/ai-insights',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload)});
-   const data=await response.json();if(!response.ok)throw new Error(data.error||'تعذر إكمال التحليل');
+   // Use the current deployment's own API route in browser/PWA to avoid cross-origin CORS failures.
+   // The installed Capacitor app uses its local WebView origin, so it calls the stable Vercel branch URL.
+   const isNativeWebView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+   const apiBase=isNativeWebView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
+   const response=await fetch(apiBase+'/api/ai-insights',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload)});
+   let data;
+   try{data=await response.json()}catch(_){throw new Error('خدمة التحليل لم تُرجع استجابة صالحة (HTTP '+response.status+').')}
+   if(!response.ok)throw new Error(data.error||'تعذر إكمال التحليل (HTTP '+response.status+').');
    aiResult.replaceChildren(h('h3',{},'خطة إغلاق الفجوة'),h('p',{},data.summary||'تم التحليل.'),...(Array.isArray(data.actions)?data.actions.map(x=>h('p',{},'• '+x)):[]),data.dailyPlan?h('p',{},'خطة اليوم: '+data.dailyPlan):null,data.weeklyPlan?h('p',{},'خطة الأسبوع: '+data.weeklyPlan):null,data.caveats?h('small',{},'ملاحظات: '+data.caveats):null);
-  }catch(e){aiResult.textContent='لم يكتمل التحليل: '+(e.message||'خطأ غير متوقع')}
+  }catch(e){const message=String(e&&e.message||'');aiResult.textContent='لم يكتمل التحليل: '+(/Failed to fetch|NetworkError|Load failed/i.test(message)?'تعذر الاتصال بخدمة التحليل. تأكد من الإنترنت ثم أعد المحاولة.':message||'خطأ غير متوقع')}
   finally{aiButton.disabled=false;aiButton.textContent='✦ حلّل الفجوة بالذكاء الاصطناعي'}
  }}},'✦ حلّل الفجوة بالذكاء الاصطناعي');
  const performanceAssistant=h('section',{class:'performance-assistant'},
