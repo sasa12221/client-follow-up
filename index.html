@@ -1299,6 +1299,23 @@ input,select{border-color:#DDE3EC!important;border-radius:11px!important}
  .ai-kpi{padding:12px!important}
  .ai-kpi .big{font-size:21px!important}
 }
+
+/* Mobile navigation: four frequent destinations + one section menu */
+@media(max-width:700px){
+ #nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;overflow:visible!important;justify-content:stretch!important}
+ #nav button{min-width:0!important;width:100%!important;flex:initial!important;white-space:normal!important;min-height:58px!important;padding:5px 2px!important}
+ #nav button span{font-size:10px!important;line-height:1.2!important;text-align:center!important}
+ #nav button .ic{font-size:19px!important;line-height:1.1!important}
+ #nav button.more-nav-button{color:#4F5E73!important;background:#F2F4F8!important;border:1px solid #E0E6EF!important;border-radius:12px!important}
+ #nav button.more-nav-button.on{color:#3157A4!important;background:#EAF0FA!important;border-color:#B9C9E2!important}
+}
+.more-menu-hint{margin:0 0 12px;color:#727C91;font-size:12px}
+.more-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.more-menu-item{display:flex;align-items:center;gap:9px;min-width:0;padding:12px!important;min-height:54px!important;text-align:right;background:#F7F8FB!important;border:1px solid #E5EAF1!important;color:#243650!important}
+.more-menu-icon{font-size:18px;flex:0 0 22px;text-align:center}
+.more-menu-item b{flex:1;min-width:0;font-size:12px;line-height:1.4}
+.more-menu-arrow{color:#8290A4;font-size:20px}
+@media(max-width:420px){.more-menu-grid{grid-template-columns:1fr}}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1688,7 +1705,7 @@ async function migrateLegacyPackages(){const old=T.filter(t=>t.kind==='b');if(!o
 function packagesView(){const list=P.filter(x=>+String(x.date||'').slice(0,4)===year).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const rows=list.map(x=>h('tr',{},td(x.date||'–'),td(UM[x.assignedTo]?.name||UM[x.assignedTo]?.email||'موظف'),td(fmt(x.count),'b'),td(x.note||'–'),td(wr?h('button',{class:'bad',on:{click:()=>{if(confirm('هل تريد حذف سجل فتح الحساب نهائياً؟'))db.collection('packages').doc(x.id).delete()}}},'حذف'):'')));const legacy=T.filter(t=>t.kind==='b').length;return h('div',{},h('div',{class:'grid'},h('div',{class:'card'},h('span',{class:'lbl'},'إجمالي الحسابات الجديدة · '+year),h('span',{class:'big'},fmt(pkgTotal(year))),h('span',{class:'lbl'},'المستهدف '+fmt(ed?teamTarget('b'):empT(uid,'b')))),h('div',{class:'card'},h('span',{class:'lbl'},'عدد عمليات فتح الحساب'),h('span',{class:'big'},fmt(list.length)))),h('div',{class:'tools'},wr?h('button',{class:'p',on:{click:addPackage}},'+ تسجيل حسابات جديدة'):null,ed&&legacy?h('button',{on:{click:migrateLegacyPackages}},'ترحيل سجلات فتح الحساب القديمة ('+legacy+')'):null),h('div',{class:'w'},h('table',{},th('التاريخ','الموظف','عدد الحسابات الجديدة','ملاحظة',''),h('tbody',{},rows))),list.length?'':h('p',{class:'mut'},'لا توجد حسابات جديدة مسجلة لهذه السنة.'))}
 
 /* ---------- الشيكات ---------- */
-function cstat(x){const status=S[x.status]||['غير محدد','mut'];if(x.status==='bnc')return 'مرتد';if(!x.kind||x.count===false)return status[0]+' · غير محسوب';return status[0]+(x.due>today?' · يُحسب في '+x.due:' · محسوب')}
+function cstat(x){const status=S[x.status]||['غير محدد','mut'];if(x.status==='bnc')return 'مرتد';if(x.autoCollected===true&&!x.manuallyReviewedAt)return 'تحديث آلي سابق · يلزم مراجعة الحالة';if(!x.kind||x.count===false)return status[0]+' · غير محسوب';return status[0]+(x.due>today?' · يُحسب في '+x.due:' · محسوب')}
 function addChq(cid){
  if(!C.length)return;
  const o=modal('تسجيل شيك · المنتج الرابع المستقل',h('label',{},'العميل'),csel(cid),...inp('رقم الشيك','no'),...inp('البنك','bk'),...inp('المبلغ (جنيه)','a',{type:'number',min:0}),...inp('تاريخ الاستحقاق','d',{type:'date',value:today}),
@@ -1696,14 +1713,9 @@ function addChq(cid){
  h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{const a=+val(o,'a'),d=val(o,'d');if(!a||!d)return;const customer=C.find(x=>x.id===val(o,'c'));if(!customer)return;const id='q'+Date.now().toString(36);await db.collection('cheques').doc(id).set({cid:customer.id,assignedTo:customer.assignedTo,kind:'c',no:val(o,'no'),bank:val(o,'bk'),amount:a,due:d,status:val(o,'s'),count:o.querySelector('#cn').checked,note:val(o,'nt'),by:uid,at:Date.now()});await writeAudit('create','cheque',id,customer.assignedTo,'تسجيل شيك بقيمة '+fmt(a));o.remove()} }},'حفظ'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
 
-async function processDueCheques(){
- if(!db||!uid||!Q.length)return;
- const due=Q.filter(x=>x.kind==='c'&&x.aggregateReturn!==true&&x.count!==false&&x.due&&x.due<=today&&x.status!=='col'&&x.status!=='bnc');
- for(let i=0;i<due.length;i+=450){
-  const batch=db.batch();
-  due.slice(i,i+450).forEach(x=>batch.update(db.collection('cheques').doc(x.id),{status:'col',autoCollectedAt:firebase.firestore.FieldValue.serverTimestamp(),autoCollected:true}));
-  try{await batch.commit();for(const x of due.slice(i,i+450))await writeAudit('auto_collect','cheque',x.id,x.assignedTo,'تحصيل تلقائي لشيك مستحق بقيمة '+fmt(x.amount))}catch(e){console.error('تعذر تحديث الشيكات المستحقة تلقائيًا',e)}
- }
+function processDueCheques(){
+ // تاريخ الاستحقاق لا يثبت أن الشيك تم تحصيله؛ تُحدَّث الحالة يدويًا فقط.
+ return;
 }
 function addReturnedBatch(){
  const staff=Object.entries(UM).filter(([id,u])=>u.role==='staff'||u.role==='manager');
@@ -1715,7 +1727,7 @@ function chq(){
  const inYear=x=>x.kind==='c'&&x.due&&/^\d{4}-\d{2}-\d{2}$/.test(x.due)&&+x.due.slice(0,4)===year;
  const sm=Object.entries(S).map(([k,v])=>{const l=Q.filter(x=>inYear(x)&&x.status===k);return h('div',{class:'card'},h('span',{class:'lbl'},v[0]+' · '+year+' ('+l.length+')'),h('span',{class:'big '+v[1],style:'font-size:20px'},fmt(l.reduce((a,x)=>a+(Number(x.amount)||0),0))+' ج'))});
  const fl=sel('f',[['','كل الحالات'],...Object.entries(S).map(([k,v])=>[k,v[0]])],fs);fl.onchange=e=>{fs=e.target.value;draw(true)};
- const rows=L.map(x=>{const late=x.due<today&&x.status!=='col'&&x.status!=='bnc',s=sel('',Object.entries(S).map(([k,v])=>[k,v[0]]),x.status);s.disabled=!wr;s.onchange=async e=>{const status=e.target.value;await db.collection('cheques').doc(x.id).update({status});await writeAudit('update','cheque',x.id,x.assignedTo,'تغيير حالة الشيك إلى '+((S[status]||[])[0]||status))};
+ const rows=L.map(x=>{const late=x.due<today&&x.status!=='col'&&x.status!=='bnc',needsReview=x.autoCollected===true&&!x.manuallyReviewedAt,s=sel('',needsReview?[['','راجع الحالة يدويًا'],...Object.entries(S).map(([k,v])=>[k,v[0]])]:Object.entries(S).map(([k,v])=>[k,v[0]]),needsReview?'':x.status);s.disabled=!wr;s.onchange=async e=>{const status=e.target.value;if(!status)return;await db.collection('cheques').doc(x.id).update({status,autoCollected:false,manuallyReviewedAt:Date.now(),manuallyReviewedBy:uid});await writeAudit('update','cheque',x.id,x.assignedTo,'مراجعة وتحديث حالة الشيك إلى '+((S[status]||[])[0]||status))};
   return h('tr',{},td(x.aggregateReturn?'مرتد إجمالي':(x.no||'–'),'b'),td(x.aggregateReturn?'مرتد مجمع':cn(x.cid)),td('الشيكات'),td(x.bank||'–'),td(fmt(x.amount)+' '+(U[x.kind]||'ج'),'b'),td(x.due+(late?' · متأخر':''),late?'bad b':''),td(x.aggregateReturn?'مرتد إجمالي':s),td(x.aggregateReturn?'خصم من المحقق':cstat(x),'mut'),td(who(x.by)),td(ed?h('button',{on:{click:e=>{if(e.target.dataset.s)return db.collection('cheques').doc(x.id).delete().then(()=>writeAudit('delete','cheque',x.id,x.assignedTo,'حذف شيك بقيمة '+fmt(x.amount)));e.target.dataset.s=1;e.target.textContent='تأكيد'}}},'حذف'):''))});
  return h('div',{},h('div',{class:'grid'},[h('div',{class:'card'},h('span',{class:'lbl'},'إجمالي شيكات اليوم ('+Q.filter(x=>x.kind==='c'&&x.due===today).length+')'),h('span',{class:'big',style:'font-size:20px'},fmt(Q.filter(x=>x.kind==='c'&&x.due===today).reduce((a,x)=>a+(Number(x.amount)||0),0))+' ج'),h('span',{class:'lbl'},'منها شيكات مرتدة: '+fmt(Q.filter(x=>x.kind==='c'&&x.due===today&&x.status==='bnc').reduce((a,x)=>a+(Number(x.amount)||0),0))+' ج')),h('div',{class:'card'},h('span',{class:'lbl'},'المحقق من الشيكات '+year),h('span',{class:'big ok',style:'font-size:20px'},Object.keys(K).map(k=>[k,chA(k)]).filter(x=>x[1]).map(x=>fmt(x[1])+' '+U[x[0]]).join(' + ')||'0'))],sm),h('div',{class:'tools'},wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ شيك جديد'):null,wr?h('button',{class:'bad',on:{click:()=>addReturnedBatch()}},'+ تسجيل مرتد إجمالي'):null,fl,h('input',{placeholder:'بحث بالعميل أو رقم الشيك',value:q,on:{input:e=>{q=e.target.value;draw(true)}}}),h('span',{class:'sp'}),h('button',{on:{click:()=>csv('cheques.csv',[['العميل','رقم الشيك','النوع','البنك','المبلغ','الاستحقاق','الحالة'],...L.map(x=>[cn(x.cid),x.no,'الشيكات',x.bank,x.amount,x.due,cstat(x)])])}},'تصدير CSV')),
   h('div',{class:'w'},h('table',{},th('رقم الشيك','العميل','المنتج','البنك','المبلغ','الاستحقاق','تعديل الحالة','وصف الحالة','سجّله',''),h('tbody',{},rows))),Q.length?'':h('p',{class:'mut'},'لا توجد شيكات مسجلة.'));
@@ -2054,18 +2066,37 @@ function aiView(){
 }
 
 const TABS=[['dash','المتابعة',dash,'🏠'],['ai','الذكاء الاصطناعي',aiView,'✦'],['cust','العملاء',cust,'👥'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
+const MOBILE_PRIMARY_TABS=['dash','cust','followups','reports'];
+function openMoreMenu(items){
+ let menu;
+ const choices=items.map(([key,label,view,ic])=>h('button',{class:'more-menu-item',on:{click:()=>{menu.remove();tab=key;q='';fs='';draw()}}},
+  h('span',{class:'more-menu-icon'},ic),h('b',{},label),h('span',{class:'more-menu-arrow'},'›')
+ ));
+ menu=modal('المزيد من الأقسام',h('p',{class:'more-menu-hint'},'الأقسام الإضافية والإدارية'),h('div',{class:'more-menu-grid'},choices));
+}
+
 function lab(){document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=hs[i]||''))})}
 function draw(keepFocus){
  const nv=$('#nav');
  const activeRole=(UM[uid]||{}).role||'';
  const canUseAI=ed||wr||['admin','manager','staff'].includes(activeRole);
  const visibleTabs=TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)&&(t[0]!=='reports'||ed)&&(t[0]!=='ai'||canUseAI));
- nv.replaceChildren(...visibleTabs.map(([k,n,f,ic])=>h('button',{
+ const isMobile=window.innerWidth<=700;
+ const makeTab=([k,n,f,ic])=>h('button',{
   class:(k===tab?'on ':'')+(k==='ai'?'nav-ai':''),
   'data-tab':k,
   title:k==='ai'?'تحليل ومؤشرات الأداء باستخدام الذكاء الاصطناعي':n,
   on:{click:()=>{tab=k;q='';fs='';draw()}}
- },h('b',{class:'ic'},ic),h('span',{},k==='alerts'?n+' ('+collectNotifications().length+')':n))));
+ },h('b',{class:'ic'},ic),h('span',{},n));
+ if(isMobile){
+  const primary=MOBILE_PRIMARY_TABS.map(key=>visibleTabs.find(t=>t[0]===key)).filter(Boolean);
+  const more=visibleTabs.filter(t=>!MOBILE_PRIMARY_TABS.includes(t[0]));
+  const moreActive=more.some(t=>t[0]===tab);
+  const moreButton=more.length?h('button',{class:'more-nav-button'+(moreActive?' on':''),'aria-label':'المزيد من الأقسام',title:'المزيد من الأقسام',on:{click:()=>openMoreMenu(more)}},h('b',{class:'ic'},'☰'),h('span',{},'المزيد')):null;
+  nv.replaceChildren(...primary.map(makeTab),moreButton);
+ }else{
+  nv.replaceChildren(...visibleTabs.map(makeTab));
+ }
  const act=document.activeElement,id=act&&act.tagName==='INPUT'&&keepFocus?act.placeholder:null;
  const selected=TABS.find(t=>t[0]===tab);
  $('#v').replaceChildren(selected?selected[2]():dash());names();lab();
@@ -2154,7 +2185,7 @@ function start(r){
  if(started===uid){draw();return}
  started=uid;
  const scoped=ed?null:uid;
- for(const [n,f] of [['customers',s=>C=s.docs.map(d=>({id:d.id,...d.data()}))],['tx',s=>T=s.docs.map(d=>({id:d.id,...d.data()}))],['cheques',s=>{Q=s.docs.map(d=>({id:d.id,...d.data()}));processDueCheques()}],['packages',s=>P=s.docs.map(d=>({id:d.id,...d.data()}))],['followups',s=>F=s.docs.map(d=>({id:d.id,...d.data()}))]]){
+ for(const [n,f] of [['customers',s=>C=s.docs.map(d=>({id:d.id,...d.data()}))],['tx',s=>T=s.docs.map(d=>({id:d.id,...d.data()}))],['cheques',s=>{Q=s.docs.map(d=>({id:d.id,...d.data()}))}],['packages',s=>P=s.docs.map(d=>({id:d.id,...d.data()}))],['followups',s=>F=s.docs.map(d=>({id:d.id,...d.data()}))]]){
   let ref=db.collection(n);if(scoped)ref=ref.where('assignedTo','==',scoped);
   unsubs.push(ref.onSnapshot(s=>{f(s);draw(true)},e=>{console.error('Firestore '+n,e);gate('تعذر تحميل البيانات',h('p',{},'راجع قواعد Firestore وتأكد أن كل سجل مرتبط بموظف مسؤول.'))}));
  }
@@ -2164,8 +2195,6 @@ function start(r){
  draw();
 }
 function boot(){
- if(window.__chequeAutoTimer)clearInterval(window.__chequeAutoTimer);
- window.__chequeAutoTimer=setInterval(()=>processDueCheques(),60000);
  let bootDone=false;
  const bootTimer=setTimeout(()=>{
   if(bootDone)return;
