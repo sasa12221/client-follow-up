@@ -1672,13 +1672,11 @@ function reportsView(){
   h('div',{class:'report-hero'},h('div',{},h('span',{class:'directory-kicker'},'KHOTWA · PERFORMANCE'),h('h2',{},'التقارير الشهرية'),h('p',{},'صورة واضحة لأداء الفريق ومعدلات تحقيق المستهدفات')),h('span',{class:'report-period'},month)),
   h('div',{class:'report-toolbar'},h('label',{},'اختر الشهر'),h('select',{value:reportMonth,on:{change:e=>{reportMonth=e.target.value;draw()}}},Array.from({length:12},(_,i)=>h('option',{value:String(i+1).padStart(2,'0')},'شهر '+(i+1)))),h('button',{class:'p',on:{click:()=>csv('khotwa-monthly-report-'+month+'.csv',[headers,...data])}},'تصدير Excel / CSV')),
   h('div',{class:'report-kpi-grid'},metricUI),
-  h('div',{class:'report-section-head'},h('div',{},h('h3',{},'ملخص تحقيق المستهدفات'),h('p',{},'إجمالي أداء الفريق مقارنة بالمستهدف الشهري'))),
-  h('div',{class:'report-products-grid'},productCards),
-  h('div',{class:'report-section-head'},h('div',{},h('h3',{},'أداء الموظفين'),h('p',{},'مقارنة سريعة لمؤشرات كل موظف'))),
-  h('div',{class:'report-employees-grid'},employeeCards.length?employeeCards:h('div',{class:'report-empty'},'لا يوجد موظفون لعرض تقاريرهم')),
-  h('div',{class:'report-section-head'},h('div',{},h('h3',{},'التفاصيل الكاملة'),h('p',{},'تفاصيل المحقق والمستهدف لكل موظف'))),
-  h('div',{class:'w report-table-wrap'},h('table',{},th(...headers),h('tbody',{},tableRows))),
-  h('p',{class:'lbl'},'المستهدف الشهري محسوب بقسمة المستهدف السنوي على 12. نسبة الإنجاز = المحقق ÷ المستهدف الشهري × 100. العمليات المعروضة مبنية على تاريخ تسجيل العملية.')
+  tabbedPanel('monthly-report',[
+   {id:'products',label:'تحقيق المنتجات',content:h('div',{},h('div',{class:'report-section-head'},h('div',{},h('h3',{},'ملخص تحقيق المستهدفات'),h('p',{},'إجمالي أداء الفريق مقارنة بالمستهدف الشهري'))),h('div',{class:'report-products-grid'},productCards))},
+   {id:'employees',label:'أداء الموظفين',content:h('div',{},h('div',{class:'report-section-head'},h('div',{},h('h3',{},'أداء الموظفين'),h('p',{},'مقارنة سريعة لمؤشرات كل موظف'))),h('div',{class:'report-employees-grid'},employeeCards.length?employeeCards:h('div',{class:'report-empty'},'لا يوجد موظفون لعرض تقاريرهم')))},
+   {id:'details',label:'التفاصيل الكاملة',content:h('div',{},h('div',{class:'report-section-head'},h('div',{},h('h3',{},'التفاصيل الكاملة'),h('p',{},'تفاصيل المحقق والمستهدف لكل موظف'))),h('div',{class:'w report-table-wrap'},h('table',{},th(...headers),h('tbody',{},tableRows))),h('p',{class:'lbl'},'المستهدف الشهري محسوب بقسمة المستهدف السنوي على 12. نسبة الإنجاز = المحقق ÷ المستهدف الشهري × 100. العمليات المعروضة مبنية على تاريخ تسجيل العملية.'))}
+  ])
  );
 }
 function followupsView(){
