@@ -1238,6 +1238,67 @@ button.p{background:linear-gradient(135deg,#6735C5,#9255E8)!important;border-col
  .team-activity-item b{font-size:12px;line-height:1.65}
  .activity-open-button{width:100%}
 }
+
+/* KHOTWA — calm, consistent executive interface */
+:root{
+ --bg:#F5F6FA!important;--card:#FFFFFF!important;--ink:#202B43!important;
+ --mut:#727C91!important;--pri:#3157A4!important;--onpri:#FFFFFF!important;
+ --acc:#B58A3A!important;--ok:#16836F!important;--bad:#C44958!important;
+ --line:#E6EAF1!important;--soft:#F2F4F8!important;color-scheme:light!important;
+ --ds-radius-card:17px;--ds-radius-panel:18px;--ds-radius-button:11px;
+ --ds-shadow-card:0 3px 14px rgba(25,39,72,.045);
+}
+body{background:var(--bg)!important;color:var(--ink)!important;line-height:1.55}
+.top{background:linear-gradient(115deg,#14243F,#203B68)!important;border-bottom:2px solid #B99552!important;box-shadow:0 5px 18px rgba(20,36,63,.10)!important}
+main{max-width:1180px!important}
+.card,.report-kpi,.report-product-card,.report-employee-card{border:1px solid var(--line)!important;border-radius:17px!important;box-shadow:var(--ds-shadow-card)!important}
+.card{padding:16px}
+.card h3{font-size:16px;line-height:1.45;color:var(--ink)}
+.lbl{line-height:1.65}
+.big{font-size:25px!important;color:#3157A4!important;line-height:1.3}
+button{border-radius:11px!important;font-weight:700;transition:background .15s ease,border-color .15s ease}
+button.p{background:#3157A4!important;border-color:#3157A4!important;box-shadow:0 3px 9px rgba(49,87,164,.15)!important}
+button:not(.p):not(.section-tab):not(.nav button){border-color:var(--line)}
+input,select{border-color:#DDE3EC!important;border-radius:11px!important}
+.dashboard-clean{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dashboard-clean>.welcome{margin:0!important;padding:18px 20px!important;border-radius:18px!important;box-shadow:none!important}
+.dashboard-clean>.performance-assistant{margin:0!important;border-radius:17px!important;box-shadow:var(--ds-shadow-card)!important}
+.overview-grid{gap:10px!important;margin:0!important}
+.overview-stat{padding:13px 15px!important;min-height:92px}
+.overview-stat .big{margin-top:5px!important}
+.primary-actions{display:flex;gap:8px!important;margin:0!important;padding:0!important}
+.primary-actions button{flex:1 1 145px;min-width:0}
+.quick-links{display:flex;gap:7px;flex-wrap:wrap;margin:0!important}
+.quick-links button{background:#fff!important;color:#34445F!important;border:1px solid var(--line)!important;padding:8px 13px!important;min-height:38px!important;font-size:13px!important}
+.tabbed-section{margin:0!important;border:1px solid var(--line)!important;border-radius:17px!important;box-shadow:var(--ds-shadow-card)!important}
+.section-tabs{background:#F0F2F7!important;border-bottom:1px solid var(--line)!important;padding:8px!important;gap:5px!important}
+.section-tab{color:#657189!important;border-radius:9px!important}
+.section-tab.active{background:#3157A4!important;border-color:#3157A4!important;box-shadow:none!important}
+.section-tab-content{padding:13px!important}
+.detail-grid,.grid{gap:11px}
+.team-performance-section{gap:10px!important}
+.team-product-row,.activity-card,.team-cheque-item,.team-activity-item{border-color:var(--line)!important;border-radius:12px!important}
+.team-product-track i{background:#3157A4!important}
+.team-product-values>div{background:#F7F8FB!important;border-color:#E9EDF3!important}
+.employee-rating-card{border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+@media(max-width:700px){
+ main{padding:12px 11px calc(94px + env(safe-area-inset-bottom,0px))!important}
+ .dashboard-clean{gap:11px!important}
+ .dashboard-clean>.welcome{padding:14px 15px!important}
+ .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .overview-stat{padding:11px!important;min-height:82px}
+ .overview-stat .big{font-size:22px!important}
+ .primary-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .primary-actions button{width:100%;font-size:13px!important;padding:8px!important}
+ .quick-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .quick-links button{width:100%;min-width:0!important}
+ .tabbed-section{margin:0!important}
+ .section-tab-content{padding:9px!important}
+ .card{padding:13px!important}
+ .ai-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .ai-kpi{padding:12px!important}
+ .ai-kpi .big{font-size:21px!important}
+}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1369,7 +1430,7 @@ function dash(){
   const target=empT(uid,k),pct=target?actual/target*100:null;
   return {k,name:K[k],actual,target,pct,unit:U[k]};
  });
- const selfTargets=selfRows.filter(x=>x.pct!==null),selfScore=selfTargets.length?selfTargets.reduce((n,x)=>n+x.pct,0)/selfTargets.length:null;
+ const selfScoreProducts=selfRows.map(x=>({key:x.k,actual:x.actual,target:x.target})),selfScore=weightedScore(uid,selfScoreProducts).percent;
  const selfRating=selfScore===null?'لم تحدد مستهدفات':selfScore>=100?'ممتاز':selfScore>=85?'جيد جدًا':selfScore>=70?'جيد':selfScore>=50?'مقبول':'يحتاج تحسين';
  const selfPerformanceView=h('div',{class:'card self-performance'},h('div',{class:'row sb'},h('div',{},h('h3',{},'تقييمي وأدائي'),h('p',{class:'lbl'},'ملخص نسب تحقيق جميع المنتجات · '+year)),h('span',{class:'chip'},selfRating)),
   h('div',{class:'self-score'},selfScore===null?'—':Math.round(selfScore)+'%'),
@@ -1637,7 +1698,7 @@ function addChq(cid){
 
 async function processDueCheques(){
  if(!db||!uid||!Q.length)return;
- const due=Q.filter(x=>x.due&&x.due<=today&&x.status!=='col'&&x.status!=='bnc');
+ const due=Q.filter(x=>x.kind==='c'&&x.aggregateReturn!==true&&x.count!==false&&x.due&&x.due<=today&&x.status!=='col'&&x.status!=='bnc');
  for(let i=0;i<due.length;i+=450){
   const batch=db.batch();
   due.slice(i,i+450).forEach(x=>batch.update(db.collection('cheques').doc(x.id),{status:'col',autoCollectedAt:firebase.firestore.FieldValue.serverTimestamp(),autoCollected:true}));
