@@ -1,16 +1,16 @@
 {
   "id": "/",
-  "name": "NEXORA – Smart Client Management",
-  "short_name": "NEXORA",
-  "description": "NEXORA Smart Client Management",
+  "name": "خُطوة – إدارة العملاء",
+  "short_name": "خُطوة",
+  "description": "خُطوة لإدارة العملاء ومتابعتهم وتحليل الأداء",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F0F2FB",
-  "theme_color": "#7449E5",
+  "background_color": "#F4F3FA",
+  "theme_color": "#17113F",
   "icons": [
     {
       "src": "/icons/app-icon.svg",
