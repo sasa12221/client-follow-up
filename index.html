@@ -1576,8 +1576,21 @@ function reportsView(){
   const customers=C.filter(x=>x.assignedTo===id);
   const actual={};
   Object.keys(K).forEach(k=>{
-   if(k==='b')actual[k]=P.filter(x=>x.assignedTo===id&&String(x.date||'').slice(0,7)===month).reduce((n,x)=>n+(+x.count||0),0);
-   else actual[k]=T.filter(x=>x.assignedTo===id&&x.kind===k&&String(x.date||'').slice(0,7)===month).reduce((n,x)=>n+(+x.amount||0),0);
+   if(k==='b'){
+    actual[k]=P.filter(x=>x.assignedTo===id&&String(x.date||'').slice(0,7)===month).reduce((n,x)=>n+(+x.count||0),0);
+   }else{
+    // Activity records are linked to customers by cid, not reliably by assignedTo.
+    // Reuse the same customer-level event logic as the annual dashboard, then filter by event month.
+    actual[k]=customers.reduce((sum,c)=>{
+     const events=ev(c,k,year).filter(item=>String(item.m).padStart(2,'0')===reportMonth);
+     let value=events.reduce((n,item)=>n+(+item.a||0),0);
+     if(k==='c'){
+      const returned=Q.filter(x=>x.cid===c.id&&x.kind==='c'&&x.status==='bnc'&&String(x.due||'').slice(0,7)===month).reduce((n,x)=>n+(+x.amount||0),0);
+      value=Math.max(0,value-returned);
+     }
+     return sum+value;
+    },0);
+   }
   });
   const target=(UM[id].targets||{})[year]||{};
   const cells=Object.keys(K).map(k=>{
