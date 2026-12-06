@@ -1219,6 +1219,8 @@ const pend=(c,k,y=year)=>Q.filter(x=>x.cid===c.id&&cnt(x)&&(!k||x.kind===k)&&x.d
 const chA=k=>{if(k!=='c')return 0;const collected=Q.filter(x=>x.kind==='c'&&!x.aggregateReturn&&x.count!==false&&x.status!=='bnc'&&x.due&&String(x.due).slice(0,4)===String(year)&&(x.status==='col'||String(x.due)<=today)).reduce((sum,x)=>sum+(Number(x.amount)||0),0);const returned=Q.filter(x=>x.kind==='c'&&x.aggregateReturn&&x.status==='bnc'&&String(x.due||'').slice(0,4)===String(year)).reduce((sum,x)=>sum+(Number(x.amount)||0),0);return Math.max(0,collected-returned)};
 const tg=(c,k,y=year)=>((c.targets||{})[y]||{})[k]||0;
 const empT=(id,k,y=year)=>{const t=(((UM[id]||{}).targets||{})[y]||{}),base=+t[k]||0;return k==='c'?Math.max(0,base-(+t.cReturned||0)):base};
+const empW=(id,k,y=year)=>{const t=(((UM[id]||{}).targets||{})[y]||{});const v=t['weight_'+k];return v===undefined||v===null||v===''?1:Math.max(0,+v||0)};
+const weightedScore=(id,products)=>{const rows=products.filter(p=>p.target>0&&empW(id,p.key)>0);const total=rows.reduce((n,p)=>n+empW(id,p.key),0);const points=rows.reduce((n,p)=>n+empW(id,p.key)*Math.min(130,Math.max(0,p.actual/p.target*100))/100,0);return {points,total,percent:total?points/total*100:null}};
 const pkgAch=(id,y=year)=>P.filter(x=>x.assignedTo===id&&+String(x.date||'').slice(0,4)===y).reduce((n,x)=>n+(+x.count||0),0);
 const pkgTotal=(y=year)=>P.filter(x=>+String(x.date||'').slice(0,4)===y).reduce((n,x)=>n+(+x.count||0),0);
 const teamTarget=k=>Object.entries(UM).filter(([id,u])=>u.role==='staff').reduce((n,[id])=>n+empT(id,k),0);
@@ -1922,11 +1924,11 @@ const ROLE={admin:'مدير النظام',manager:'مدير',staff:'موظف',vi
 function editEmployeeTargets(id){
  if(!ed){alert('لا تملك صلاحية تعديل مستهدفات الموظفين.');return}
  const u=UM[id]||{},current=(u.targets||{})[year]||{};
- const fields=Object.entries(K).flatMap(([k,n])=>inp('مستهدف '+n+' ('+U[k]+') لسنة '+year,'t_'+k,{type:'number',min:0,value:current[k]||0}));
+ const fields=Object.entries(K).flatMap(([k,n])=>[...inp('مستهدف '+n+' ('+U[k]+') لسنة '+year,'t_'+k,{type:'number',min:0,value:current[k]||0}),...inp('وزن '+n+' بالنقاط','w_'+k,{type:'number',min:0,step:0.1,value:current['weight_'+k]??1})]);
  fields.push(...inp('إجمالي قيمة الشيكات المرتدة (جنيه) — تخصم من مستهدف الشيكات','t_cReturned',{type:'number',min:0,value:current.cReturned||0}));
  const save=async()=>{
   if(!ed)return alert('لا تملك صلاحية تعديل المستهدفات.');
-  const t={};for(const k in K)t[k]=Math.max(0,Number(val(o,'t_'+k))||0);
+  const t={};for(const k in K){t[k]=Math.max(0,Number(val(o,'t_'+k))||0);t['weight_'+k]=Math.max(0,Number(val(o,'w_'+k))||0)}
   t.cReturned=Math.max(0,Number(val(o,'t_cReturned'))||0);
   try{
    await db.collection('users').doc(id).update({targets:{...(UM[id]?.targets||u.targets||{}),[year]:t}});
@@ -1937,7 +1939,7 @@ function editEmployeeTargets(id){
  const saveButton=()=>h('button',{type:'button',class:'p target-save-primary',disabled:!ed,on:{click:save}},'حفظ المستهدفات');
  const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),
   h('div',{class:'target-save-top'},saveButton()),
-  h('p',{class:'lbl'},'أدخل مستهدفات الموظف للسنة المختارة. سيتم الاحتفاظ بمستهدفات السنوات الأخرى كما هي، وخصم الشيكات المرتدة من المستهدف السنوي.'),
+  h('p',{class:'lbl'},'أدخل المستهدف السنوي ووزن المنتج بالنقاط. تُحسب النقاط وفق نسبة التحقيق بحد أقصى 130٪. سيتم الاحتفاظ بمستهدفات السنوات الأخرى كما هي.'),
   ...fields,
   h('div',{class:'row target-actions'},saveButton(),h('button',{type:'button',on:{click:()=>o.remove()}},'إلغاء'))
  );
