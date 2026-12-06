@@ -1179,6 +1179,10 @@ button.p{background:linear-gradient(135deg,#6735C5,#9255E8)!important;border-col
 .report-table-wrap{overflow:auto;border-radius:16px}.report-table-wrap table{min-width:760px}.report-empty{padding:20px;background:#fff;border:1px dashed #D9D0E8;border-radius:16px;color:#817992;text-align:center}
 @media(max-width:650px){.report-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-products-grid,.report-employees-grid{grid-template-columns:1fr}.report-hero{padding:17px}.report-hero h2{font-size:21px}.report-kpi{padding:13px}.report-kpi strong{font-size:23px}.report-toolbar{align-items:stretch}.report-toolbar select{flex:1}.report-toolbar button{width:100%}}
 
+
+/* Keep employee target actions visible on small mobile screens */
+.ov .m .target-actions{position:sticky;bottom:-18px;z-index:8;display:flex;gap:10px;flex-wrap:nowrap;padding:12px 0 max(12px,env(safe-area-inset-bottom));margin:14px -2px -18px;background:linear-gradient(180deg,#FFFFFFE8,#FFFFFF 28%);border-top:1px solid #E4DFEC;box-shadow:0 -8px 18px #21134D0A}
+.ov .m .target-actions button{flex:1;min-height:48px;white-space:nowrap}
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1913,7 +1917,7 @@ function editEmployeeTargets(id){
  const fields=Object.entries(K).flatMap(([k,n])=>inp('مستهدف '+n+' ('+U[k]+') لسنة '+year,'t_'+k,{type:'number',min:0,value:current[k]||0}));
  fields.push(...inp('إجمالي قيمة الشيكات المرتدة (جنيه) — تخصم من مستهدف الشيكات','t_cReturned',{type:'number',min:0,value:current.cReturned||0}));
  const o=modal('مستهدفات الموظف · '+(u.name||u.email||''),h('p',{class:'lbl'},'أدخل مستهدفات الموظف للسنة المختارة. سيتم الاحتفاظ بمستهدفات السنوات الأخرى كما هي، وخصم الشيكات المرتدة من المحقق.'),...fields,
- h('div',{class:'row'},h('button',{class:'p',disabled:!ed,on:{click:async()=>{
+ h('div',{class:'row target-actions'},h('button',{class:'p',disabled:!ed,on:{click:async()=>{
   if(!ed)return alert('لا تملك صلاحية تعديل المستهدفات.');
   const t={};for(const k in K)t[k]=Math.max(0,Number(val(o,'t_'+k))||0);
   t.cReturned=Math.max(0,Number(val(o,'t_cReturned'))||0);
