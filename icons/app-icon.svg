@@ -1,7 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172F50"/><stop offset="1" stop-color="#7449E5"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F8D98A"/><stop offset="1" stop-color="#D7A943"/></linearGradient></defs>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10102F"/><stop offset=".58" stop-color="#17113F"/><stop offset="1" stop-color="#39206F"/></linearGradient>
+ <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B66BFF"/><stop offset="1" stop-color="#6735C5"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE5A3"/><stop offset="1" stop-color="#C99436"/></linearGradient>
+</defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<path d="M132 374V138h63l122 151V138h63v236h-60L195 220v154z" fill="#fff"/>
-<path d="M349 374h-65l-27-36h67z" fill="url(#gold)"/>
-<circle cx="376" cy="137" r="24" fill="url(#gold)"/>
+<path d="M72 330c28-95 111-147 215-147 58 0 105 14 147 39-42-9-79-11-117-4-91 16-151 64-183 128-18 36-38 53-62 57 9-23 7-48 0-73z" fill="url(#purple)" opacity=".95"/>
+<g fill="url(#purple)">
+ <rect x="294" y="105" width="43" height="93" rx="12"/>
+ <rect x="349" y="77" width="43" height="121" rx="12"/>
+ <rect x="404" y="43" width="43" height="155" rx="12"/>
+</g>
+<path d="M280 207c75-7 139-43 190-112l-4 66-50-3c-35 28-78 46-136 49z" fill="url(#gold)"/>
+<g fill="#fff">
+ <circle cx="126" cy="234" r="25"/><circle cx="91" cy="259" r="17"/><circle cx="161" cy="259" r="17"/>
+ <path d="M82 320v-24c0-22 18-40 40-40h8c22 0 40 18 40 40v24z"/>
+ <path d="M53 315v-15c0-15 12-27 27-27h2c-8 9-12 20-12 33v9z" opacity=".8"/>
+ <path d="M171 315v-9c0-13-4-24-12-33h2c15 0 27 12 27 27v15z" opacity=".8"/>
+</g>
+<path d="M126 275l-10 12 10 35 10-35z" fill="url(#gold)"/>
+<text x="286" y="326" text-anchor="middle" font-family="Cairo, Noto Sans Arabic, Tahoma, sans-serif" font-size="91" font-weight="800" fill="#fff">خُطوة</text>
+<path d="M90 371c94 33 236 31 337-5" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<circle cx="421" cy="372" r="9" fill="#D9B15C"/>
 </svg>
