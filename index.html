@@ -1264,19 +1264,15 @@ function dash(){
 
  const leaderboard=staff.map(([id,u])=>{
   const assigned=C.filter(x=>x.assignedTo===id);
-  const targets=Object.keys(K).map(k=>{
-   const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0);
-   const actual=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0)):base;
-   const target=empT(id,k);
-   return target?actual/target*100:null;
-  }).filter(x=>x!==null);
-  const score=targets.length?targets.reduce((n,x)=>n+x,0)/targets.length:null;
+  const scoreProducts=Object.keys(K).map(k=>{const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0);const actual=k==='c'?Math.max(0,base-Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0)):base;return {key:k,actual,target:empT(id,k)}});
+  const weighted=weightedScore(id,scoreProducts);
+  const score=weighted.percent;
   const rating=score===null?'غير محدد':score>=100?'ممتاز':score>=85?'جيد جدًا':score>=70?'جيد':score>=50?'مقبول':'يحتاج تحسين';
   const fu=F.filter(x=>x.assignedTo===id);
   const done=fu.filter(x=>x.status==='done').length;
   const late=fu.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length;
   const acts=T.filter(x=>x.assignedTo===id&&x.kind!=='b'&&String(x.date||'').slice(0,4)===String(year)).length+P.filter(x=>x.assignedTo===id&&String(x.date||'').slice(0,4)===String(year)).length;
-  return {id,name:u.name||u.email||'موظف',customers:assigned.length,score,rating,done,late,acts};
+  return {id,name:u.name||u.email||'موظف',customers:assigned.length,score,weightedPoints:weighted.points.toFixed(2)+' / '+weighted.total.toFixed(2),rating,done,late,acts};
  }).sort((a,b)=>(b.score??-1)-(a.score??-1));
  const leaderboardCards=leaderboard.map((x,i)=>{
   const color=x.score===null?'mut':x.score>=100?'ok':x.score>=70?'mid':'bad';
@@ -1714,8 +1710,8 @@ function getAiEmployeeMetrics(id){
   const pct=target?actual/target*100:null;
   return {key:k,name,actual,target,pct,unit:U[k],gap:target?Math.max(0,target-actual):0};
  });
- const targeted=products.filter(x=>x.pct!==null);
- const average=targeted.length?targeted.reduce((n,x)=>n+x.pct,0)/targeted.length:null;
+ const targeted=products.filter(x=>x.pct!==null&&x.weight>0),totalWeight=targeted.reduce((n,x)=>n+x.weight,0),earnedPoints=targeted.reduce((n,x)=>n+x.points,0);
+ const average=totalWeight?earnedPoints/totalWeight*100:null;
  const overdueCheques=empCheques.filter(x=>x.status!=='col'&&x.status!=='bnc'&&x.due&&x.due<todayKey).length;
  const chequesDueSoon=empCheques.filter(x=>x.status!=='col'&&x.status!=='bnc'&&x.due&&x.due>=todayKey&&x.due<=limitKey).length;
  const operations=T.filter(x=>x.assignedTo===id&&x.kind!=='b'&&String(x.date||'').slice(0,4)===String(year)).length+
