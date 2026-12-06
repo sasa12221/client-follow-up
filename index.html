@@ -1158,6 +1158,27 @@ button.p{background:linear-gradient(135deg,#6735C5,#9255E8)!important;border-col
 .year-pill{background:#F0E8FA;border-color:#E3D5F3;color:#6030A8}
 .nav button.on{border-color:#E4D8F5}
 @media(max-width:700px){.nav button.on{background:#F0E8FA!important;color:#6030A8!important}}
+
+/* Modern Khotwa monthly reports */
+.reports-modern{direction:rtl;display:flex;flex-direction:column;gap:16px}
+.report-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px;border-radius:22px;background:linear-gradient(125deg,#11102F,#30205D 65%,#5B36A0);color:#fff;box-shadow:0 12px 28px #21134D22}
+.report-hero h2{margin:5px 0;font-size:25px;color:#fff}.report-hero p{margin:0;color:#DCD4F1;font-size:13px}.report-hero .directory-kicker{color:#D9B15C;font-weight:800;letter-spacing:1px}
+.report-period{white-space:nowrap;background:#FFFFFF18;border:1px solid #FFFFFF30;padding:9px 13px;border-radius:13px;color:#F5D991;font-weight:800}
+.report-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;background:#fff;border:1px solid #E8E2F1;border-radius:17px}
+.report-toolbar label{font-weight:700;color:#625A78}.report-toolbar select{min-width:130px;padding:11px 14px;border:1px solid #DDD5EA;border-radius:12px;background:#FAF9FD;color:#28213F}
+.report-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.report-kpi,.report-product-card,.report-employee-card{background:#fff;border:1px solid #E8E2F1;border-radius:19px;padding:17px;box-shadow:0 5px 18px #21134D09;min-width:0}
+.report-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.report-kpi-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#F0E9FC;color:#6735C5;font-size:18px}.report-kpi-label{font-size:13px;color:#746D86;font-weight:700}.report-kpi strong{display:block;font-size:27px;color:#242044;margin:12px 0 3px}.report-kpi small,.report-status{color:#8B849A;font-size:11px}
+.report-section-head{display:flex;align-items:end;justify-content:space-between;margin-top:5px}.report-section-head h3{margin:0;color:#2C2449;font-size:18px}.report-section-head p{margin:4px 0 0;color:#8A8399;font-size:12px}
+.report-products-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.report-product-head,.report-employee-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.report-product-head b,.report-employee-top b{display:block;color:#30264F;font-size:15px}.report-product-head small{display:block;color:#9991A8;font-size:11px;margin-top:4px}
+.report-percent{font-size:20px;font-weight:900;color:#6735C5;white-space:nowrap}.report-values{display:flex;justify-content:space-between;gap:8px;margin:15px 0 10px;color:#8A8399;font-size:11px}.report-values b{color:#30264F;font-size:12px}
+.report-track{height:9px;border-radius:99px;background:#F0ECF7;overflow:hidden}.report-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6735C5,#B66BFF)}
+.report-status{display:block;margin-top:9px}
+.report-employees-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.report-employee-stats{display:flex;justify-content:space-between;gap:6px;margin:14px 0 10px;color:#8A8399;font-size:11px}.report-employee-stats b{color:#30264F}
+.report-table-wrap{overflow:auto;border-radius:16px}.report-table-wrap table{min-width:760px}.report-empty{padding:20px;background:#fff;border:1px dashed #D9D0E8;border-radius:16px;color:#817992;text-align:center}
+@media(max-width:650px){.report-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-products-grid,.report-employees-grid{grid-template-columns:1fr}.report-hero{padding:17px}.report-hero h2{font-size:21px}.report-kpi{padding:13px}.report-kpi strong{font-size:23px}.report-toolbar{align-items:stretch}.report-toolbar select{flex:1}.report-toolbar button{width:100%}}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1561,20 +1582,63 @@ function reportsView(){
   const target=(UM[id].targets||{})[year]||{};
   const cells=Object.keys(K).map(k=>{
    const monthly=(+target[k]||0)/12;
-   const pct=monthly?actual[k]/monthly*100:null;
+   const pct=monthly>0?actual[k]/monthly*100:null;
    return {k,actual:actual[k],target:monthly,pct};
   });
   const newCustomers=customers.filter(x=>String(new Date(x.createdAt||0).getFullYear())+'-'+String(new Date(x.createdAt||0).getMonth()+1).padStart(2,'0')===month).length;
   const done=F.filter(x=>x.assignedTo===id&&x.status==='done'&&String(x.completedAt?new Date(x.completedAt).toISOString().slice(0,7):x.date||'').slice(0,7)===month).length;
   return {id,name:u.name||u.email||'موظف',customers:customers.length,newCustomers,done,cells};
  });
- const headers=['الموظف','العملاء الحاليون','عملاء جدد','متابعات مكتملة',...Object.keys(K).flatMap(k=>[K[k]+' محقق',K[k]+' مستهدف شهري',K[k]+' إنجاز %'])];
+ const keys=Object.keys(K);
+ const totals=keys.map(k=>{
+  const actual=rows.reduce((n,r)=>n+(r.cells.find(x=>x.k===k)?.actual||0),0);
+  const target=rows.reduce((n,r)=>n+(r.cells.find(x=>x.k===k)?.target||0),0);
+  return {k,label:K[k],actual,target,pct:target>0?actual/target*100:null,unit:U[k]||''};
+ });
+ const totalCustomers=rows.reduce((n,r)=>n+r.customers,0);
+ const newTotal=rows.reduce((n,r)=>n+r.newCustomers,0);
+ const doneTotal=rows.reduce((n,r)=>n+r.done,0);
+ const headers=['الموظف','العملاء الحاليون','عملاء جدد','متابعات مكتملة',...keys.flatMap(k=>[K[k]+' محقق',K[k]+' مستهدف شهري',K[k]+' إنجاز %'])];
  const data=rows.map(r=>[r.name,r.customers,r.newCustomers,r.done,...r.cells.flatMap(x=>[x.actual.toFixed(2),x.target.toFixed(2),x.pct===null?'غير محدد':x.pct.toFixed(1)+'%'])]);
  const tableRows=rows.map(r=>h('tr',{},td(r.name,'b'),td(fmt(r.customers)),td(fmt(r.newCustomers)),td(fmt(r.done)),...r.cells.map(x=>td(fmt(x.actual)+' / '+fmt(x.target)+(x.pct===null?'':' · '+Math.round(x.pct)+'%'),x.pct===null?'mut':x.pct>=100?'ok':x.pct>=50?'mid':'bad'))));
- return h('div',{},h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'تحليل الأداء'),h('h2',{},'التقارير الشهرية'),h('p',{},'مقارنة المحقق بالمستهدف الشهري لكل موظف')),h('span',{class:'directory-count'},month)),
- h('div',{class:'tools'},h('label',{},'الشهر'),h('select',{value:reportMonth,on:{change:e=>{reportMonth=e.target.value;draw()}}},Array.from({length:12},(_,i)=>h('option',{value:String(i+1).padStart(2,'0')},'شهر '+(i+1)))),h('button',{class:'p',on:{click:()=>csv('monthly-report-'+month+'.csv',[headers,...data])}},'تصدير التقرير Excel / CSV')),
- h('div',{class:'w'},h('table',{},th(...headers),h('tbody',{},tableRows))),
- h('p',{class:'lbl'},'المستهدف الشهري محسوب بقسمة المستهدف السنوي على 12. العمليات المعروضة مبنية على تاريخ تسجيل العملية؛ راجع التقرير قبل اعتماده رسميًا.')
+ const metricCards=[
+  ['إجمالي العملاء',totalCustomers,'👥','كل العملاء المسجلين للموظفين'],
+  ['عملاء جدد',newTotal,'✦','عملاء تمت إضافتهم خلال الشهر'],
+  ['متابعات مكتملة',doneTotal,'✓','المتابعات التي تم إغلاقها']
+ ];
+ const metricUI=metricCards.map(([label,value,icon,note])=>h('div',{class:'report-kpi'},h('div',{class:'report-kpi-top'},h('span',{class:'report-kpi-icon'},icon),h('span',{class:'report-kpi-label'},label)),h('strong',{},fmt(value)),h('small',{},note)));
+ const productCards=totals.map(x=>{
+  const width=x.pct===null?0:Math.max(0,Math.min(100,x.pct));
+  const status=x.pct===null?'لم يحدد مستهدف':x.pct>=100?'تم تحقيق المستهدف':x.pct>=70?'قريب من المستهدف':'يحتاج متابعة';
+  return h('div',{class:'report-product-card'},
+   h('div',{class:'report-product-head'},h('div',{},h('b',{},x.label),h('small',{},x.unit||'مؤشر أداء')),h('span',{class:'report-percent'},x.pct===null?'—':Math.round(x.pct)+'%')),
+   h('div',{class:'report-values'},h('span',{},'المحقق ',h('b',{},fmt(x.actual))),h('span',{},'المستهدف ',h('b',{},fmt(x.target)))),
+   h('div',{class:'report-track'},h('i',{style:'width:'+width+'%'})),
+   h('small',{class:'report-status'},status)
+  );
+ });
+ const employeeCards=rows.map(r=>{
+  const achieved=r.cells.filter(x=>x.pct!==null&&x.pct>=100).length;
+  const overall=r.cells.filter(x=>x.pct!==null);
+  const avg=overall.length?overall.reduce((n,x)=>n+x.pct,0)/overall.length:null;
+  return h('div',{class:'report-employee-card'},
+   h('div',{class:'report-employee-top'},h('b',{},r.name),h('span',{class:'report-percent'},avg===null?'—':Math.round(avg)+'%')),
+   h('div',{class:'report-employee-stats'},h('span',{},'عملاء ',h('b',{},fmt(r.customers))),h('span',{},'جدد ',h('b',{},fmt(r.newCustomers))),h('span',{},'متابعات ',h('b',{},fmt(r.done)))),
+   h('div',{class:'report-track'},h('i',{style:'width:'+Math.max(0,Math.min(100,avg||0))+'%'})),
+   h('small',{class:'report-status'},achieved+' من '+keys.length+' مؤشرات حققت المستهدف')
+  );
+ });
+ return h('div',{class:'reports-modern'},
+  h('div',{class:'report-hero'},h('div',{},h('span',{class:'directory-kicker'},'KHOTWA · PERFORMANCE'),h('h2',{},'التقارير الشهرية'),h('p',{},'صورة واضحة لأداء الفريق ومعدلات تحقيق المستهدفات')),h('span',{class:'report-period'},month)),
+  h('div',{class:'report-toolbar'},h('label',{},'اختر الشهر'),h('select',{value:reportMonth,on:{change:e=>{reportMonth=e.target.value;draw()}}},Array.from({length:12},(_,i)=>h('option',{value:String(i+1).padStart(2,'0')},'شهر '+(i+1)))),h('button',{class:'p',on:{click:()=>csv('khotwa-monthly-report-'+month+'.csv',[headers,...data])}},'تصدير Excel / CSV')),
+  h('div',{class:'report-kpi-grid'},metricUI),
+  h('div',{class:'report-section-head'},h('div',{},h('h3',{},'ملخص تحقيق المستهدفات'),h('p',{},'إجمالي أداء الفريق مقارنة بالمستهدف الشهري'))),
+  h('div',{class:'report-products-grid'},productCards),
+  h('div',{class:'report-section-head'},h('div',{},h('h3',{},'أداء الموظفين'),h('p',{},'مقارنة سريعة لمؤشرات كل موظف'))),
+  h('div',{class:'report-employees-grid'},employeeCards.length?employeeCards:h('div',{class:'report-empty'},'لا يوجد موظفون لعرض تقاريرهم')),
+  h('div',{class:'report-section-head'},h('div',{},h('h3',{},'التفاصيل الكاملة'),h('p',{},'تفاصيل المحقق والمستهدف لكل موظف'))),
+  h('div',{class:'w report-table-wrap'},h('table',{},th(...headers),h('tbody',{},tableRows))),
+  h('p',{class:'lbl'},'المستهدف الشهري محسوب بقسمة المستهدف السنوي على 12. نسبة الإنجاز = المحقق ÷ المستهدف الشهري × 100. العمليات المعروضة مبنية على تاريخ تسجيل العملية.')
  );
 }
 function followupsView(){
