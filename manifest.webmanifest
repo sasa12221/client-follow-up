@@ -1,28 +1,22 @@
 {
   "id": "/",
-  "name": "خُطوة – إدارة العملاء",
+  "name": "خُطوة – متابعة عملاء الشركات",
   "short_name": "خُطوة",
-  "description": "خُطوة لإدارة العملاء ومتابعتهم وتحليل الأداء",
+  "description": "خُطوة لإدارة عملاء الشركات ومتابعتهم وتحليل الأداء",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F4F3FA",
-  "theme_color": "#17113F",
+  "background_color": "#12355B",
+  "theme_color": "#12355B",
   "icons": [
     {
       "src": "/icons/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "/icons/app-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
     }
   ]
 }

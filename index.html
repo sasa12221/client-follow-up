@@ -1,4 +1,5 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="theme-color" content="#17113F"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>خُطوة | إدارة العملاء</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="theme-color" content="#12355B"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><title>خُطوة | إدارة العملاء</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F3F1EC;--card:#fff;--ink:#1B2A41;--mut:#667085;--pri:#14213D;--onpri:#fff;--acc:#C58A12;--ok:#1E7B6F;--bad:#B23A48;--line:#E3DFD3;--soft:#F8F6F1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -1503,8 +1504,13 @@ main#v{max-width:none!important;width:auto!important;margin:88px 226px 0 0!impor
  .cc-footer-actions button{flex:1 1 120px}
 }
 
+
+/* Official Khutwa brand mark */
+.brand-title{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{display:block;width:48px;height:48px;object-fit:contain;border-radius:12px;box-shadow:0 4px 16px #0004}
+@media(max-width:700px){.brand-logo{width:38px;height:38px}.brand-title{gap:9px}}
 </style></head><body>
-<div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
+<div class="top"><div class="in"><div class="brand"><div class="brand-title"><img class="brand-logo" src="/icons/app-icon.svg" alt="شعار خُطوة"><div><h1>خُطوة</h1><small>متابعة عملاء الشركات</small></div></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
 
 <script>

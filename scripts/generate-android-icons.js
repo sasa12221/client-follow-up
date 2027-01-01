@@ -27,7 +27,7 @@ const sharp = require("sharp");
   const values = path.join(root, "values");
   fs.mkdirSync(values, { recursive: true });
   fs.writeFileSync(path.join(values, "ic_launcher_background.xml"),
-    '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#17113F</color></resources>');
+    '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#12355B</color></resources>');
 
   for (const [density] of Object.entries(sizes)) {
     for (const name of ["ic_launcher.png", "ic_launcher_round.png"]) {
