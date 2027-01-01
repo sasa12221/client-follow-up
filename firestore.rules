@@ -77,6 +77,16 @@ service cloud.firestore {
         && request.resource.data.reviewNote.size() > 0;
       allow delete: if false;
     }
+    match /teamDirectory/{id} {
+      allow get, list: if hasUser();
+      allow create, update: if isManager()
+        && exists(userPath(id))
+        && request.resource.data.keys().hasOnly(['name','role','active','updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.role in ['admin','manager','staff']
+        && request.resource.data.active is bool;
+      allow delete: if isAdmin();
+    }
     match /tasks/{id} {
       function taskParticipant(data) {
         return hasUser() && (
