@@ -1675,7 +1675,7 @@ let customerEmployeeFilter='';
 function salesPipelineView(){
  const stages=[['lead','عميل محتمل'],['contacted','تم التواصل'],['negotiation','تفاوض'],['won','تم البيع'],['lost','لم تتم الصفقة']];
  const visible=C.filter(c=>ed||c.assignedTo===uid);
- const counts=stages.map(([key,label])=>({key,label,items:visible.filter(c=>(c.info||{}).stage||'lead'===key)}));
+ const counts=stages.map(([key,label])=>({key,label,items:visible.filter(c=>(((c.info||{}).stage)||'lead')===key)}));
  const total=visible.length,active=visible.filter(c=>!['won','lost'].includes((c.info||{}).stage||'lead')).length;
  return h('div',{class:'sales-pipeline-page'},h('div',{class:'directory-heading'},h('div',{},h('span',{class:'directory-kicker'},'إدارة الفرص'),h('h2',{},'قمع الفرص البيعية'),h('p',{},'تابع انتقال العملاء من الاهتمام إلى إتمام الصفقة')),h('span',{class:'directory-count'},total+' عميل')),
  h('div',{class:'grid'},h('div',{class:'card'},h('span',{class:'lbl'},'إجمالي العملاء'),h('strong',{class:'big'},fmt(total))),h('div',{class:'card'},h('span',{class:'lbl'},'فرص نشطة'),h('strong',{class:'big'},fmt(active))),h('div',{class:'card'},h('span',{class:'lbl'},'صفقات ناجحة'),h('strong',{class:'big ok'},fmt(visible.filter(c=>(c.info||{}).stage==='won').length)))),
