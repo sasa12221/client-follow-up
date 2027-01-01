@@ -2361,7 +2361,7 @@ function aiView(){
 
 
 /* ===== TaskFlow: CRM task management ===== */
-let TASKS=[],TEAM={};
+let TEAM={};
 function taskName(id){const u=TEAM[id]||UM[id]||{};return u.name||(u.email||'').split('@')[0]||'موظف'}
 function taskStatusLabel(x){return ({new:'جديدة',accepted:'تم الاستلام',progress:'قيد التنفيذ',blocked:'بانتظار إجراء',done:'مكتملة'})[x]||'جديدة'}
 function taskPriorityLabel(x){return ({low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'})[x]||'عادية'}
