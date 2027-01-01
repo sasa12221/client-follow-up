@@ -1424,6 +1424,85 @@ main#v{max-width:none!important;width:auto!important;margin:88px 226px 0 0!impor
 }
 @media(min-width:701px){#v .grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
 
+
+/* ===== Khutwa Executive Command Center ===== */
+.cc-dashboard{display:flex;flex-direction:column;gap:16px;direction:rtl}
+.cc-welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:20px 22px;border:1px solid #2d4382;border-radius:18px;background:linear-gradient(110deg,#111c42,#17194c 65%,#24185a);box-shadow:0 8px 26px #0004}
+.cc-eyebrow{color:#9e8cff;font-size:10px;font-weight:800;letter-spacing:1px}
+.cc-welcome h2{margin:4px 0;font-size:25px;color:#fff}.cc-welcome p{margin:0;color:#aab9dc;font-size:13px}
+.cc-year{padding:8px 12px;border:1px solid #405391;background:#1a2c59;border-radius:12px;color:#dce5ff;font-size:12px;font-weight:700;white-space:nowrap}
+.cc-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.cc-kpi{min-width:0;display:flex;align-items:center;gap:12px;text-align:right;padding:14px 13px;border:1px solid #314581!important;border-radius:16px!important;background:linear-gradient(145deg,#14224b,#0d1736)!important;color:#fff!important;box-shadow:0 7px 20px #0003!important}
+.cc-kpi:hover{border-color:#8062ff!important;transform:translateY(-1px)}
+.cc-kpi-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border-radius:13px;background:#45309a;color:#d5c7ff;font-size:23px}
+.cc-kpi.blue .cc-kpi-icon{background:#123d72;color:#54c9ff}.cc-kpi.green .cc-kpi-icon{background:#104b45;color:#4be4b2}.cc-kpi.amber .cc-kpi-icon{background:#58411b;color:#ffd16a}.cc-kpi.purple .cc-kpi-icon{background:#37236f;color:#c6a1ff}
+.cc-kpi-copy{min-width:0;display:flex;flex-direction:column;gap:2px}.cc-kpi-copy small{color:#aebddd;font-size:11px}.cc-kpi-copy strong{font-size:22px;line-height:1.2;color:#fff}.cc-kpi-copy em{font-style:normal;color:#8fa1c7;font-size:10px;white-space:normal}
+.cc-main-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(190px,.7fr) minmax(220px,1fr);gap:12px}
+.cc-two-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cc-panel{min-width:0;padding:16px;border:1px solid #2e427b;border-radius:16px;background:linear-gradient(145deg,#121f45,#0d1736);box-shadow:0 7px 22px #0003}
+.cc-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}.cc-panel-head h3{margin:0;color:#f1f5ff;font-size:15px}.cc-panel-head p{margin:2px 0 0;color:#95a8d1;font-size:11px}
+.cc-month-chart{height:210px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;padding:10px 3px 0;border-bottom:1px solid #344879;background:repeating-linear-gradient(to top,transparent 0,transparent 49px,#263966 50px)}
+.cc-month-col{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.cc-month-col strong{color:#aebfe7;font-size:9px;min-height:13px;white-space:nowrap}
+.cc-month-col i{display:block;width:min(72%,22px);min-height:2px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#bd6cff,#4562ed);box-shadow:0 0 12px #815aff55}
+.cc-month-col small{font-size:9px;color:#9cadd2;white-space:nowrap}
+.cc-footnote{display:block;margin-top:10px;color:#8397c2;font-size:10px;line-height:1.6}
+.cc-empty{padding:22px 8px;text-align:center;color:#93a5cd;font-size:12px}
+.cc-score-dial{display:flex;align-items:center;justify-content:center;min-height:248px}
+.cc-score-dial>div{width:156px;height:156px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#101b3c 0 57%,transparent 58%),conic-gradient(#a45cff var(--score),#293a6c 0);box-shadow:0 0 30px #7551ff35}
+.cc-score-dial strong{font-size:34px;color:#fff}.cc-score-dial small{font-size:11px;color:#a7b8de}
+.cc-products-list{display:flex;flex-direction:column;gap:11px}
+.cc-product-line{display:flex;justify-content:space-between;gap:8px;color:#eaf0ff;font-size:12px}.cc-product-line strong{color:#c5a2ff}
+.cc-track{height:8px;overflow:hidden;background:#26365f;border-radius:20px;margin:6px 0}
+.cc-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#3e75f3,#a45cff)}
+.cc-product-row small{font-size:10px;color:#8fa3cb}
+.cc-ranking{display:flex;flex-direction:column;gap:13px}
+.cc-rank-row{display:grid;grid-template-columns:24px minmax(0,1fr) 40px;align-items:center;gap:9px}
+.cc-rank-number{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#26376b;color:#dbe5ff;font-size:11px;font-weight:800}
+.cc-rank-main{min-width:0}.cc-rank-main b{font-size:12px;color:#eaf0ff}
+.cc-rank-row>strong{font-size:12px;color:#bfa1ff;text-align:left}
+.cc-link{border:0!important;background:transparent!important;color:#a995ff!important;padding:8px 0!important;font-size:11px!important;min-height:30px!important;box-shadow:none!important}
+.cc-alert-list{display:flex;flex-direction:column;gap:8px}
+.cc-alert{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #2b3c70;border-radius:11px;background:#152347}
+.cc-alert.urgent{border-color:#75425a;background:#321d3c}
+.cc-alert-dot{flex:0 0 8px;height:8px;border-radius:50%;margin-top:5px;background:#e8b65e}
+.cc-alert.urgent .cc-alert-dot{background:#ff7188;box-shadow:0 0 9px #ff718855}
+.cc-alert b{display:block;color:#e8efff;font-size:11px;line-height:1.6}.cc-alert small{display:block;color:#93a6cf;font-size:10px;margin-top:2px}
+.cc-task-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #273960}
+.cc-task-row:last-child{border-bottom:0}
+.cc-task-check{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#253a70;color:#a9baff}
+.cc-task-row b{display:block;color:#eaf0ff;font-size:11px}.cc-task-row small{color:#91a4ce;font-size:10px}
+.cc-funnel{display:flex;flex-direction:column;gap:10px}.cc-funnel-row{display:grid;grid-template-columns:90px minmax(0,1fr) 30px;align-items:center;gap:8px;font-size:11px;color:#dce6ff}.cc-funnel-row .cc-track{margin:0}.cc-funnel-row .cc-track i{background:linear-gradient(90deg,#23c4b5,#5776ed)}
+.cc-scenario-controls{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.cc-scenario-controls label{display:flex;flex-direction:column;gap:5px;color:#a8b8db;font-size:10px}
+.cc-scenario-controls input,.cc-scenario-controls select{width:100%;min-width:0;background:#0c1634!important;color:#fff!important;border:1px solid #3b508a!important}
+.cc-scenario-result{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding:12px;background:#17264e;border:1px solid #31477d;border-radius:12px}
+.cc-scenario-result small{display:block;color:#93a7d0;font-size:10px}.cc-scenario-result b{display:block;color:#fff;font-size:17px;margin-top:4px}
+.cc-segments{display:flex;flex-direction:column;gap:11px}
+.cc-segment{display:grid;grid-template-columns:10px minmax(0,1fr) 38px;align-items:center;gap:7px;color:#e5ecff;font-size:11px}
+.cc-segment .cc-track{grid-column:2/4;width:100%;margin:0}.cc-segment-dot{width:9px;height:9px;border-radius:50%}.cc-segment strong{text-align:left}
+.cc-table-wrap{overflow:auto}
+.cc-heat-table{width:100%;min-width:720px;border-collapse:separate;border-spacing:0 5px}
+.cc-heat-table th{background:transparent!important;color:#a7b8dc!important;border:0!important;font-size:10px;text-align:center;padding:6px 8px}
+.cc-heat-table td{background:transparent!important;border:0!important;text-align:center;padding:5px}
+.cc-heat-table td:first-child{text-align:right;white-space:nowrap}
+.cc-employee-link{padding:3px!important;min-height:26px!important;background:transparent!important;border:0!important;color:#e6edff!important;font-size:11px!important}
+.cc-heat{display:inline-flex;align-items:center;justify-content:center;min-width:47px;padding:6px 4px;border-radius:7px;font-size:10px;font-weight:800}
+.cc-heat.excellent{background:#0d6e55;color:#72f0bd}.cc-heat.good{background:#245a5a;color:#8be4c8}.cc-heat.watch{background:#765c24;color:#ffe18c}.cc-heat.low{background:#713747;color:#ffb1c0}.cc-heat.na{background:#26365d;color:#9eadd0}
+.cc-assistant{display:flex;align-items:flex-start;gap:13px;padding:16px;border:1px solid #51409b;border-radius:16px;background:linear-gradient(110deg,#211650,#111c42)}
+.cc-assistant-mark{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#4a2b9b;color:#dfc8ff;font-size:23px}
+.cc-assistant b{color:#fff;font-size:14px}.cc-assistant p{color:#c3c9e8;font-size:12px;margin:5px 0}
+.cc-footer-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1050px){.cc-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.cc-main-grid{grid-template-columns:minmax(0,1.5fr) minmax(180px,1fr)}.cc-main-grid .cc-segments{grid-column:1/-1}}
+@media(max-width:700px){
+ .cc-dashboard{gap:10px}.cc-welcome{padding:14px;border-radius:14px}.cc-welcome h2{font-size:19px}.cc-welcome p{font-size:11px}.cc-year{font-size:10px;padding:6px 8px}
+ .cc-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cc-kpi{padding:10px 8px;gap:7px;border-radius:12px!important}.cc-kpi-icon{flex-basis:32px;height:32px;font-size:18px}.cc-kpi-copy small{font-size:9px}.cc-kpi-copy strong{font-size:17px}.cc-kpi-copy em{font-size:9px}
+ .cc-main-grid,.cc-two-grid{grid-template-columns:1fr;gap:9px}.cc-panel{padding:13px;border-radius:13px}.cc-month-chart{height:170px;gap:2px}.cc-month-col small{font-size:8px}.cc-month-col strong{font-size:8px}
+ .cc-score-dial{min-height:190px}.cc-score-dial>div{width:130px;height:130px}.cc-score-dial strong{font-size:29px}
+ .cc-panel-head h3{font-size:13px}.cc-scenario-controls{grid-template-columns:1fr 1fr}.cc-scenario-result{gap:6px;padding:9px}.cc-scenario-result b{font-size:14px}
+ .cc-footer-actions button{flex:1 1 120px}
+}
+
 </style></head><body>
 <div class="top"><div class="in"><div class="brand"><div><h1>خُطوة</h1><small>كل عميل… خطوة أقرب للنجاح.</small></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
@@ -1664,44 +1743,120 @@ function dash(){
  );
  const tq=Q.filter(x=>x.due===today);
  const chequeCard=h('div',{class:'card'},h('span',{class:'lbl'},'شيكات مستحقة اليوم ('+tq.length+')'),h('span',{class:'big',style:'font-size:22px'},fmt(tq.reduce((a,x)=>a+(+x.amount||0),0))+' ج'),tq.slice(0,4).map(x=>h('div',{class:'row sb'},h('span',{class:'lbl'},cn(x.cid)+' · '+(x.no||'')),h('b',{},fmt(x.amount)+' ج'))));
- return h('div',{class:'dashboard-clean'},
-  h('section',{class:'welcome'},h('div',{},h('span',{class:'eyebrow'},'لوحة الإدارة'),h('h2',{},adminMode?'نظرة عامة على الفريق':ed?'متابعة أداء الموظفين':'ملخص أدائك'),h('p',{},'كل ما تحتاجه لمتابعة العمل في مكان واحد')),h('span',{class:'year-pill'},'السنة المالية · '+year)),
-  performanceAssistant,
-  (adminMode||ed)?h('div',{class:'grid overview-grid'},
-   ...[['إجمالي العملاء',C.length],['متابعات مفتوحة',F.filter(x=>x.status!=='done').length],['متابعات متأخرة',F.filter(x=>x.status!=='done'&&String(x.date||'').slice(0,10)<today).length],['عمليات السنة',T.filter(x=>String(x.date||'').slice(0,4)===String(year)).length+P.filter(x=>String(x.date||'').slice(0,4)===String(year)).length]].map(([label,value])=>h('div',{class:'card overview-stat'},h('span',{class:'lbl'},label),h('strong',{class:'big'},fmt(value))))
-  ):null,
-  !ed?selfPerformanceView:null,
-  h('div',{class:'tools dash-actions primary-actions'},(ed||UM[uid]?.role==='staff')?h('button',{class:'p',on:{click:addCustomer}},'+ إضافة عميل'):null,wr?h('button',{class:'p',on:{click:()=>addTx()}},'+ تسجيل عملية'):null,wr?h('button',{class:'p',on:{click:()=>addChq()}},'+ تسجيل شيك'):null,wr?h('button',{on:{click:()=>{tab='pkg';draw()}}},'+ فتح حساب جديد'):null),
-  (adminMode||ed)?h('div',{class:'quick-links'},...[
-   ['customers','العملاء'],['followups','مواعيد المتابعة'],['reports','التقارير'],['users','إدارة الموظفين'],['alerts','التنبيهات']
-  ].map(([key,label])=>h('button',{on:{click:()=>{tab=key;draw()}}},label))):null,
-  tabbedPanel('dashboard-details',[
-   {id:'products',label:'المنتجات والشيكات',content:h('div',{class:'grid detail-grid'},cards,chequeCard)},
-   ...(adminMode||ed?[{id:'team',label:'أداء الموظفين',content:h('div',{class:'team-performance-section'},h('div',{class:'card team-performance-panel'},h('div',{class:'team-performance-heading'},h('h3',{},'المحقق مقابل المستهدف'),h('span',{class:'chip'},year)),employeePerformanceContent),leaderboardView)}]:[]),
-   ...(adminMode||ed?[{id:'forecast',label:'التوقعات السنوية',content:forecastView}]:[]),
-   {id:'alerts',label:'التنبيهات',content:h('div',{class:'card'},h('p',{class:'lbl'},'تابع الشيكات والمتابعات والتنبيهات الإدارية من مركز التنبيهات.'),h('button',{class:'p',on:{click:()=>{tab='alerts';draw()} }},'فتح مركز التنبيهات'))},
-   {id:'activity',label:'الشيكات وآخر نشاط',content:h('div',{class:'grid detail-grid activity-detail-grid'},
-    h('div',{class:'card activity-card'},
-     h('div',{class:'activity-card-heading'},h('h3',{},'الشيكات المستحقة خلال 30 يوم'),h('span',{class:'chip'},open.length+' مفتوح')),
-     h('p',{class:'lbl'},od+' شيك متأخر'),
-     soon.length?h('div',{class:'team-cheque-list'},soon.slice(0,5).map(x=>h('div',{class:'team-cheque-item'},
-      h('div',{class:'team-cheque-main'},h('b',{},cn(x.cid)),h('small',{},'رقم الشيك: '+(x.no||'—')+' · الاستحقاق: '+x.due)),
-      h('strong',{class:x.due<today?'bad':'',dir:'ltr'},fmt(x.amount)+' ج')
-     ))):h('p',{class:'mut'},'لا توجد شيكات مستحقة قريباً.'),
-     soon.length>5?h('small',{class:'team-product-note'},'يتم عرض أقرب 5 شيكات فقط'):null,
-     h('button',{class:'activity-open-button',on:{click:()=>{tab='chq';draw()} }},'فتح كل الشيكات')
-    ),
-    h('div',{class:'card activity-card'},
-     h('div',{class:'activity-card-heading'},h('h3',{},'آخر نشاط الفريق'),h('span',{class:'chip'},feed.length+' عمليات')),
-     feed.length?h('div',{class:'team-activity-list'},feed.slice(0,5).map(x=>h('div',{class:'team-activity-item'},
-      h('b',{},x.txt),h('div',{class:'team-activity-meta'},h('small',{},'المسؤول'),who(x.by))
-     ))):h('p',{class:'mut'},'لا يوجد نشاط مسجل بعد.'),
-     feed.length>5?h('small',{class:'team-product-note'},'يتم عرض أحدث 5 عمليات'):null,
-     h('button',{class:'activity-open-button',on:{click:()=>{tab='audit';draw()} }},'فتح سجل التدقيق')
-    )
-   )}
-  ])
+
+
+ const visibleCustomers=C.filter(c=>ed||c.assignedTo===uid);
+ const visibleStaff=staff;
+ const overallStaffAverage=leaderboard.filter(x=>x.score!==null).length
+  ?leaderboard.filter(x=>x.score!==null).reduce((n,x)=>n+x.score,0)/leaderboard.filter(x=>x.score!==null).length:null;
+ const executiveScore=ed?overallStaffAverage:selfScore;
+ const liveOpportunities=visibleCustomers.filter(c=>!['won','lost'].includes(((c.info||{}).stage)||'lead')).length;
+ const productsOnTarget=productAnalytics.filter(x=>x.target>0&&x.pct>=100).length;
+ const notifications=collectNotifications();
+ const openTasks=F.filter(x=>x.status!=='done').sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const urgentTasks=openTasks.filter(x=>String(x.date||'').slice(0,10)<=today);
+ const employeeMetrics=visibleStaff.map(([id,u])=>{
+  const assigned=visibleCustomers.filter(c=>c.assignedTo===id);
+  const products=Object.entries(K).map(([k,label])=>{
+   const base=k==='b'?pkgAch(id,year):assigned.reduce((n,c)=>n+ac(c,k),0);
+   const returned=k==='c'?Q.filter(x=>x.kind==='c'&&x.aggregateReturn===true&&x.status==='bnc'&&x.assignedTo===id&&String(x.due||'').slice(0,4)===String(year)).reduce((n,x)=>n+(Number(x.amount)||0),0):0;
+   const actual=k==='c'?Math.max(0,base-returned):base;
+   const target=empT(id,k);
+   return {key:k,label,actual,target,pct:target?actual/target*100:null,unit:U[k]};
+  });
+  const score=weightedScore(id,products.map(x=>({key:x.key,actual:x.actual,target:x.target}))).percent;
+  return {id,name:u.name||u.email||'موظف',score,products,customers:assigned.length,followups:F.filter(x=>x.assignedTo===id&&x.status!=='done').length};
+ });
+ const heatProducts=Object.entries(K);
+ const heatRows=employeeMetrics.map(emp=>{
+  const cells=emp.products.map(p=>{
+   const tone=p.pct===null?'na':p.pct>=100?'excellent':p.pct>=85?'good':p.pct>=70?'watch':'low';
+   return h('td',{},h('span',{class:'cc-heat '+tone,title:p.pct===null?'لا يوجد مستهدف':p.label+' · '+Math.round(p.pct)+'%'},p.pct===null?'—':Math.round(p.pct)+'%'));
+  });
+  return h('tr',{},h('td',{},h('button',{class:'cc-employee-link',on:{click:()=>{if(ed){aiSelectedEmployee=emp.id;tab='ai';draw()}}}},emp.name)),...cells,h('td',{},emp.score===null?'—':Math.round(emp.score)+'%'));
+ });
+ const heatmap=h('div',{class:'cc-table-wrap'},heatRows.length?h('table',{class:'cc-heat-table'},h('thead',{},h('tr',{},h('th',{},'الموظف'),...heatProducts.map(([k,n])=>h('th',{},n)),h('th',{},'التقييم'))),h('tbody',{},heatRows)):h('p',{class:'mut'},'لا توجد بيانات موظفين كافية لعرض الخريطة الحرارية.'));
+ const kpiCard=(title,value,note,icon,tabKey,tone)=>h('button',{type:'button',class:'cc-kpi '+(tone||''),on:{click:()=>{if(tabKey){tab=tabKey;draw()}}}},
+  h('span',{class:'cc-kpi-icon'},icon),h('span',{class:'cc-kpi-copy'},h('small',{},title),h('strong',{},value),h('em',{},note)));
+ const kpis=h('section',{class:'cc-kpis'},
+  kpiCard('تحقيق المستهدف',executiveScore===null?'—':Math.round(executiveScore)+'%',ed?'متوسط التقييم الموزون للفريق':'متوسط تحقيق مستهدفاتك','◎','ai','violet'),
+  kpiCard('إجمالي العملاء',fmt(visibleCustomers.length),'العملاء المتاحون حسب صلاحيتك','♙','cust','blue'),
+  kpiCard('الفرص البيعية',fmt(liveOpportunities),'الفرص التي لم تُغلق بعد','◇','pipeline','green'),
+  kpiCard(ed?'متوسط أداء الموظفين':'متابعات مفتوحة',ed?(overallStaffAverage===null?'—':Math.round(overallStaffAverage)+'%'):fmt(openTasks.length),ed?visibleStaff.length+' موظف مسجل':'تحتاج إلى متابعة','▥',ed?'ai':'followups','amber'),
+  kpiCard('منتجات حققت الهدف',productsOnTarget+' / '+productAnalytics.filter(x=>x.target>0).length,'من المنتجات ذات المستهدف المحدد','▱','reports','purple')
  );
+ const scoreValue=executiveScore===null?0:Math.min(100,Math.max(0,executiveScore));
+ const scoreDial=h('div',{class:'cc-score-dial',style:'--score:'+scoreValue+'%'},h('div',{},h('strong',{},executiveScore===null?'—':Math.round(executiveScore)+'%'),h('small',{},ed?'متوسط الفريق':'تقييمك')));
+ const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ const monthlyBars=mv.map((value,index)=>h('div',{class:'cc-month-col'},h('strong',{},value?fmt(value):'—'),h('i',{style:'height:'+Math.max(2,value/mx*100)+'%'}),h('small',{},monthNames[index])));
+ const monthlyPanel=h('section',{class:'cc-panel cc-trend'},h('div',{class:'cc-panel-head'},h('div',{},h('h3',{},'اتجاه الإنجاز الشهري'),h('p',{},'العمليات الفعلية المسجلة · '+year)),h('span',{class:'chip'},K[ck]||'المنتج')),
+  monthlyBars.some((_,i)=>mv[i]>0)?h('div',{class:'cc-month-chart'},monthlyBars):h('div',{class:'cc-empty'},'لا توجد عمليات شهرية مسجلة لهذا المنتج خلال السنة المختارة.'),
+  h('small',{class:'cc-footnote'},'السجلات التاريخية المجمعة دون تاريخ شهري لا يتم توزيعها تقديريًا على الأشهر.')
+ );
+ const productBars=h('div',{class:'cc-products-list'},productAnalytics.map(p=>{
+  const pct=p.target?Math.max(0,p.pct):0;
+  return h('div',{class:'cc-product-row'},h('div',{class:'cc-product-line'},h('b',{},p.name),h('strong',{},p.target?Math.round(p.pct)+'%':'غير محدد')),
+   h('div',{class:'cc-track'},h('i',{style:'width:'+Math.min(100,pct)+'%'})),
+   h('small',{},'المحقق: '+fmt(p.actual)+' '+p.unit+' · المستهدف: '+(p.target?fmt(p.target)+' '+p.unit:'غير محدد'))
+  );
+ }));
+ const productPanel=h('section',{class:'cc-panel'},h('div',{class:'cc-panel-head'},h('div',{},h('h3',{},'أداء المنتجات'),h('p',{},'المحقق مقارنة بالمستهدف دون خلط الوحدات'))),productBars);
+ const employeeTop=leaderboard.slice(0,5);
+ const topEmployees=h('div',{class:'cc-ranking'},employeeTop.length?employeeTop.map((x,i)=>h('div',{class:'cc-rank-row'},
+  h('span',{class:'cc-rank-number'},String(i+1)),h('div',{class:'cc-rank-main'},h('b',{},x.name),h('div',{class:'cc-track'},h('i',{style:'width:'+Math.min(100,Math.max(0,x.score||0))+'%'}))),
+  h('strong',{},x.score===null?'—':Math.round(x.score)+'%')
+ )):h('p',{class:'mut'},'لا توجد بيانات موظفين كافية.'));
+ const rankingPanel=h('section',{class:'cc-panel'},h('div',{class:'cc-panel-head'},h('div',{},h('h3',{},'ترتيب الموظفين'),h('p',{},'حسب متوسط النقاط الموزونة'))),topEmployees,h('button',{class:'cc-link',on:{click:()=>{tab='ai';draw()} }},'فتح تحليل الأداء ←'));
+ const alertItems=notifications.slice(0,5);
+ const alertsPanel=h('section',{class:'cc-panel'},h('div',{class:'cc-panel-head'},h('div',{},h('h3',{},'التنبيهات والإجراءات'),h('p',{},notifications.length+' تنبيه يحتاج للمراجعة'))),alertItems.length?h('div',{class:'cc-alert-list'},alertItems.map(x=>h('div',{class:'cc-alert '+(x.late?'urgent':'')},h('span',{class:'cc-alert-dot'}),h('div',{},h('b',{},x.title),h('small',{},x.detail||x.date||'للمراجعة'))))):h('div',{class:'cc-empty'},'لا توجد تنبيهات حالية.'),h('button',{class:'cc-link',on:{click:()=>{tab='alerts';draw()} }},'فتح مركز التنبيهات ←'));
+ const taskRows=urgentTasks.slice(0,5).map(x=>h('div',{class:'cc-task-row'},h('span',{class:'cc-task-check'},'◷'),h('div',{},h('b',{},x.title||'متابعة عميل'),h('small',{},cn(x.cid)+' · '+(x.date||'بدون موعد')))));
+ const tasksPanel=h('section',{class:'cc-panel'},h('div',{class:'cc-panel-head'},h('div',{},h('h3',{},'أهم مهام اليوم'),h('p',{},urgentTasks.length+' متابعة مستحقة أو متأخرة'))),taskRows.length?taskRows:h('div',{class:'cc-empty'},'لا توجد متابعات مستحقة أو متأخرة اليوم.'),h('button',{class:'cc-link',on:{click:()=>{tab='followups';draw()} }},'فتح المتابعات ←'));
+ const stageLabels=[['lead','عميل محتمل'],['contacted','تم التواصل'],['negotiation','تفاوض'],['won','تم البيع'],['lost','لم تتم الصفقة']];
+ const stageCounts=stageLabels.map(([key,label])=>({key,label,count:visibleCustomers.filter(c=>(((c.info||{}).stage)||'lead')===key).length}));
+ const funnelPanel=h('section',{class:'cc-panel'},h('div',{class:'cc-panel-head'},h('div',{},h('h3',{},'قمع الفرص البيعية'),h('p',{},'توزيع العملاء حسب مرحلة الفرصة'))),
+  h('div',{class:'cc-funnel'},stageCounts.map(x=>h('div',{class:'cc-funnel-row'},h('span',{},x.label),h('div',{class:'cc-track'},h('i',{style:'width:'+(visibleCustomers.length?x.count/visibleCustomers.length*100:0)+'%'})),h('b',{},fmt(x.count))))),
+  h('button',{class:'cc-link',on:{click:()=>{tab='pipeline';draw()} }},'إدارة الفرص ←')
+ );
+ const scenarioKey=Object.keys(K).find(k=>productAnalytics.find(x=>x.name===K[k]&&x.target>0))||Object.keys(K)[0];
+ const scenarioPicker=sel('ccScenarioProduct',Object.entries(K),scenarioKey);
+ const scenarioDelta=h('input',{id:'ccScenarioDelta',type:'number',min:0,max:100,step:5,value:10});
+ const scenarioResult=h('div',{class:'cc-scenario-result'});
+ const updateScenario=()=>{
+  const key=scenarioPicker.value,delta=Math.max(0,Math.min(100,Number(scenarioDelta.value)||0));
+  const metric=productAnalytics.find(x=>x.name===K[key]);
+  if(!metric){scenarioResult.textContent='لا توجد بيانات لهذا المنتج.';return}
+  const simulated=metric.actual*(1+delta/100);
+  const projected=metric.target?simulated/metric.target*100:null;
+  scenarioResult.replaceChildren(
+   h('div',{},h('small',{},'المحقق الافتراضي'),h('b',{},fmt(Math.round(simulated))+' '+metric.unit)),
+   h('div',{},h('small',{},'نسبة التحقيق بعد الزيادة'),h('b',{class:projected!==null&&projected>=100?'ok':'',dir:'ltr'},projected===null?'لم يحدد مستهدف':Math.round(projected)+'%'))
+  );
+ };
+ scenarioPicker.addEventListener('change',updateScenario);scenarioDelta.addEventListener('input',updateScenario);updateScenario();
+ const scenarioPanel=h('section',{class:'cc-panel'},h('div',{class:'cc-panel-head'},h('div',{},h('h3',{},'محرك السيناريوهات'),h('p',{},'محاكاة افتراضية لا تغيّر بيانات النظام'))),
+  h('div',{class:'cc-scenario-controls'},h('label',{},'المنتج',scenarioPicker),h('label',{},'زيادة المحقق %',scenarioDelta)),scenarioResult,
+  h('small',{class:'cc-footnote'},'الحساب يخص المنتج المختار فقط، ولا يجمع الجنيه والدولار أو الأعداد في قيمة واحدة.')
+ );
+ const customerSegments={};
+ visibleCustomers.forEach(c=>{const info=c.info||{},key=String(info.cat||info.share||'غير مصنف').trim()||'غير مصنف';customerSegments[key]=(customerSegments[key]||0)+1});
+ const segmentRows=Object.entries(customerSegments).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const segmentColors=['#28B9FF','#9657F5','#22D69B','#F1B64B','#F16C87'];
+ const segmentPanel=h('section',{class:'cc-panel'},h('div',{class:'cc-panel-head'},h('div',{},h('h3',{},'تصنيف العملاء'),h('p',{},'حسب التصنيف المسجل في ملفات العملاء'))),
+  segmentRows.length?h('div',{class:'cc-segments'},segmentRows.map((x,i)=>h('div',{class:'cc-segment'},h('span',{class:'cc-segment-dot',style:'background:'+segmentColors[i%segmentColors.length]}),h('b',{},x[0]),h('strong',{},fmt(x[1])),h('div',{class:'cc-track'},h('i',{style:'width:'+(visibleCustomers.length?x[1]/visibleCustomers.length*100:0)+'%;background:'+segmentColors[i%segmentColors.length]})))):h('div',{class:'cc-empty'},'لا توجد تصنيفات مسجلة للعملاء بعد.')
+ );
+ const executiveWelcome=h('section',{class:'cc-welcome'},h('div',{},h('span',{class:'cc-eyebrow'},'KHUTWA · EXECUTIVE COMMAND CENTER'),h('h2',{},'مركز قيادة خُطوة'),h('p',{},ed?'رؤية تنفيذية موحدة للأداء والعملاء والفرص والموظفين':'نظرة واضحة على عملائك وأدائك وأولويات يومك')),h('span',{class:'cc-year'},'السنة المالية · '+year));
+ const assistantCard=h('section',{class:'cc-assistant'},h('div',{class:'cc-assistant-mark'},'✦'),h('div',{},h('b',{},'مساعد خُطوة الذكي'),h('p',{},insightText),h('button',{class:'cc-link',on:{click:()=>{tab='ai';draw()} }},'فتح التحليل التفصيلي ←')));
+ return h('div',{class:'cc-dashboard'},
+  executiveWelcome,kpis,
+  h('div',{class:'cc-main-grid'},monthlyPanel,scoreDial,segmentPanel),
+  h('div',{class:'cc-two-grid'},productPanel,rankingPanel),
+  (ed?heatmap:null),
+  h('div',{class:'cc-two-grid'},alertsPanel,tasksPanel),
+  h('div',{class:'cc-two-grid'},funnelPanel,scenarioPanel),
+  ed?assistantCard:performanceAssistant,
+  h('div',{class:'cc-footer-actions'},h('button',{class:'p',on:{click:()=>{tab='reports';draw()} }},'فتح التقارير'),h('button',{on:{click:()=>{tab='followups';draw()} }},'مواعيد المتابعة'),h('button',{on:{click:()=>{tab='alerts';draw()} }},'مركز التنبيهات'))
+ );
+
 }
 
 async function importExcelData(){
