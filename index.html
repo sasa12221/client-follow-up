@@ -2361,8 +2361,8 @@ function aiView(){
 
 
 /* ===== TaskFlow: CRM task management ===== */
-let TASKS=[];
-function taskName(id){const u=UM[id]||{};return u.name||(u.email||'').split('@')[0]||'موظف'}
+let TASKS=[],TEAM={};
+function taskName(id){const u=TEAM[id]||UM[id]||{};return u.name||(u.email||'').split('@')[0]||'موظف'}
 function taskStatusLabel(x){return ({new:'جديدة',accepted:'تم الاستلام',progress:'قيد التنفيذ',blocked:'بانتظار إجراء',done:'مكتملة'})[x]||'جديدة'}
 function taskPriorityLabel(x){return ({low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'})[x]||'عادية'}
 function taskDate(v){if(!v)return '—';try{return new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return v}}
@@ -2401,7 +2401,7 @@ function taskView(){
 }
 function openTaskForm(){
  if(!wr){alert('لا تملك صلاحية إنشاء المهام.');return}
- const staff=Object.entries(UM).filter(([id,u])=>['staff','manager','admin'].includes(u.role));
+ const staff=Object.entries(TEAM).filter(([id,u])=>u.active!==false&&['staff','manager','admin'].includes(u.role));
  const title=h('input',{id:'tfTitle',placeholder:'مثال: مراجعة طلب العميل'});
  const details=h('textarea',{id:'tfDetails',placeholder:'اكتب كل تفاصيل الطلب والمطلوب تنفيذه',rows:'4'});
  const primary=h('select',{id:'tfPrimary'},h('option',{value:''},'اختر الموظف المسؤول الأساسي'),...staff.map(([id,u])=>h('option',{value:id},taskName(id))));
@@ -2416,7 +2416,7 @@ function openTaskForm(){
   if(!ids.length){alert('اختر موظفًا واحدًا على الأقل.');return}
   const c=C.find(x=>x.id===customer.value),id='task_'+Date.now().toString(36);
   const record={title:t,details:d,createdBy:uid,primaryAssignee:p,participantIds:ids,status:'new',participantStatus:Object.fromEntries(ids.map(x=>[x,'new'])),priority:priority.value,dueAt:due.value||'',customerId:c?.id||'',customerName:c?.name||'',createdAt:Date.now(),updatedAt:Date.now(),completedAt:null};
-  try{await db.collection('tasks').doc(id).set(record);await writeAudit('create','task',id,p,'إنشاء مهمة: '+t);o.remove();alert('تم إنشاء المهمة وإسنادها بنجاح.');}catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
+  try{await db.collection('tasks').doc(id).set(record);await writeAudit('create','task',id,uid,'إنشاء مهمة: '+t);o.remove();alert('تم إنشاء المهمة وإسنادها بنجاح.');}catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
  } }},'حفظ وإسناد المهمة'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
 async function updateTaskStatus(t,status){
@@ -2552,6 +2552,11 @@ function authScreen(){
  const go=async r=>{msg.textContent='';try{await(r?auth.createUserWithEmailAndPassword(em.value.trim(),pw.value):auth.signInWithEmailAndPassword(em.value.trim(),pw.value))}catch(e){msg.textContent='تعذر الدخول: راجع البريد وكلمة المرور'}};
  gate('تسجيل الدخول',[em,h('div',{style:'height:8px'}),pw,msg],h('div',{class:'row'},h('button',{class:'p',on:{click:()=>go(false)}},'دخول'),h('button',{on:{click:()=>go(true)}},'إنشاء حساب جديد')));
 }
+async function syncTaskDirectory(docs){
+ const batch=db.batch(),next={};
+ docs.forEach(d=>{const u=d.data()||{};if(['admin','manager','staff'].includes(u.role)){const safe={name:String(u.name||u.email||'موظف').slice(0,80),role:u.role,active:true,updatedAt:Date.now()};next[d.id]=safe;batch.set(db.collection('teamDirectory').doc(d.id),safe,{merge:true})}});
+ TEAM={...TEAM,...next};try{await batch.commit()}catch(e){console.error('Team directory sync failed',e)}
+}
 function start(r){
  $('#rl').textContent=ROLE[r];
  if(started===uid){draw();return}
@@ -2564,7 +2569,7 @@ function start(r){
 
  let auditRef=db.collection('audit');if(scoped)auditRef=auditRef.where('assignedTo','==',uid);unsubs.push(auditRef.onSnapshot(s=>{A=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='audit')draw(true)},e=>console.error('Audit log:',e)));
  const taskRefs=ed?[db.collection('tasks')]:[db.collection('tasks').where('createdBy','==',uid),db.collection('tasks').where('primaryAssignee','==',uid),db.collection('tasks').where('participantIds','array-contains',uid)];const taskCache=new Map();for(const tr of taskRefs)unsubs.push(tr.onSnapshot(s=>{s.docs.forEach(d=>taskCache.set(d.id,{id:d.id,...d.data()}));TASKS=[...taskCache.values()];if(tab==='tasks')draw(true)},e=>console.error('Tasks listener:',e)));
- if(ed)unsubs.push(db.collection('users').onSnapshot(s=>{UM={};s.docs.forEach(d=>UM[d.id]=d.data());draw(true)},e=>console.error(e)));else unsubs.push(db.collection('users').doc(uid).onSnapshot(s=>{if(s.exists)UM[uid]=s.data();draw(true)},e=>console.error(e)));
+ if(ed)unsubs.push(db.collection('users').onSnapshot(s=>{UM={};s.docs.forEach(d=>UM[d.id]=d.data());TEAM={};syncTaskDirectory(s.docs).then(()=>draw(true));draw(true)},e=>console.error(e)));else {unsubs.push(db.collection('users').doc(uid).onSnapshot(s=>{if(s.exists)UM[uid]=s.data();draw(true)},e=>console.error(e)));unsubs.push(db.collection('teamDirectory').onSnapshot(s=>{TEAM={};s.docs.forEach(d=>TEAM[d.id]=d.data());if(UM[uid])TEAM[uid]={...UM[uid],active:true};if(tab==='tasks')draw(true)},e=>console.error('Team directory:',e)));}
  draw();
 }
 function boot(){
@@ -2579,7 +2584,7 @@ function boot(){
  try{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
  $('#out').onclick=()=>auth.signOut();
  auth.onAuthStateChanged(u=>{
-  unsubs.forEach(f=>f());unsubs=[];started='';C=[];T=[];Q=[];P=[];F=[];A=[];TASKS=[];UM={};
+  unsubs.forEach(f=>f());unsubs=[];started='';C=[];T=[];Q=[];P=[];F=[];A=[];TASKS=[];TEAM={};UM={};
   if(!u){finishBoot();uid='';ed=wr=false;return authScreen()}
   uid=u.uid;const ref=db.collection('users').doc(uid);
   unsubs.push(ref.onSnapshot(s=>{
