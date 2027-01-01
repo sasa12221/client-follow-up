@@ -1509,7 +1509,11 @@ main#v{max-width:none!important;width:auto!important;margin:88px 226px 0 0!impor
 .brand-title{display:flex;align-items:center;gap:12px;min-width:0}
 .brand-logo{display:block;width:48px;height:48px;object-fit:contain;border-radius:12px;box-shadow:0 4px 16px #0004}
 @media(max-width:700px){.brand-logo{width:38px;height:38px}.brand-title{gap:9px}}
-</style></head><body>
+</style>
+<style>
+.task-page{direction:rtl}.task-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.task-card{margin-bottom:12px}.task-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.task-card h3{margin:8px 0 4px}.task-details{white-space:pre-wrap;color:#35465A}.task-meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:#526273;font-size:12px;border-top:1px solid #D7DEE6;padding-top:10px}.task-actions{margin-top:10px}.task-participant-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;border:1px solid #D7DEE6;border-radius:10px}.task-check{display:flex!important;align-items:center;gap:7px;margin:0!important;color:#24384C!important}.task-check input{width:auto;min-height:0}.task-person-row{display:flex;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid #D7DEE6}.task-status-done{background:#E5F3EE!important;color:#176B52!important}.task-status-blocked{background:#FFF2E1!important;color:#855A13!important}@media(max-width:700px){.task-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.task-card-head{flex-direction:column}.task-participant-picker{grid-template-columns:1fr}.task-actions button{flex:1 1 42%}}
+</style>
+</head><body>
 <div class="top"><div class="in"><div class="brand"><div class="brand-title"><img class="brand-logo" src="/icons/app-icon.svg" alt="شعار خُطوة"><div><h1>خُطوة</h1><small>متابعة عملاء الشركات</small></div></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
 
@@ -1532,7 +1536,7 @@ window.addEventListener('unhandledrejection',e=>{const v=document.querySelector(
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(x==='class')e.className=v;else if(x==='disabled')e.disabled=!!v;else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c))});return e};
 const K={i:'استيراد',e:'تصدير',l:'خطابات ضمان',c:'شيكات',b:'حسابات جديدة',d:'ودائع',p:'المدفوعات',v:'كريديت'},U={i:'$',e:'$',l:'ج',c:'ج',b:'عدد',d:'ج',p:'ج',v:'عدد'},S={rec:['مستلم','mut'],dep:['مودع بالبنك','mid'],col:['محصل','ok'],bnc:['مرتد','bad']};
 const fmt=n=>Math.round(n||0).toLocaleString('en-US'),z=n=>n?fmt(n):'–',yy=y=>String(y).slice(2),today=(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})();
-let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],P=[],F=[],A=[],year=new Date().getFullYear(),tab='dash',q='',fs='',ck='i';
+let db,dl,user,wr=true,ed=false,uid='',C=[],T=[],Q=[],P=[],F=[],A=[],TASKS=[],year=new Date().getFullYear(),tab='dash',q='',fs='',ck='i';
 const hv=(c,k,y)=>((c.hist||{})[k+yy(y)])||0;
 const cnt=x=>x.kind&&x.count!==false&&x.status!=='bnc';
 const ev=(c,k,y)=>[...T.filter(t=>t.cid===c.id&&t.kind===k&&+(t.year||String(t.date||'').slice(0,4))===y).map(t=>({a:+t.amount||0,m:+String(t.date||'').slice(5,7)})),...Q.filter(x=>x.cid===c.id&&k==='c'&&cnt(x)&&x.due&&x.due<=today&&+x.due.slice(0,4)===y).map(x=>({a:+x.amount||0,m:+x.due.slice(5,7)}))];
@@ -2355,7 +2359,82 @@ function aiView(){
  return h('div',{class:'ai-performance-page'},[welcome,employeeHead,kpis,productPanel,chartsPanel,coach,activity]);
 }
 
-const TABS=[['dash','المتابعة',dash,'🏠'],['ai','الذكاء الاصطناعي',aiView,'✦'],['cust','العملاء',cust,'👥'],['pipeline','الفرص البيعية',salesPipelineView,'🎯'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️']];
+
+/* ===== TaskFlow: CRM task management ===== */
+let TASKS=[];
+function taskName(id){const u=UM[id]||{};return u.name||(u.email||'').split('@')[0]||'موظف'}
+function taskStatusLabel(x){return ({new:'جديدة',accepted:'تم الاستلام',progress:'قيد التنفيذ',blocked:'بانتظار إجراء',done:'مكتملة'})[x]||'جديدة'}
+function taskPriorityLabel(x){return ({low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'})[x]||'عادية'}
+function taskDate(v){if(!v)return '—';try{return new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return v}}
+function taskView(){
+ const mine=TASKS.filter(t=>t.createdBy===uid||t.primaryAssignee===uid||(t.participantIds||[]).includes(uid));
+ const visible=ed?TASKS:mine;
+ const active=visible.filter(t=>t.status!=='done'),done=visible.filter(t=>t.status==='done'),late=active.filter(t=>t.dueAt&&new Date(t.dueAt)<new Date());
+ const stats=h('div',{class:'grid task-kpis'},
+  ...[['إجمالي المهام',visible.length],['قيد التنفيذ',active.length],['مكتملة',done.length],['متأخرة',late.length]].map(([n,v])=>h('div',{class:'card'},h('span',{class:'lbl'},n),h('span',{class:'big'},String(v)))));
+ const create=h('button',{class:'p',on:{click:()=>openTaskForm()}},'＋ إنشاء مهمة');
+ const filter=h('select',{id:'taskFilter',on:{change:()=>renderTaskList()}},h('option',{value:'all'},'كل الحالات'),...['new','accepted','progress','blocked','done'].map(x=>h('option',{value:x},taskStatusLabel(x))));
+ const search=h('input',{id:'taskSearch',placeholder:'ابحث بعنوان المهمة أو التفاصيل',on:{input:()=>renderTaskList()}});
+ const list=h('div',{id:'taskList'});
+ const page=h('div',{class:'task-page'},h('div',{class:'welcome'},h('div',{},h('div',{class:'eyebrow'},'TASKFLOW · WORK MANAGEMENT'),h('h2',{},'إدارة ومتابعة المهام'),h('p',{},'تكليفات واضحة، مسؤول أساسي، ومتابعة موثقة داخل نظام العملاء.')),create),stats,h('div',{class:'tools'},filter,search),list);
+ function renderTaskList(){
+  const f=filter.value,term=search.value.trim().toLowerCase();
+  const rows=visible.filter(t=>(f==='all'||t.status===f)&&(!term||((t.title||'')+' '+(t.details||'')).toLowerCase().includes(term))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  list.replaceChildren(...(rows.length?rows.map(t=>taskCard(t)): [h('div',{class:'card'},'لا توجد مهام مطابقة.')]));
+ }
+ function taskCard(t){
+  const participants=(t.participantIds||[]).map(id=>taskName(id)).join('، ');
+  const isParticipant=t.createdBy===uid||t.primaryAssignee===uid||(t.participantIds||[]).includes(uid);
+  return h('article',{class:'card task-card'},
+   h('div',{class:'task-card-head'},h('div',{},h('span',{class:'chip'},taskPriorityLabel(t.priority)),h('h3',{},t.title||'مهمة بدون عنوان')),h('span',{class:'chip task-status-'+t.status},taskStatusLabel(t.status))),
+   h('p',{class:'task-details'},t.details||'بدون تفاصيل'),
+   h('div',{class:'task-meta'},h('span',{},'المسؤول الأساسي: '+taskName(t.primaryAssignee)),h('span',{},'المشاركون: '+(participants||'—')),h('span',{},'موعد التسليم: '+taskDate(t.dueAt)),h('span',{},'العميل: '+(t.customerName||'غير مرتبط'))),
+   h('div',{class:'row task-actions'},
+    isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>updateTaskStatus(t,'progress')}},'بدء التنفيذ'):null,
+    isParticipant&&t.status!=='done'?h('button',{on:{click:()=>updateTaskStatus(t,'blocked')}},'بانتظار إجراء'):null,
+    isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>completeTask(t)}},'تم الانتهاء'):null,
+    h('button',{on:{click:()=>showTaskDetails(t)}},'التفاصيل')
+   )
+  );
+ }
+ renderTaskList();return page;
+}
+function openTaskForm(){
+ if(!wr){alert('لا تملك صلاحية إنشاء المهام.');return}
+ const staff=Object.entries(UM).filter(([id,u])=>['staff','manager','admin'].includes(u.role));
+ const title=h('input',{id:'tfTitle',placeholder:'مثال: مراجعة طلب العميل'});
+ const details=h('textarea',{id:'tfDetails',placeholder:'اكتب كل تفاصيل الطلب والمطلوب تنفيذه',rows:'4'});
+ const primary=h('select',{id:'tfPrimary'},h('option',{value:''},'اختر الموظف المسؤول الأساسي'),...staff.map(([id,u])=>h('option',{value:id},taskName(id))));
+ const participants=h('div',{class:'task-participant-picker'},...staff.map(([id,u])=>h('label',{class:'task-check'},h('input',{type:'checkbox',value:id,'data-task-participant':'1'}),h('span',{},taskName(id)))));
+ const priority=h('select',{id:'tfPriority'},...['normal','low','high','urgent'].map(x=>h('option',{value:x},taskPriorityLabel(x))));
+ const due=h('input',{id:'tfDue',type:'datetime-local'});
+ const customer=h('select',{id:'tfCustomer'},h('option',{value:''},'بدون عميل مرتبط'),...C.map(c=>h('option',{value:c.id},c.name||'عميل')));
+ const o=modal('إنشاء مهمة جديدة',h('label',{},'عنوان المهمة'),title,h('label',{},'تفاصيل الطلب'),details,h('label',{},'الموظف المسؤول الأساسي'),primary,h('label',{},'الموظفون المشاركون'),participants,h('label',{},'الأولوية'),priority,h('label',{},'موعد التسليم'),due,h('label',{},'ربط بعميل'),customer,h('p',{class:'lbl'},'المسؤول الأساسي يتابع المشاركين. لا تُغلق المهمة إلا بعد اكتمال جميع المشاركين.'),h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{
+  const t=title.value.trim(),d=details.value.trim(),p=primary.value,ids=[...participants.querySelectorAll('input:checked')].map(x=>x.value);
+  if(!t||!d||!p){alert('أدخل العنوان والتفاصيل واختر المسؤول الأساسي.');return}
+  if(!ids.includes(p))ids.push(p);
+  if(!ids.length){alert('اختر موظفًا واحدًا على الأقل.');return}
+  const c=C.find(x=>x.id===customer.value),id='task_'+Date.now().toString(36);
+  const record={title:t,details:d,createdBy:uid,primaryAssignee:p,participantIds:ids,status:'new',participantStatus:Object.fromEntries(ids.map(x=>[x,'new'])),priority:priority.value,dueAt:due.value||'',customerId:c?.id||'',customerName:c?.name||'',createdAt:Date.now(),updatedAt:Date.now(),completedAt:null};
+  try{await db.collection('tasks').doc(id).set(record);await writeAudit('create','task',id,p,'إنشاء مهمة: '+t);o.remove();alert('تم إنشاء المهمة وإسنادها بنجاح.');}catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
+ } }},'حفظ وإسناد المهمة'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+}
+async function updateTaskStatus(t,status){
+ const next={...(t.participantStatus||{}),[uid]:status};const allDone=(t.participantIds||[]).every(id=>next[id]==='done');
+ try{await db.collection('tasks').doc(t.id).update({participantStatus:next,status:allDone?'done':status==='blocked'?'blocked':'progress',updatedAt:Date.now(),...(allDone?{completedAt:Date.now()}: {})});await writeAudit('update','task',t.id,t.primaryAssignee,'تحديث حالة المهمة إلى '+taskStatusLabel(status));}
+ catch(e){alert('تعذر تحديث المهمة: '+(e.message||e.code||''))}
+}
+async function completeTask(t){
+ const next={...(t.participantStatus||{}),[uid]:'done'},allDone=(t.participantIds||[]).every(id=>next[id]==='done');
+ try{await db.collection('tasks').doc(t.id).update({participantStatus:next,status:allDone?'done':'progress',updatedAt:Date.now(),...(allDone?{completedAt:Date.now()}: {})});await writeAudit('complete','task',t.id,t.primaryAssignee,allDone?'اكتملت المهمة بالكامل':'أكمل '+taskName(uid)+' الجزء الخاص به');alert(allDone?'اكتمل جميع أجزاء المهمة وتم إغلاقها تلقائيًا.':'تم تسجيل إنجازك. المهمة ما زالت مفتوحة لحين انتهاء باقي المشاركين.');}
+ catch(e){alert('تعذر إكمال المهمة: '+(e.message||e.code||''))}
+}
+function showTaskDetails(t){
+ const people=(t.participantIds||[]).map(id=>h('div',{class:'task-person-row'},h('b',{},taskName(id)),h('span',{class:'chip'},taskStatusLabel((t.participantStatus||{})[id]||'new'))));
+ modal('تفاصيل المهمة',h('h3',{},t.title),h('p',{},t.details),h('div',{class:'kv'},h('div',{},h('span',{class:'lbl'},'أنشأها'),h('b',{},taskName(t.createdBy))),h('div',{},h('span',{class:'lbl'},'المسؤول الأساسي'),h('b',{},taskName(t.primaryAssignee))),h('div',{},h('span',{class:'lbl'},'موعد التسليم'),h('b',{},taskDate(t.dueAt))),h('div',{},h('span',{class:'lbl'},'الأولوية'),h('b',{},taskPriorityLabel(t.priority)))),h('h3',{},'حالة المشاركين'),h('div',{class:'task-people'},people));
+}
+
+const TABS=[['dash','المتابعة',dash,'🏠'],['ai','الذكاء الاصطناعي',aiView,'✦'],['cust','العملاء',cust,'👥'],['pipeline','الفرص البيعية',salesPipelineView,'🎯'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️'],['tasks','المهام',taskView,'☑️']];
 const MOBILE_PRIMARY_TABS=['dash','cust','followups','reports'];
 function openMoreMenu(items){
  let menu;
@@ -2484,6 +2563,7 @@ function start(r){
  }
 
  let auditRef=db.collection('audit');if(scoped)auditRef=auditRef.where('assignedTo','==',uid);unsubs.push(auditRef.onSnapshot(s=>{A=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='audit')draw(true)},e=>console.error('Audit log:',e)));
+ const taskRefs=ed?[db.collection('tasks')]:[db.collection('tasks').where('createdBy','==',uid),db.collection('tasks').where('primaryAssignee','==',uid),db.collection('tasks').where('participantIds','array-contains',uid)];const taskCache=new Map();for(const tr of taskRefs)unsubs.push(tr.onSnapshot(s=>{s.docs.forEach(d=>taskCache.set(d.id,{id:d.id,...d.data()}));TASKS=[...taskCache.values()];if(tab==='tasks')draw(true)},e=>console.error('Tasks listener:',e)));
  if(ed)unsubs.push(db.collection('users').onSnapshot(s=>{UM={};s.docs.forEach(d=>UM[d.id]=d.data());draw(true)},e=>console.error(e)));else unsubs.push(db.collection('users').doc(uid).onSnapshot(s=>{if(s.exists)UM[uid]=s.data();draw(true)},e=>console.error(e)));
  draw();
 }
@@ -2499,7 +2579,7 @@ function boot(){
  try{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
  $('#out').onclick=()=>auth.signOut();
  auth.onAuthStateChanged(u=>{
-  unsubs.forEach(f=>f());unsubs=[];started='';C=[];T=[];Q=[];P=[];F=[];A=[];UM={};
+  unsubs.forEach(f=>f());unsubs=[];started='';C=[];T=[];Q=[];P=[];F=[];A=[];TASKS=[];UM={};
   if(!u){finishBoot();uid='';ed=wr=false;return authScreen()}
   uid=u.uid;const ref=db.collection('users').doc(uid);
   unsubs.push(ref.onSnapshot(s=>{
