@@ -29,10 +29,14 @@ const sharp = require("sharp");
   fs.writeFileSync(path.join(values, "ic_launcher_background.xml"),
     '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#12355B</color></resources>');
 
-  for (const [density] of Object.entries(sizes)) {
+  for (const [density, size] of Object.entries(sizes)) {
     for (const name of ["ic_launcher.png", "ic_launcher_round.png"]) {
       const file = path.join(root, "mipmap-" + density, name);
-      if (!fs.existsSync(file) || fs.statSync(file).size < 1000) throw new Error("Invalid launcher icon: " + file);
+      if (!fs.existsSync(file)) throw new Error("Missing launcher icon: " + file);
+      const metadata = await sharp(file).metadata();
+      if (metadata.format !== "png" || metadata.width !== size || metadata.height !== size) {
+        throw new Error("Invalid launcher icon dimensions or format: " + file);
+      }
     }
   }
   console.log("Khotwa launcher icons generated and verified.");
