@@ -41,8 +41,8 @@ module.exports = async function handler(req, res) {
     }
     // Accept the one-tap Telegram deep-link command (/start link_CODE).
     // Keep the older /link CODE command working for users already mid-way through setup.
-    const startExpected = new RegExp("^\\\\/start(?:@\\\\w+)?\\\\s+link_" + code + "$", "i");
-    const legacyExpected = new RegExp("^\\\\/link(?:@\\\\w+)?\\\\s+" + code + "$", "i");
+    const startExpected = new RegExp("^/start(?:@\\w+)?\\s+link_" + code + "$", "i");
+    const legacyExpected = new RegExp("^/link(?:@\\w+)?\\s+" + code + "$", "i");
     const match = (updates.result || []).find(update => {
       const message = update.message;
       if (!message || !message.chat || message.chat.type !== "private") return false;
