@@ -1,5 +1,5 @@
 const PROJECT = "corporate412-46912";
-const APP_URL = "https://client-follow-up-git-v9-development-sasa12221.vercel.app";
+const APP_URL = "https://client-follow-up-git-main-sasa12221.vercel.app";
 const DB = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents";
 const esc = value => String(value == null || value === "" ? "—" : value).slice(0, 900)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -55,8 +55,14 @@ const sendMessage = async (botToken, chatId, message) => {
       reply_markup: { inline_keyboard: [[{ text: "فتح نظام خُطوة", url: APP_URL }]] }
     })
   });
-  const result = await response.json();
-  if (!response.ok || !result.ok) throw new Error(result.description || "فشل إرسال الرسالة.");
+  let result = {};
+  try { result = await response.json(); } catch (_) {}
+  if (!response.ok || !result.ok) {
+    const detail = String(result.description || "لم يوضح Telegram سبب الرفض.").slice(0,300);
+    const error = new Error("Telegram HTTP " + response.status + ": " + detail);
+    error.telegramStatus = response.status;
+    throw error;
+  }
 };
 const priorityLabel = value => ({
   urgent: "🔴 عاجلة", high: "🟠 عالية", normal: "🟡 عادية", low: "🟢 منخفضة"
@@ -101,7 +107,7 @@ const managerCompletedMessage = (task, employeeName) =>
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const origin = req.headers.origin || "";
-  const allowed = new Set(["https://localhost","http://localhost","capacitor://localhost","https://client-follow-up-git-v9-development-sasa12221.vercel.app"]);
+  const allowed = new Set(["https://localhost","http://localhost","capacitor://localhost","https://client-follow-up-git-v9-development-sasa12221.vercel.app","https://client-follow-up-git-main-sasa12221.vercel.app"]);
   if (allowed.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
@@ -138,6 +144,7 @@ module.exports = async function handler(req, res) {
       return res.status(403).json({ error: "لا يمكن إرسال إشعار الإنجاز إلا من الموظف المسؤول بعد اكتمال المهمة." });
     }
     const marker = event === "created" ? "telegramCreatedNotifiedAt" : "telegramCompletedNotifiedAt";
+    const sentField = event === "created" ? "telegramCreatedSentTo" : "telegramCompletedSentTo";
     if (task[marker]) return res.status(200).json({ ok: true, alreadySent: true, message: "تم إرسال إشعار هذه المرحلة مسبقًا." });
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     if (!botToken) return res.status(503).json({ error: "لم يتم إعداد TELEGRAM_BOT_TOKEN في إعدادات Vercel." });
@@ -150,43 +157,66 @@ module.exports = async function handler(req, res) {
     // Recipient selection is made by the manager at task creation and saved with the task.
     // The same selected people receive both the assignment and completion notifications.
     const selectedRecipients = Array.isArray(task.telegramRecipients) ? task.telegramRecipients : [];
+    const alreadySent = new Set(Array.isArray(task[sentField]) ? task[sentField].map(String) : []);
     const recipients = new Map();
     for (const recipient of selectedRecipients) {
       if (!recipient || !recipient.chatId) continue;
       const chatId = String(recipient.chatId);
+      if (alreadySent.has(chatId)) continue;
       if (event === "created") {
         const message = String(recipient.uid || "") === String(task.primaryAssignee)
           ? employeeMessage(task, employeeName)
           : managerCreatedMessage(task, employeeName, creatorName);
-        recipients.set(chatId, message);
+        recipients.set(chatId, { message, name: String(recipient.name || recipient.telegramUser || "مستلم") });
       } else {
-        recipients.set(chatId, managerCompletedMessage(task, employeeName));
+        recipients.set(chatId, { message: managerCompletedMessage(task, employeeName), name: String(recipient.name || recipient.telegramUser || "مستلم") });
       }
     }
     if (!recipients.size) {
+      const hadSelection = selectedRecipients.some(recipient => recipient && recipient.chatId);
       return res.status(200).json({
         ok: true, sent: 0, failed: 0, skipped: true,
-        message: "لم يتم اختيار مستلمين لإشعارات هذه المهمة."
+        alreadySent: alreadySent.size > 0,
+        message: hadSelection ? "تم إرسال الإشعار لكل المستلمين المحددين مسبقًا." : "لم يتم اختيار مستلمين لإشعارات هذه المهمة."
       });
     }
-    const results = await Promise.allSettled([...recipients.entries()].map(([chatId, message]) => sendMessage(botToken, chatId, message)));
-    const sent = results.filter(result => result.status === "fulfilled").length;
+
+    const recipientEntries = [...recipients.entries()];
+    const results = await Promise.allSettled(recipientEntries.map(([chatId, item]) => sendMessage(botToken, chatId, item.message)));
+    const successfulChatIds = recipientEntries.filter((_, index) => results[index].status === "fulfilled").map(([chatId]) => chatId);
+    const failures = recipientEntries.map(([chatId, item], index) => ({
+      name: item.name,
+      reason: results[index].status === "rejected" ? String(results[index].reason && results[index].reason.message || "فشل الإرسال.").slice(0,300) : ""
+    })).filter(item => item.reason).slice(0,5);
+    const sent = successfulChatIds.length;
     const failed = results.length - sent;
-    if (!sent) return res.status(502).json({ error: "لم تصل أي رسالة. تأكد أن الموظفين والمديرين بدأوا محادثة مع البوت." });
-    // Save a stage marker to suppress duplicate notifications on repeated UI events.
-    const patchUrl = DB + "/tasks/" + encodeURIComponent(taskId) + "?updateMask.fieldPaths=" + marker;
+    if (!sent) return res.status(502).json({
+      error: "لم تصل أي رسالة. راجع إعداد البوت وتأكد أن كل مستلم بدأ محادثة مع @KhotwaTasksBot.",
+      details: failures
+    });
+
+    // Persist successful recipients even on partial failure. A retry sends only to failed recipients.
+    // Set the completion marker only when every selected recipient has received the message.
+    const cumulativeSent = [...new Set([...alreadySent, ...successfulChatIds])];
+    const fields = { [sentField]: { arrayValue: { values: cumulativeSent.map(chatId => ({ stringValue: chatId })) } } };
+    const updateMask = ["updateMask.fieldPaths=" + sentField];
+    if (failed === 0) {
+      fields[marker] = { integerValue: String(Date.now()) };
+      updateMask.push("updateMask.fieldPaths=" + marker);
+    }
+    const patchUrl = DB + "/tasks/" + encodeURIComponent(taskId) + "?" + updateMask.join("&");
     const patch = await fetch(patchUrl, {
       method: "PATCH",
       headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify({ fields: { [marker]: { integerValue: String(Date.now()) } } })
+      body: JSON.stringify({ fields })
     });
     if (!patch.ok) {
       const body = await patch.json().catch(() => ({}));
-      console.error("Could not save Telegram notification marker", body.error && body.error.message);
+      console.error("Could not save Telegram notification delivery state", body.error && body.error.message);
     }
     return res.status(200).json({
-      ok: true, sent, failed,
-      message: failed ? "وصلت بعض الإشعارات، لكن تعذر إرسال الباقي." : "تم إرسال إشعارات تيليجرام بنجاح."
+      ok: true, sent, failed, details: failures,
+      message: failed ? "وصل الإشعار إلى " + sent + " مستلم، وفشل إرساله إلى " + failed + ". اضغط إعادة المحاولة لإكمال الإرسال." : "تم إرسال إشعارات تيليجرام بنجاح."
     });
   } catch (error) {
     console.error("Telegram notification error", error);
