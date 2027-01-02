@@ -2411,8 +2411,8 @@ function taskView(){
   if(!auth||!auth.currentUser){alert('سجّل الدخول أولاً.');return}
   if(!pendingTelegramLinkCode){
    const random=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(random);
-   pendingTelegramLinkCode=String(100000+(random[0]||Math.floor(Math.random()*900000))%900000);
-   alert('ربط حساب تيليجرام بخُطوة\\n\\n1) افتح @KhotwaTasksBot واضغط Start.\\n2) ابعت للبوت الرسالة دي بالضبط:\\n/link '+pendingTelegramLinkCode+'\\n3) ارجع واضغط «تأكيد الربط».');
+   pendingTelegramLinkCode=String(10000000+((random[0]||Math.floor(Math.random()*4294967295))%90000000));
+   alert('ربط حساب تيليجرام بخُطوة'+String.fromCharCode(10,10)+'1) افتح @KhotwaTasksBot واضغط Start.'+String.fromCharCode(10)+'2) ابعت للبوت الرسالة دي بالضبط: /link '+pendingTelegramLinkCode+String.fromCharCode(10)+'3) ارجع واضغط «تأكيد الربط».');
    testTelegram.textContent='تأكيد ربط تيليجرام';return;
   }
   testTelegram.disabled=true;testTelegram.textContent='جارٍ التحقق من الربط…';
@@ -2442,7 +2442,7 @@ function taskView(){
  }
  function taskCard(t){
   const participants=(t.participantIds||[]).map(id=>taskName(id)).join('، ');
-  const isParticipant=t.createdBy===uid||t.primaryAssignee===uid||(t.participantIds||[]).includes(uid);
+  const isParticipant=t.primaryAssignee===uid;
   return h('article',{class:'card task-card'},
    h('div',{class:'task-card-head'},h('div',{},h('span',{class:'chip'},taskPriorityLabel(t.priority)),h('h3',{},t.title||'مهمة بدون عنوان')),h('span',{class:'chip task-status-'+t.status},taskStatusLabel(t.status))),
    h('p',{class:'task-details'},t.details||'بدون تفاصيل'),
