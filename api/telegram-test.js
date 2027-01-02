@@ -34,7 +34,7 @@ module.exports = async function handler(req, res) {
       if (description.toLowerCase().includes("webhook")) return res.status(409).json({error:"البوت مربوط بـ Webhook آخر. نحتاج إلغاء الربط قبل اختبار الاستقبال."});
       return res.status(502).json({error:"Telegram: "+description});
     }
-    const starts = (updates.result || []).filter(u => { const command = String(u.message && u.message.text || "").trim().split(/\\s+/)[0].split("@")[0]; return command === "/start"; });
+    const starts = (updates.result || []).filter(u => { const command = String(u.message && u.message.text || "").trim().split(" ")[0].split("@")[0]; return command === "/start"; });
     if (!starts.length) return res.status(409).json({error:"مش لاقي رسالة /start لسه. افتح @KhotwaTasksBot واضغط Start ثم جرّب تاني."});
     const latest = starts[starts.length-1].message;
     const chatId = latest.chat && latest.chat.id;
