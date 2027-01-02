@@ -1564,6 +1564,12 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
 /* System administrator task controls */
 .task-admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .task-card .task-actions button{min-height:36px}
+
+/* Separate completed tasks from the active task queue */
+.task-tabs{display:flex;gap:9px;margin:14px 0 10px;flex-wrap:wrap}
+.task-tab{flex:1;min-width:150px;min-height:44px;padding:10px 14px;border:1px solid #344A84;border-radius:12px;background:#101D40;color:#D5DDF0;font-weight:800}
+.task-tab.active{background:#E8EEFF;color:#233E78;border-color:#9BAFEA;box-shadow:0 3px 12px #0002}
+.task-tab:focus-visible{outline:2px solid #E2C36A;outline-offset:2px}
 </style>
 </head><body>
 <div class="top"><div class="in"><div class="brand"><div class="brand-title"><img class="brand-logo" src="/icons/app-icon.svg" alt="شعار خُطوة"><div><h1>خُطوة</h1><small>متابعة عملاء الشركات</small></div></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
@@ -2482,14 +2488,25 @@ function taskView(){
   }catch(e){telegramChecked=true;testTelegram.disabled=false;testTelegram.textContent=pendingTelegramLinkCode?'تأكيد الربط بعد الضغط على Start':'🔗 ربط تيليجرام مرة واحدة';telegramNote.textContent='تعذر قراءة حالة الربط. جرّب مرة أخرى عند توفر الاتصال.'}
  }
  refreshTelegramLinkState();
- const filter=h('select',{id:'taskFilter',on:{change:()=>renderTaskList()}},h('option',{value:'all'},'كل الحالات'),...['new','accepted','progress','blocked','done'].map(x=>h('option',{value:x},taskStatusLabel(x))));
+ let activeTaskTab='open';
+ const filter=h('select',{id:'taskFilter',on:{change:()=>renderTaskList()}},h('option',{value:'all'},'كل الحالات المفتوحة'),...['new','accepted','progress','blocked'].map(x=>h('option',{value:x},taskStatusLabel(x))));
  const search=h('input',{id:'taskSearch',placeholder:'ابحث بعنوان المهمة أو التفاصيل',on:{input:()=>renderTaskList()}});
  const list=h('div',{id:'taskList'});
- const page=h('div',{class:'task-page'},h('div',{class:'welcome'},h('div',{},h('div',{class:'eyebrow'},'TASKFLOW · WORK MANAGEMENT'),h('h2',{},'إدارة ومتابعة المهام'),h('p',{},'تكليف واضح لموظف واحد، ومتابعة موثقة حتى إتمام المهمة.')),h('div',{class:'row telegram-link-actions'},create,h('div',{class:'telegram-link-wrap'},testTelegram,telegramNote))),stats,h('div',{class:'tools'},filter,search),list);
+ const openTab=h('button',{class:'p task-tab active',on:{click:()=>setTaskTab('open')}},'المهام الحالية · '+active.length);
+ const doneTab=h('button',{class:'task-tab',on:{click:()=>setTaskTab('done')}},'المهام المكتملة · '+done.length);
+ const tabs=h('div',{class:'task-tabs'},openTab,doneTab);
+ const page=h('div',{class:'task-page'},h('div',{class:'welcome'},h('div',{},h('div',{class:'eyebrow'},'TASKFLOW · WORK MANAGEMENT'),h('h2',{},'إدارة ومتابعة المهام'),h('p',{},'تكليف واضح لموظف واحد، ومتابعة موثقة حتى إتمام المهمة.')),h('div',{class:'row telegram-link-actions'},create,h('div',{class:'telegram-link-wrap'},testTelegram,telegramNote))),stats,tabs,h('div',{class:'tools'},filter,search),list);
+ function setTaskTab(tab){
+  activeTaskTab=tab;
+  openTab.classList.toggle('active',tab==='open');doneTab.classList.toggle('active',tab==='done');
+  filter.disabled=tab==='done';
+  renderTaskList();
+ }
  function renderTaskList(){
   const f=filter.value,term=search.value.trim().toLowerCase();
-  const rows=visible.filter(t=>(f==='all'||t.status===f)&&(!term||((t.title||'')+' '+(t.details||'')).toLowerCase().includes(term))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  list.replaceChildren(...(rows.length?rows.map(t=>taskCard(t)): [h('div',{class:'card'},'لا توجد مهام مطابقة.')]));
+  const source=activeTaskTab==='done'?done:active;
+  const rows=source.filter(t=>(activeTaskTab==='done'||f==='all'||t.status===f)&&(!term||((t.title||'')+' '+(t.details||'')).toLowerCase().includes(term))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  list.replaceChildren(...(rows.length?rows.map(t=>taskCard(t)): [h('div',{class:'card'},activeTaskTab==='done'?'لا توجد مهام مكتملة.':'لا توجد مهام حالية مطابقة.')]));
  }
  function taskCard(t){
   const isParticipant=t.primaryAssignee===uid;
