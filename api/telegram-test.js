@@ -41,7 +41,12 @@ module.exports = async function handler(req, res) {
     const chatId = latest.chat && latest.chat.id;
     if (!chatId) return res.status(502).json({error:"Telegram لم يرجع معرّف المحادثة."});
     const displayName = [latest.from && latest.from.first_name, latest.from && latest.from.last_name].filter(Boolean).join(" ") || "صديقي";
-    const message = "🎉 تم ربط تيليجرام بنظام خُطوة بنجاح!\\n\\nأهلاً "+displayName+"، دي رسالة اختبار خاصة بحسابك.\\nمن الآن نقدر نجهز إشعارات المهام والتكليفات بعد استكمال ربط الحساب.";
+    const payload = req.body && typeof req.body === "object" ? req.body : {};
+    const task = payload.task && typeof payload.task === "object" ? payload.task : null;
+    const safe = value => String(value || "").slice(0, 500);
+    const message = task
+      ? "📌 مهمة جديدة على نظام خُطوة\\n\\n"+"العنوان: "+safe(task.title)+"\\n"+"التفاصيل: "+safe(task.details || "لا توجد تفاصيل") +"\\n"+"الأولوية: "+safe(task.priority)+"\\n"+"المسؤول الأساسي: "+safe(task.primaryAssignee)+"\\n"+"موعد التسليم: "+safe(task.dueAt || "غير محدد")+"\\n"+"العميل المرتبط: "+safe(task.customerName || "غير مرتبط")+"\\n\\nافتح نظام خُطوة لمتابعة المهمة."
+      : "🎉 تم ربط تيليجرام بنظام خُطوة بنجاح!\\n\\nأهلاً "+displayName+"، دي رسالة اختبار خاصة بحسابك.";
     const sent = await fetch("https://api.telegram.org/bot"+botToken+"/sendMessage", {
       method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id:chatId,text:message})
     });
