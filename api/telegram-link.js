@@ -23,8 +23,13 @@ module.exports = async function handler(req, res) {
     if (!profileResponse.ok) return res.status(403).json({ error: "تعذر التحقق من حسابك في خُطوة." });
     const profile = await profileResponse.json(), role = profile.fields && profile.fields.role && profile.fields.role.stringValue;
     if (!["admin", "manager", "staff"].includes(role)) return res.status(403).json({ error: "حسابك غير مفعل لربط تيليجرام." });
-    const code = String(req.body && req.body.code || "").trim();
-    if (!/^\d{8}$/.test(code)) return res.status(400).json({ error: "كود الربط غير صحيح. أنشئ كودًا جديدًا من خُطوة." });
+    const payload = req.body && typeof req.body === "object" ? req.body : {};
+    const code = String(payload.code || "").trim();
+    const createdAt = Number(payload.createdAt || 0);
+    if (!/^\\d{8}$/.test(code)) return res.status(400).json({ error: "طلب الربط غير صالح. ابدأ الربط من خُطوة مرة أخرى." });
+    if (!Number.isFinite(createdAt) || !createdAt || Date.now() - createdAt > 10 * 60 * 1000 || createdAt > Date.now() + 60 * 1000) {
+      return res.status(400).json({ error: "انتهت صلاحية رابط الربط. ابدأ محاولة جديدة من خُطوة." });
+    }
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     if (!botToken) return res.status(503).json({ error: "لم يتم إعداد TELEGRAM_BOT_TOKEN في إعدادات Vercel." });
     const updatesResponse = await fetch("https://api.telegram.org/bot" + botToken + "/getUpdates?limit=100&allowed_updates=%5B%22message%22%5D");
@@ -34,10 +39,18 @@ module.exports = async function handler(req, res) {
       if (description.toLowerCase().includes("webhook")) return res.status(409).json({ error: "البوت مربوط بـ Webhook. لازم نلغي الربط أو نستخدم Webhook بدل getUpdates." });
       return res.status(502).json({ error: "تعذر قراءة رسائل البوت: " + description });
     }
-    const expected = new RegExp("^\\/link(?:@\\w+)?\\s+" + code + "$", "i");
-    const match = (updates.result || []).find(update => update.message && update.message.chat && update.message.chat.type === "private" && expected.test(String(update.message.text || "").trim()));
+    // Accept the one-tap Telegram deep-link command (/start link_CODE).
+    // Keep the older /link CODE command working for users already mid-way through setup.
+    const startExpected = new RegExp("^\\\\/start(?:@\\\\w+)?\\\\s+link_" + code + "$", "i");
+    const legacyExpected = new RegExp("^\\\\/link(?:@\\\\w+)?\\\\s+" + code + "$", "i");
+    const match = (updates.result || []).find(update => {
+      const message = update.message;
+      if (!message || !message.chat || message.chat.type !== "private") return false;
+      const messageText = String(message.text || "").trim();
+      return startExpected.test(messageText) || legacyExpected.test(messageText);
+    });
     if (!match || !match.message || !match.message.chat || !match.message.chat.id) {
-      return res.status(409).json({ error: "لسه مش لاقي كود الربط. ابعت للبوت الرسالة كما هي: /link " + code + " ثم اضغط تأكيد الربط." });
+      return res.status(409).json({ error: "لسه مش لاقي رسالة بدء الربط. افتح رابط تيليجرام من خُطوة واضغط Start، ثم ارجع واضغط تأكيد الربط." });
     }
     const chatId = String(match.message.chat.id);
     const from = match.message.from || {};
