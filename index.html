@@ -2450,8 +2450,43 @@ async function notifyTaskTelegram(taskId,event){
 async function retryTaskTelegram(task){
  if(!ed||task.createdBy!==uid){alert('إعادة إرسال إشعار المهمة متاحة لمنشئ المهمة من الإدارة فقط.');return}
  if(task.status!=='new'){alert('إشعار إنشاء المهمة يُعاد إرساله قبل بدء التنفيذ فقط.');return}
- if(!Array.isArray(task.telegramRecipients)||!task.telegramRecipients.length){alert('لا يوجد مستلمون محفوظون لهذه المهمة. اربط حساب الموظف بتيليجرام عند إنشاء مهمة جديدة.');return}
  if(taskTelegramRetrying.has(task.id))return;
+
+ // Existing tasks with no selected recipients can be repaired without recreating the task.
+ if(!Array.isArray(task.telegramRecipients)||!task.telegramRecipients.length){
+  try{
+   const snap=await db.collection('telegramContacts').get();
+   const linked=snap.docs.map(doc=>({uid:doc.id,...(doc.data()||{})}))
+    .filter(x=>x.chatId&&(!TEAM[x.uid]||TEAM[x.uid].active!==false));
+   if(!linked.length){alert('لا يوجد مستلمون مربوطون بتيليجرام. اطلب من الموظف المسؤول فتح قسم المهام وربط حسابه بالبوت أولاً.');return}
+   const rows=linked.map(person=>{
+    const check=h('input',{type:'checkbox',value:person.uid,'data-chat-id':String(person.chatId),'data-name':person.name||taskName(person.uid),'data-role':person.role||'staff','data-telegram-user':person.telegramUser||''});
+    check.checked=person.uid===task.primaryAssignee;
+    return h('label',{class:'telegram-recipient-option'},check,h('span',{},h('b',{},person.name||taskName(person.uid)),h('small',{},person.telegramUser||'حساب مربوط')));
+   });
+   const list=h('div',{class:'telegram-recipient-list'},...rows);
+   const picker=modal('اختيار مستلمي إشعار تيليجرام',
+    h('p',{class:'lbl'},'اختار الموظف المسؤول أو أي أشخاص إضافيين لاستلام إشعار المهمة الحالية.'),
+    list,
+    h('div',{class:'row'},
+     h('button',{class:'p',on:{click:async()=>{
+      const selected=[...list.querySelectorAll('input[type=checkbox]:checked')].map(el=>({
+       uid:el.value,chatId:el.getAttribute('data-chat-id')||'',name:el.getAttribute('data-name')||'',role:el.getAttribute('data-role')||'',telegramUser:el.getAttribute('data-telegram-user')||''
+      })).filter(x=>x.uid&&x.chatId);
+      if(!selected.length){alert('حدد مستلمًا واحدًا على الأقل.');return}
+      try{
+       await db.collection('tasks').doc(task.id).update({telegramRecipients:selected,updatedAt:Date.now()});
+       picker.remove();
+       await retryTaskTelegram({...task,telegramRecipients:selected});
+      }catch(e){alert('تعذر حفظ مستلمي الإشعار: '+(e.message||'تحقق من الصلاحيات.'))}
+     }}},'حفظ وإرسال الإشعار'),
+     h('button',{on:{click:()=>picker.remove()}},'إلغاء')
+    )
+   );
+  }catch(e){alert('تعذر تحميل حسابات تيليجرام المرتبطة: '+(e.message||'حاول مرة أخرى.'))}
+  return;
+ }
+
  taskTelegramRetrying.add(task.id);draw();
  try{
   const result=await notifyTaskTelegram(task.id,'created');
@@ -2539,7 +2574,7 @@ function taskView(){
     isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>updateTaskStatus(t,'progress')}},'بدء التنفيذ'):null,
     isParticipant&&t.status!=='done'?h('button',{on:{click:()=>updateTaskStatus(t,'blocked')}},'بانتظار إجراء'):null,
     isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>completeTask(t)}},'تم الانتهاء'):null,
-    ed&&t.createdBy===uid&&t.status==='new'&&Array.isArray(t.telegramRecipients)&&t.telegramRecipients.length&&!t.telegramCreatedNotifiedAt?h('button',{disabled:taskTelegramRetrying.has(t.id),on:{click:()=>retryTaskTelegram(t)}},taskTelegramRetrying.has(t.id)?'جارٍ إعادة الإرسال…':'↻ إعادة إرسال إشعار تيليجرام'):null,
+    ed&&t.createdBy===uid&&t.status==='new'&&!t.telegramCreatedNotifiedAt?h('button',{disabled:taskTelegramRetrying.has(t.id),on:{click:()=>retryTaskTelegram(t)}},taskTelegramRetrying.has(t.id)?'جارٍ إعادة الإرسال…':(Array.isArray(t.telegramRecipients)&&t.telegramRecipients.length?'↻ إعادة إرسال إشعار تيليجرام':'إرسال إشعار تيليجرام')):null,
     adminMode?h('button',{on:{click:()=>editTask(t)}},'✏️ تعديل'):null,
     adminMode&&t.status!=='done'?h('button',{class:'p',on:{click:()=>adminCompleteTask(t)}},'✓ إتمام المهمة'):null,
     h('button',{on:{click:()=>showTaskDetails(t)}},'التفاصيل')
