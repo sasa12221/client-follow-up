@@ -2421,6 +2421,7 @@ function aiView(){
 
 /* ===== TaskFlow: CRM task management ===== */
 let TEAM={};
+const taskTelegramRetrying=new Set();
 let pendingTelegramLinkCode='',pendingTelegramLinkCreatedAt=0;
 function restoreTelegramPending(){
  pendingTelegramLinkCode='';pendingTelegramLinkCreatedAt=0;
@@ -2440,8 +2441,27 @@ async function notifyTaskTelegram(taskId,event){
  const apiBase=nativeView?'https://client-follow-up-git-main-sasa12221.vercel.app':'';
  const response=await fetch(apiBase+'/api/telegram-notify',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({taskId,event})});
  const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch(_){throw new Error('خادم الإشعارات لم يُرجع استجابة مفهومة.')};
- if(!response.ok||!result.ok)throw new Error(result.error||'تعذر إرسال إشعارات تيليجرام.');
+ if(!response.ok||!result.ok){
+  const details=Array.isArray(result.details)?result.details.map(x=>(x.name?x.name+': ':'')+(x.reason||'')).filter(Boolean).join(' | '):'';
+  throw new Error([result.error||'تعذر إرسال إشعارات تيليجرام.',details].filter(Boolean).join(' — '));
+ }
  return result;
+}
+async function retryTaskTelegram(task){
+ if(!ed||task.createdBy!==uid){alert('إعادة إرسال إشعار المهمة متاحة لمنشئ المهمة من الإدارة فقط.');return}
+ if(task.status!=='new'){alert('إشعار إنشاء المهمة يُعاد إرساله قبل بدء التنفيذ فقط.');return}
+ if(!Array.isArray(task.telegramRecipients)||!task.telegramRecipients.length){alert('لا يوجد مستلمون محفوظون لهذه المهمة. اربط حساب الموظف بتيليجرام عند إنشاء مهمة جديدة.');return}
+ if(taskTelegramRetrying.has(task.id))return;
+ taskTelegramRetrying.add(task.id);draw();
+ try{
+  const result=await notifyTaskTelegram(task.id,'created');
+  const details=Array.isArray(result.details)?result.details.map(x=>(x.name?x.name+': ':'')+(x.reason||'')).filter(Boolean).join(' | '):'';
+  const message=result.failed
+   ? (result.message||'بعض الإشعارات لم تصل.')+(details?'\\n'+details:'')
+   : result.alreadySent?'الإشعار وصل بالفعل إلى كل المستلمين المحددين.':(result.message||'تم إرسال إشعار تيليجرام بنجاح.');
+  alert(message);
+ }catch(e){alert('تعذر إعادة إرسال الإشعار: '+(e.message||'تحقق من إعدادات البوت وربط حسابات المستلمين.'))}
+ finally{taskTelegramRetrying.delete(task.id);draw()}
 }
 function taskView(){
  const mine=TASKS.filter(t=>t.createdBy===uid||t.primaryAssignee===uid||(t.participantIds||[]).includes(uid));
@@ -2519,6 +2539,7 @@ function taskView(){
     isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>updateTaskStatus(t,'progress')}},'بدء التنفيذ'):null,
     isParticipant&&t.status!=='done'?h('button',{on:{click:()=>updateTaskStatus(t,'blocked')}},'بانتظار إجراء'):null,
     isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>completeTask(t)}},'تم الانتهاء'):null,
+    ed&&t.createdBy===uid&&t.status==='new'&&Array.isArray(t.telegramRecipients)&&t.telegramRecipients.length&&!t.telegramCreatedNotifiedAt?h('button',{disabled:taskTelegramRetrying.has(t.id),on:{click:()=>retryTaskTelegram(t)}},taskTelegramRetrying.has(t.id)?'جارٍ إعادة الإرسال…':'↻ إعادة إرسال إشعار تيليجرام'):null,
     adminMode?h('button',{on:{click:()=>editTask(t)}},'✏️ تعديل'):null,
     adminMode&&t.status!=='done'?h('button',{class:'p',on:{click:()=>adminCompleteTask(t)}},'✓ إتمام المهمة'):null,
     h('button',{on:{click:()=>showTaskDetails(t)}},'التفاصيل')
@@ -2537,7 +2558,7 @@ function openTaskForm(){
  const due=h('input',{id:'tfDue',type:'datetime-local'});
  const customer=h('select',{id:'tfCustomer'},h('option',{value:''},'بدون عميل مرتبط'),...C.map(c=>h('option',{value:c.id},c.name||'عميل')));
  const recipientList=h('div',{class:'telegram-recipient-list'},h('p',{class:'lbl'},'جارٍ تحميل الحسابات المرتبطة بتيليجرام…'));
- const recipientHelp=h('p',{class:'lbl'},'اختار بنفسك الأشخاص اللي هيوصلهم إشعار إنشاء المهمة وإشعار إنجازها. مش هيتم إرسال أي إشعار لحد غير اللي تحدده هنا.');
+ const recipientHelp=h('p',{class:'lbl'},'الموظف المسؤول بيتحدد تلقائيًا كمستلم لو حسابه مربوط بتيليجرام. تقدر تضيف مستلمين آخرين أو تلغي تحديد أي شخص قبل الحفظ.');
  const o=modal('إنشاء مهمة جديدة',
   h('label',{},'عنوان المهمة'),title,
   h('label',{},'تفاصيل الطلب'),details,
@@ -2559,9 +2580,14 @@ function openTaskForm(){
      o.remove();
      let notice='تم إنشاء المهمة وإسنادها إلى '+taskName(p)+' بنجاح.';
      if(telegramRecipients.length){
-      try{const result=await notifyTaskTelegram(id,'created');notice+=result.sent?' وتم إرسال الإشعارات إلى '+result.sent+' شخص من اللي اخترتهم.':(' '+(result.message||'لم يتم إرسال إشعارات.'));}
-      catch(te){notice+=' لكن تعذر إرسال إشعارات تيليجرام: '+(te.message||'راجع إعدادات البوت.');console.error(te)}
-     }else{notice+=' لم يتم إرسال إشعارات تيليجرام لأنك لم تحدد أي مستلم.'}
+      try{
+       const result=await notifyTaskTelegram(id,'created');
+       const details=Array.isArray(result.details)?result.details.map(x=>(x.name?x.name+': ':'')+(x.reason||'')).filter(Boolean).join(' | '):'';
+       if(result.failed){notice+=' تم إرسال الإشعار إلى '+result.sent+' مستلم، وفشل إلى '+result.failed+'. يمكنك استخدام «إعادة إرسال إشعار تيليجرام» داخل بطاقة المهمة.';if(details)notice+='\\n'+details;}
+       else if(result.sent){notice+=' وتم إرسال إشعارات تيليجرام بنجاح إلى '+result.sent+' مستلم.';}
+       else{notice+=' '+(result.message||'لا توجد إشعارات جديدة لإرسالها.');}
+      }catch(te){notice+=' لكن تعذر إرسال إشعارات تيليجرام: '+(te.message||'راجع إعدادات البوت.');console.error(te)}
+     }else{notice+=' لم يتم إرسال إشعار تيليجرام لأن الموظف المسؤول غير مربوط أو لم تحدد أي مستلم. اربط حساب الموظف بتيليجرام أولاً.'}
      alert(notice);
     }catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
    }}},'حفظ وإسناد المهمة'),
@@ -2577,8 +2603,22 @@ function openTaskForm(){
    recipientList.replaceChildren(...linked.map(person=>{
     const role=(TEAM[person.uid]||{}).role||person.role||'staff';
     const checkbox=h('input',{type:'checkbox',value:person.uid,'data-chat-id':String(person.chatId),'data-name':person.name||taskName(person.uid),'data-role':role});
+    checkbox.checked=person.uid===primary.value;
     return h('label',{class:'telegram-recipient-option'},checkbox,h('span',{},h('b',{},person.name||taskName(person.uid)),h('small',{},(roleLabel[role]||'مستخدم')+(person.telegramUser?' · '+person.telegramUser:''))));
    }));
+   primary.addEventListener('change',()=>{
+    const selected=[...recipientList.querySelectorAll('input[type=checkbox]')].find(el=>el.value===primary.value);
+    if(selected)selected.checked=true;
+   });
+   const showAssigneeLinkWarning=()=>{
+    const existing=recipientList.querySelector('.telegram-unlinked-note');
+    if(existing)existing.remove();
+    if(!linked.some(person=>person.uid===primary.value)){
+     recipientList.appendChild(h('p',{class:'lbl telegram-unlinked-note'},'تنبيه: الموظف المسؤول غير مربوط بتيليجرام؛ لن يصله إشعار حتى يربط حسابه من قسم المهام.'));
+    }
+   };
+   primary.addEventListener('change',showAssigneeLinkWarning);
+   showAssigneeLinkWarning();
   }catch(e){
    console.error('Load Telegram recipients failed',e);
    recipientList.replaceChildren(h('p',{class:'bad'},'تعذر تحميل قائمة المستلمين. تأكد من صلاحيات Firestore وأن حسابك مدير.'));
