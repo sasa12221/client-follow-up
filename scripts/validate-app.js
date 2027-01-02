@@ -28,7 +28,7 @@ for (const [label, pattern] of [
   ["employee aggregate cheque return handling", /aggregateReturn===true&&x\.status==='bnc'/]
 ]) if (!pattern.test(html)) fail("Missing required feature/check: " + label);
 
-for (const file of ["api/ai-insights.js", "api/telegram-notify.js", "api/telegram-link.js", "api/telegram-test.js"]) {
+for (const file of ["api/ai-insights.js", "api/telegram-notify.js", "api/telegram-link.js", "api/telegram-test.js", "api/telegram-task-reminders.js"]) {
   try { new vm.Script(read(file), { filename: file }); }
   catch (error) { fail("API JavaScript syntax error in " + file + ": " + error.message); }
 }
@@ -36,8 +36,14 @@ for (const file of ["api/ai-insights.js", "api/telegram-notify.js", "api/telegra
 for (const [label, pattern] of [
   ["Telegram assignee auto-selection", /checkbox\.checked=person\.uid===primary\.value/],
   ["Telegram failed-recipient retry", /function retryTaskTelegram\(task\)/],
-  ["Telegram partial delivery tracking", /telegramCreatedSentTo/]
-]) if (!pattern.test(html) && !pattern.test(read("api/telegram-notify.js"))) fail("Missing required task notification check: " + label);
+  ["Telegram partial delivery tracking", /telegramCreatedSentTo/],
+  ["hourly inactive-task reminders", /telegramReminderLastSentAt/],
+  ["reminder cron authorization", /CRON_SECRET/],
+  ["reminder task inactivity window", /HOUR_MS/]
+]) if (!pattern.test(html) && !pattern.test(read("api/telegram-notify.js")) && !pattern.test(read("api/telegram-task-reminders.js"))) fail("Missing required task notification check: " + label);
+
+const remindersWorkflow = read(".github/workflows/telegram-task-reminders.yml");
+if (!/cron:\s*"0 \* \* \* \*"/.test(remindersWorkflow)) fail("Hourly Telegram reminder workflow is not scheduled.");
 
 const cap = JSON.parse(read("capacitor.config.json"));
 const web = JSON.parse(read("manifest.webmanifest"));
