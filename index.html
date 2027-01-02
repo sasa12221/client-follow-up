@@ -1560,6 +1560,10 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
 .telegram-recipient-option b{color:#F2F5FF!important;font-size:13px}
 .telegram-recipient-option small{color:#AAB9D9!important;font-size:10px;overflow-wrap:anywhere}
 @media(max-width:700px){.telegram-recipient-list{grid-template-columns:1fr}.telegram-recipient-option{padding:9px}}
+
+/* System administrator task controls */
+.task-admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.task-card .task-actions button{min-height:36px}
 </style>
 </head><body>
 <div class="top"><div class="in"><div class="brand"><div class="brand-title"><img class="brand-logo" src="/icons/app-icon.svg" alt="شعار خُطوة"><div><h1>خُطوة</h1><small>متابعة عملاء الشركات</small></div></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
@@ -2497,6 +2501,8 @@ function taskView(){
     isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>updateTaskStatus(t,'progress')}},'بدء التنفيذ'):null,
     isParticipant&&t.status!=='done'?h('button',{on:{click:()=>updateTaskStatus(t,'blocked')}},'بانتظار إجراء'):null,
     isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>completeTask(t)}},'تم الانتهاء'):null,
+    adminMode?h('button',{on:{click:()=>editTask(t)}},'✏️ تعديل'):null,
+    adminMode&&t.status!=='done'?h('button',{class:'p',on:{click:()=>adminCompleteTask(t)}},'✓ إتمام المهمة'):null,
     h('button',{on:{click:()=>showTaskDetails(t)}},'التفاصيل')
    )
   );
@@ -2577,7 +2583,79 @@ async function completeTask(t){
  }catch(e){alert('تعذر إكمال المهمة: '+(e.message||e.code||''))}
 }
 function showTaskDetails(t){
- modal('تفاصيل المهمة',h('h3',{},t.title),h('p',{},t.details),h('div',{class:'kv'},h('div',{},h('span',{class:'lbl'},'أنشأها'),h('b',{},taskName(t.createdBy))),h('div',{},h('span',{class:'lbl'},'الموظف المسؤول'),h('b',{},taskName(t.primaryAssignee))),h('div',{},h('span',{class:'lbl'},'حالة المهمة'),h('b',{},taskStatusLabel(t.status))),h('div',{},h('span',{class:'lbl'},'موعد التسليم'),h('b',{},taskDate(t.dueAt))),h('div',{},h('span',{class:'lbl'},'الأولوية'),h('b',{},taskPriorityLabel(t.priority)))));
+ const o=modal('تفاصيل المهمة',
+  h('h3',{},t.title),h('p',{},t.details),
+  h('div',{class:'kv'},
+   h('div',{},h('span',{class:'lbl'},'أنشأها'),h('b',{},taskName(t.createdBy))),
+   h('div',{},h('span',{class:'lbl'},'الموظف المسؤول'),h('b',{},taskName(t.primaryAssignee))),
+   h('div',{},h('span',{class:'lbl'},'حالة المهمة'),h('b',{},taskStatusLabel(t.status))),
+   h('div',{},h('span',{class:'lbl'},'موعد التسليم'),h('b',{},taskDate(t.dueAt))),
+   h('div',{},h('span',{class:'lbl'},'الأولوية'),h('b',{},taskPriorityLabel(t.priority)))
+  ),
+  adminMode?h('div',{class:'row task-admin-actions'},
+   h('button',{class:'p',on:{click:()=>{o.remove();editTask(t)}}},'✏️ تعديل المهمة'),
+   t.status!=='done'?h('button',{class:'p',on:{click:()=>{o.remove();adminCompleteTask(t)}}},'✓ إتمام المهمة'):null
+  ):null
+ );
+}
+function editTask(t){
+ if(!adminMode){alert('تعديل المهام متاح لمدير النظام فقط.');return}
+ const title=h('input',{id:'taskEditTitle',value:t.title||''});
+ const details=h('textarea',{id:'taskEditDetails',rows:'4'},t.details||'');
+ const assignee=sel('taskEditAssignee',[['','اختر الموظف المسؤول'],...staffOptions()],t.primaryAssignee||'');
+ const priority=sel('taskEditPriority',[['low','منخفضة'],['normal','عادية'],['high','عالية'],['urgent','عاجلة']],t.priority||'normal');
+ const due=h('input',{id:'taskEditDue',type:'datetime-local',value:String(t.dueAt||'').slice(0,16)});
+ const customer=sel('taskEditCustomer',[['','بدون عميل مرتبط'],...srt(C).map(c=>[c.id,c.name||'عميل'])],t.customerId||'');
+ const o=modal('تعديل المهمة',
+  h('label',{},'عنوان المهمة'),title,
+  h('label',{},'تفاصيل المهمة'),details,
+  h('label',{},'الموظف المسؤول'),assignee,
+  h('label',{},'الأولوية'),priority,
+  h('label',{},'موعد التسليم'),due,
+  h('label',{},'العميل المرتبط'),customer,
+  h('p',{class:'lbl'},'سيظل مستلمو إشعارات تيليجرام كما تم اختيارهم عند إنشاء المهمة.'),
+  h('div',{class:'row'},
+   h('button',{class:'p',on:{click:async()=>{
+    const nextTitle=title.value.trim(),nextDetails=details.value.trim(),nextAssignee=assignee.value;
+    if(!nextTitle||!nextDetails||!nextAssignee){alert('أدخل العنوان والتفاصيل واختر الموظف المسؤول.');return}
+    const linked=C.find(c=>c.id===customer.value);
+    const changes={
+     title:nextTitle,details:nextDetails,
+     primaryAssignee:nextAssignee,primaryAssigneeName:taskName(nextAssignee),
+     participantIds:[nextAssignee],
+     participantStatus:{[nextAssignee]:t.status==='done'?'done':'new'},
+     priority:priority.value,dueAt:due.value||'',
+     customerId:linked?.id||'',customerName:linked?.name||'',
+     updatedAt:Date.now()
+    };
+    try{
+     await db.collection('tasks').doc(t.id).update(changes);
+     try{await writeAudit('update','task',t.id,nextAssignee,'تعديل بيانات المهمة: '+nextTitle)}catch(e){console.warn('Task edit audit failed',e)}
+     o.remove();alert('تم حفظ تعديلات المهمة بنجاح.');
+    }catch(e){console.error(e);alert('تعذر تعديل المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
+   }}},'حفظ التعديلات'),
+   h('button',{on:{click:()=>o.remove()}},'إلغاء')
+  )
+ );
+}
+async function adminCompleteTask(t){
+ if(!adminMode){alert('إتمام المهمة من لوحة الإدارة متاح لمدير النظام فقط.');return}
+ if(t.status==='done'){alert('المهمة مكتملة بالفعل.');return}
+ if(!confirm('تأكيد إتمام المهمة «'+(t.title||'')+'»؟'))return;
+ const completedAt=Date.now();
+ const ids=(t.participantIds&&t.participantIds.length?t.participantIds:[t.primaryAssignee]).filter(Boolean);
+ const participantStatus={...(t.participantStatus||{})};
+ ids.forEach(id=>participantStatus[id]='done');
+ try{
+  await db.collection('tasks').doc(t.id).update({participantStatus,status:'done',updatedAt:completedAt,completedAt,completedBy:uid,completedByName:taskName(uid)});
+  try{await writeAudit('complete','task',t.id,t.primaryAssignee||uid,'أتم مدير النظام المهمة: '+(t.title||''))}catch(e){console.warn('Task completion audit failed',e)}
+  let message='تم إتمام المهمة بنجاح من حساب مدير النظام.';
+  try{
+   const result=await notifyTaskTelegram(t.id,'completed');
+   message+=result.sent?' وتم إرسال الإشعار إلى '+result.sent+' من المستلمين المحددين.':(' '+(result.message||'لم يتم إرسال إشعار لهذه المهمة.'));
+  }catch(e){console.warn('Task completion Telegram notification failed',e);message+=' لكن تعذر إرسال إشعار تيليجرام: '+(e.message||'تحقق من إعدادات البوت.')}
+  alert(message);
+ }catch(e){console.error(e);alert('تعذر إتمام المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
 }
 
 const TABS=[['dash','المتابعة',dash,'🏠'],['ai','الذكاء الاصطناعي',aiView,'✦'],['cust','العملاء',cust,'👥'],['pipeline','الفرص البيعية',salesPipelineView,'🎯'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️'],['tasks','المهام',taskView,'☑️']];
