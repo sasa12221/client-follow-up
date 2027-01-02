@@ -1,7 +1,7 @@
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const origin = req.headers.origin || "";
-  const allowed = new Set(["https://localhost","http://localhost","capacitor://localhost","https://client-follow-up-git-v9-development-sasa12221.vercel.app"]);
+  const allowed = new Set(["https://localhost","http://localhost","capacitor://localhost","https://client-follow-up-git-main-sasa12221.vercel.app","https://client-follow-up-git-main-sasa12221.vercel.app"]);
   if (allowed.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
