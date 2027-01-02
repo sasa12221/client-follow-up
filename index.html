@@ -1793,14 +1793,14 @@ function dash(){
    // Use the current deployment's own API route in browser/PWA to avoid cross-origin CORS failures.
    // The installed Capacitor app uses its local WebView origin, so it calls the stable Vercel branch URL.
    const isNativeWebView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
-   const apiBase=isNativeWebView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
+   const apiBase=isNativeWebView?'https://client-follow-up-git-main-sasa12221.vercel.app':'';
    const response=await fetch(apiBase+'/api/ai-insights',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload)});
    let data;
    try{data=await response.json()}catch(_){throw new Error('خدمة التحليل لم تُرجع استجابة صالحة (HTTP '+response.status+').')}
    if(!response.ok)throw new Error(data.error||'تعذر إكمال التحليل (HTTP '+response.status+').');
    aiResult.replaceChildren(h('h3',{},'خطة إغلاق الفجوة'),h('p',{},data.summary||'تم التحليل.'),...(Array.isArray(data.actions)?data.actions.map(x=>h('p',{},'• '+x)):[]),data.dailyPlan?h('p',{},'خطة اليوم: '+data.dailyPlan):null,data.weeklyPlan?h('p',{},'خطة الأسبوع: '+data.weeklyPlan):null,data.caveats?h('small',{},'ملاحظات: '+data.caveats):null);
-  }catch(e){const message=String(e&&e.message||'');aiResult.textContent='لم يكتمل التحليل: '+(/Failed to fetch|NetworkError|Load failed/i.test(message)?'تعذر الاتصال بخدمة التحليل. تأكد من الإنترنت ثم أعد المحاولة.':message||'خطأ غير متوقع')}
-  finally{aiButton.disabled=false;aiButton.textContent='✦ حلّل الفجوة بالذكاء الاصطناعي'}
+  }catch(e){const message=String(e&&e.message||'');const temporary=!!(e&&e.retryable)||!!(e&&e.code==='AI_TEMPORARILY_UNAVAILABLE');aiResult.textContent=temporary?'خدمة التحليل مشغولة حاليًا. بياناتك محفوظة؛ اضغط «إعادة المحاولة» بعد دقيقة.':('لم يكتمل التحليل: '+(/Failed to fetch|NetworkError|Load failed/i.test(message)?'تعذر الاتصال بخدمة التحليل. تأكد من الإنترنت ثم أعد المحاولة.':message||'خطأ غير متوقع'))}
+  finally{aiButton.disabled=false;aiButton.textContent=aiResult.textContent.startsWith('خدمة التحليل مشغولة')?'↻ إعادة المحاولة':'✦ حلّل الفجوة بالذكاء الاصطناعي'}
  }}},'✦ حلّل الفجوة بالذكاء الاصطناعي');
  const performanceAssistant=h('section',{class:'performance-assistant'},
   h('div',{class:'assistant-mark'},'✦'),
@@ -2336,7 +2336,7 @@ function aiView(){
 
  let resultView;
  if(cached&&cached.error){
-  resultView=h('div',{class:'ai-result ai-error'},'تعذر التحليل: '+cached.error);
+  resultView=h('div',{class:'ai-result ai-error'},h('b',{},cached.retryable?'الخدمة مشغولة مؤقتًا':'تعذر إكمال التحليل'),h('p',{},cached.retryable?'لم نفقد أي بيانات. اضغط زر «إعادة المحاولة» بعد دقيقة.':cached.error));
  }else if(cached){
   const resultChildren=[
    h('div',{class:'row sb'},h('h3',{},'تحليل Gemini وخطة العمل'),h('span',{class:'chip'},'آخر تحليل: '+new Date(cached.at).toLocaleString('ar-EG'))),
@@ -2371,18 +2371,18 @@ function aiView(){
    };
    const token=await currentUser.getIdToken();
    const isNativeWebView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
-   const apiBase=isNativeWebView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
+   const apiBase=isNativeWebView?'https://client-follow-up-git-main-sasa12221.vercel.app':'';
    const response=await fetch(apiBase+'/api/ai-insights',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload)});
-   const data=await response.json();
-   if(!response.ok)throw new Error(data.error||'تعذر إكمال التحليل');
+   let data;try{data=await response.json()}catch(_){throw new Error('خدمة التحليل لم تُرجع استجابة صالحة (HTTP '+response.status+').')}
+   if(!response.ok){const error=new Error(data.error||'تعذر إكمال التحليل');error.retryable=!!data.retryable;error.code=data.code||'';throw error;}
    aiResultsCache[cacheKey]={...data,at:Date.now()};
   }catch(e){
-   aiResultsCache[cacheKey]={error:e.message||'خطأ غير معروف',at:Date.now()};
+   aiResultsCache[cacheKey]={error:e.message||'خطأ غير معروف',retryable:!!e.retryable,code:e.code||'',at:Date.now()};
   }finally{
    aiBusyKey='';
    draw();
   }
- }}},isBusy?'جاري تحليل أداء '+name+'…':'✦ حلّل أداء '+name+' بالذكاء الاصطناعي');
+ }}},isBusy?'جاري تحليل أداء '+name+'…':(cached&&cached.error?'↻ إعادة المحاولة':'✦ حلّل أداء '+name+' بالذكاء الاصطناعي'));
 
  const welcome=h('div',{class:'welcome'},
   h('div',{},h('span',{class:'eyebrow'},'SMART PERFORMANCE · AI'),h('h2',{},'تحليل ومؤشرات الأداء'),h('p',{},'تحليل الفجوات وخطة تحسين أداء الموظف بناءً على بيانات النظام الفعلية')),
@@ -2436,7 +2436,7 @@ async function notifyTaskTelegram(taskId,event){
  const currentUser=auth&&auth.currentUser;if(!currentUser)throw new Error('جلسة الدخول غير متاحة.');
  const idToken=await currentUser.getIdToken();
  const nativeView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
- const apiBase=nativeView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
+ const apiBase=nativeView?'https://client-follow-up-git-main-sasa12221.vercel.app':'';
  const response=await fetch(apiBase+'/api/telegram-notify',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({taskId,event})});
  const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch(_){throw new Error('خادم الإشعارات لم يُرجع استجابة مفهومة.')};
  if(!response.ok||!result.ok)throw new Error(result.error||'تعذر إرسال إشعارات تيليجرام.');
@@ -2469,7 +2469,7 @@ function taskView(){
   try{
    const idToken=await auth.currentUser.getIdToken(true);
    const nativeView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
-   const apiBase=nativeView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
+   const apiBase=nativeView?'https://client-follow-up-git-main-sasa12221.vercel.app':'';
    const response=await fetch(apiBase+'/api/telegram-link',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({code:pendingTelegramLinkCode,createdAt:pendingTelegramLinkCreatedAt})});
    const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch(_){throw new Error('خادم الربط رجّع استجابة غير مفهومة.')};
    if(!response.ok||!result.ok)throw new Error(result.error||'تعذر ربط تيليجرام.');
