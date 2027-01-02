@@ -103,18 +103,34 @@ service cloud.firestore {
         && request.resource.data.details is string
         && request.resource.data.primaryAssignee is string
         && request.resource.data.participantIds is list
-        && request.resource.data.participantIds.size() > 0
-        && request.resource.data.participantIds.size() <= 20
-        && request.resource.data.primaryAssignee in request.resource.data.participantIds
+        && request.resource.data.participantIds.size() == 1
+        && request.resource.data.participantIds[0] == request.resource.data.primaryAssignee
+        && exists(userPath(request.resource.data.primaryAssignee))
+        && get(userPath(request.resource.data.primaryAssignee)).data.role == 'staff'
         && request.resource.data.status == 'new'
         && request.resource.data.priority in ['low','normal','high','urgent'];
       allow update: if isManager() ||
         (taskParticipant(resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantStatus','status','updatedAt','completedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantStatus','status','updatedAt','completedAt','telegramCompletedNotifiedAt'])
+          && request.resource.data.status in ['new','accepted','progress','blocked','done']
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['telegramCompletedNotifiedAt']) || request.resource.data.status == 'done')
           && request.resource.data.participantStatus is map
           && request.resource.data.participantStatus.diff(resource.data.participantStatus).affectedKeys().hasOnly([request.auth.uid])
           && request.resource.data.participantStatus[request.auth.uid] in ['new','accepted','progress','blocked','done']);
       allow delete: if isAdmin();
+    }
+    match /telegramContacts/{id} {
+      allow get: if isManager() || request.auth.uid == id || resource.data.role in ['admin','manager'];
+      allow list: if isManager() || resource.data.role in ['admin','manager'];
+      allow create, update: if signedIn()
+        && request.auth.uid == id
+        && request.resource.data.keys().hasOnly(['chatId','role','name','telegramUser','linkedAt'])
+        && request.resource.data.chatId is string
+        && request.resource.data.chatId.size() > 0
+        && request.resource.data.role == get(userPath(id)).data.role
+        && request.resource.data.name is string
+        && request.resource.data.linkedAt is number;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == id);
     }
     match /cheques/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
