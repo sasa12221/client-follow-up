@@ -1548,6 +1548,18 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
 .telegram-link-btn{min-height:42px!important;padding:9px 14px!important;border-radius:11px!important;background:#E9F4FC!important;color:#15577D!important;border:1px solid #9BC6E2!important;font-weight:800!important}
 .telegram-link-btn:disabled{opacity:1!important;background:#E7F6EF!important;color:#176B52!important;border-color:#9FD6C0!important}
 @media(max-width:700px){.telegram-link-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important}.telegram-link-wrap{width:100%;align-items:stretch}.telegram-link-note{max-width:none}.telegram-link-btn{width:100%!important}}
+
+/* Manager-controlled Telegram notification recipients */
+.telegram-recipient-panel{margin-top:14px;padding:13px;border:1px solid #344A84;border-radius:13px;background:#0D1938}
+.telegram-recipient-panel h3{margin:0 0 6px;color:#F1F5FF!important;font-size:15px}
+.telegram-recipient-panel .lbl{color:#B7C5E4!important;font-size:12px;line-height:1.7}
+.telegram-recipient-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.telegram-recipient-option{display:flex!important;align-items:center;gap:9px;margin:0!important;padding:10px;border:1px solid #344A84;border-radius:10px;background:#14234B;cursor:pointer;min-width:0}
+.telegram-recipient-option input{width:18px!important;min-width:18px;min-height:18px!important;accent-color:#8055F5}
+.telegram-recipient-option span{display:flex;flex-direction:column;min-width:0;gap:2px}
+.telegram-recipient-option b{color:#F2F5FF!important;font-size:13px}
+.telegram-recipient-option small{color:#AAB9D9!important;font-size:10px;overflow-wrap:anywhere}
+@media(max-width:700px){.telegram-recipient-list{grid-template-columns:1fr}.telegram-recipient-option{padding:9px}}
 </style>
 </head><body>
 <div class="top"><div class="in"><div class="brand"><div class="brand-title"><img class="brand-logo" src="/icons/app-icon.svg" alt="شعار خُطوة"><div><h1>خُطوة</h1><small>متابعة عملاء الشركات</small></div></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
@@ -2500,23 +2512,54 @@ function openTaskForm(){
  const priority=h('select',{id:'tfPriority'},...['normal','low','high','urgent'].map(x=>h('option',{value:x},taskPriorityLabel(x))));
  const due=h('input',{id:'tfDue',type:'datetime-local'});
  const customer=h('select',{id:'tfCustomer'},h('option',{value:''},'بدون عميل مرتبط'),...C.map(c=>h('option',{value:c.id},c.name||'عميل')));
- const o=modal('إنشاء مهمة جديدة',h('label',{},'عنوان المهمة'),title,h('label',{},'تفاصيل الطلب'),details,h('label',{},'الموظف المسؤول'),primary,h('label',{},'الأولوية'),priority,h('label',{},'موعد التسليم'),due,h('label',{},'ربط بعميل'),customer,h('p',{class:'lbl'},'كل مهمة بيكون لها موظف مسؤول واحد فقط، وبيوصله إشعار مباشر عند إسنادها.'),h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{
-  const t=title.value.trim(),d=details.value.trim(),p=primary.value;
-  if(!t||!d||!p){alert('أدخل العنوان والتفاصيل واختر الموظف المسؤول.');return}
-  const c=C.find(x=>x.id===customer.value),id='task_'+Date.now().toString(36);
-  const record={title:t,details:d,createdBy:uid,primaryAssignee:p,participantIds:[p],participantStatus:{[p]:'new'},status:'new',priority:priority.value,dueAt:due.value||'',customerId:c?.id||'',customerName:c?.name||'',createdAt:Date.now(),updatedAt:Date.now(),completedAt:null};
+ const recipientList=h('div',{class:'telegram-recipient-list'},h('p',{class:'lbl'},'جارٍ تحميل الحسابات المرتبطة بتيليجرام…'));
+ const recipientHelp=h('p',{class:'lbl'},'اختار بنفسك الأشخاص اللي هيوصلهم إشعار إنشاء المهمة وإشعار إنجازها. مش هيتم إرسال أي إشعار لحد غير اللي تحدده هنا.');
+ const o=modal('إنشاء مهمة جديدة',
+  h('label',{},'عنوان المهمة'),title,
+  h('label',{},'تفاصيل الطلب'),details,
+  h('label',{},'الموظف المسؤول عن التنفيذ'),primary,
+  h('label',{},'الأولوية'),priority,
+  h('label',{},'موعد التسليم'),due,
+  h('label',{},'ربط بعميل'),customer,
+  h('div',{class:'telegram-recipient-panel'},h('h3',{},'مستلمو إشعارات تيليجرام'),recipientHelp,recipientList),
+  h('div',{class:'row'},
+   h('button',{class:'p',on:{click:async()=>{
+    const t=title.value.trim(),d=details.value.trim(),p=primary.value;
+    if(!t||!d||!p){alert('أدخل العنوان والتفاصيل واختر الموظف المسؤول.');return}
+    const telegramRecipients=[...recipientList.querySelectorAll('input[type=checkbox]:checked')].map(el=>({uid:el.value,chatId:el.getAttribute('data-chat-id')||'',name:el.getAttribute('data-name')||'',role:el.getAttribute('data-role')||''})).filter(x=>x.uid&&x.chatId);
+    const c=C.find(x=>x.id===customer.value),id='task_'+Date.now().toString(36);
+    const record={title:t,details:d,createdBy:uid,createdByName:(UM[uid]||{}).name||((UM[uid]||{}).email)||'الإدارة',primaryAssignee:p,primaryAssigneeName:taskName(p),participantIds:[p],participantStatus:{[p]:'new'},telegramRecipients,status:'new',priority:priority.value,dueAt:due.value||'',customerId:c?.id||'',customerName:c?.name||'',createdAt:Date.now(),updatedAt:Date.now(),completedAt:null};
+    try{
+     await db.collection('tasks').doc(id).set(record);
+     await writeAudit('create','task',id,uid,'إنشاء مهمة: '+t);
+     o.remove();
+     let notice='تم إنشاء المهمة وإسنادها إلى '+taskName(p)+' بنجاح.';
+     if(telegramRecipients.length){
+      try{const result=await notifyTaskTelegram(id,'created');notice+=result.sent?' وتم إرسال الإشعارات إلى '+result.sent+' شخص من اللي اخترتهم.':(' '+(result.message||'لم يتم إرسال إشعارات.'));}
+      catch(te){notice+=' لكن تعذر إرسال إشعارات تيليجرام: '+(te.message||'راجع إعدادات البوت.');console.error(te)}
+     }else{notice+=' لم يتم إرسال إشعارات تيليجرام لأنك لم تحدد أي مستلم.'}
+     alert(notice);
+    }catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
+   }}},'حفظ وإسناد المهمة'),
+   h('button',{on:{click:()=>o.remove()}},'إلغاء')
+  )
+ );
+ (async()=>{
   try{
-   await db.collection('tasks').doc(id).set(record);
-   await writeAudit('create','task',id,uid,'إنشاء مهمة: '+t);
-   o.remove();
-   let notice='تم إنشاء المهمة وإسنادها إلى '+taskName(p)+' بنجاح.';
-   try{
-    const result=await notifyTaskTelegram(id,'created');
-    notice+=' وتم إرسال الإشعارات إلى '+result.sent+' حساب تيليجرام.'+(result.failed?' (تعذر إرسال '+result.failed+' رسالة)':'');
-   }catch(te){notice+=' لكن لم يتم إرسال إشعارات تيليجرام: '+(te.message||'اربط حساب الموظف والمديرين بالبوت أولاً.');console.error(te)}
-   alert(notice);
-  }catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
- } }},'حفظ وإسناد المهمة'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
+   const snap=await db.collection('telegramContacts').get();
+   const linked=snap.docs.map(doc=>({uid:doc.id,...(doc.data()||{})})).filter(x=>x.chatId&&TEAM[x.uid]&&TEAM[x.uid].active!==false).sort((a,b)=>String(a.name||taskName(a.uid)).localeCompare(String(b.name||taskName(b.uid)),'ar'));
+   if(!linked.length){recipientList.replaceChildren(h('p',{class:'lbl'},'لا يوجد أشخاص مربوطون بتيليجرام حتى الآن. اربط حسابات الأشخاص المطلوب إشعارهم أولاً.'));return}
+   const roleLabel={admin:'مدير النظام',manager:'مدير',staff:'موظف'};
+   recipientList.replaceChildren(...linked.map(person=>{
+    const role=(TEAM[person.uid]||{}).role||person.role||'staff';
+    const checkbox=h('input',{type:'checkbox',value:person.uid,'data-chat-id':String(person.chatId),'data-name':person.name||taskName(person.uid),'data-role':role});
+    return h('label',{class:'telegram-recipient-option'},checkbox,h('span',{},h('b',{},person.name||taskName(person.uid)),h('small',{},(roleLabel[role]||'مستخدم')+(person.telegramUser?' · '+person.telegramUser:''))));
+   }));
+  }catch(e){
+   console.error('Load Telegram recipients failed',e);
+   recipientList.replaceChildren(h('p',{class:'bad'},'تعذر تحميل قائمة المستلمين. تأكد من صلاحيات Firestore وأن حسابك مدير.'));
+  }
+ })();
 }
 async function updateTaskStatus(t,status){
  const next={...(t.participantStatus||{}),[uid]:status};const allDone=(t.participantIds||[]).every(id=>next[id]==='done');
