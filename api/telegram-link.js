@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
     const authorization = String(req.headers.authorization || "").trim();
     if (!/^Bearer\s+/i.test(authorization)) return res.status(401).json({ error: "سجّل الدخول إلى خُطوة أولاً." });
     const token = authorization.replace(/^Bearer\s+/i, "").trim();
-    const verify = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + process.env.FIREBASE_API_KEY, {
+    const verify = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + "AIzaSyCxRL8wqnoru4YgVjDRBzdahvR8octnKfg", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token })
     });
     const verified = await verify.json(), user = verified.users && verified.users[0];
