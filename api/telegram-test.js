@@ -12,9 +12,10 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({error:"Method not allowed"});
   try {
-    const tokenMatch = String(req.headers.authorization || "").match(/^Bearer\\s+(.+)$/i);
-    if (!tokenMatch) return res.status(401).json({error:"سجّل الدخول إلى خُطوة أولاً."});
-    const token = tokenMatch[1];
+    const authorization = String(req.headers.authorization || "").trim();
+    if (authorization.slice(0, 7).toLowerCase() !== "bearer ") return res.status(401).json({error:"سجّل الدخول إلى خُطوة أولاً."});
+    const token = authorization.slice(7).trim();
+    if (!token) return res.status(401).json({error:"سجّل الدخول إلى خُطوة أولاً."});
     const verify = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FIREBASE_API_KEY, {
       method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({idToken:token})
     });
