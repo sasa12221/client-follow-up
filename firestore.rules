@@ -96,7 +96,7 @@ service cloud.firestore {
         );
       }
       allow get, list: if isManager() || taskParticipant(resource.data);
-      allow create: if canWork()
+      allow create: if isManager()
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
