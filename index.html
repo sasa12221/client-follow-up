@@ -2867,4 +2867,30 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  try{if(typeof window.boot!=='function')throw new Error('دالة تشغيل النظام غير متاحة');window.boot()}catch(e){console.error('Application boot failed',e);showError('تعذر تشغيل النظام',e.message||String(e))}
 })();
 </script>
+
+<script>
+/* Khotwa PWA install action */
+(function(){
+ let deferredPrompt=null;
+ const btn=document.createElement('button');
+ btn.type='button';
+ btn.textContent='تثبيت خُطوة';
+ btn.setAttribute('aria-label','تثبيت تطبيق خُطوة على الجهاز');
+ btn.style.cssText='position:fixed;z-index:20;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:14px;background:#183A5A;color:#fff;border:1px solid #A88A4A;border-radius:14px;padding:11px 16px;font:700 14px Arial,sans-serif;box-shadow:0 4px 16px #0003;display:none';
+ document.body.appendChild(btn);
+ window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredPrompt=e;btn.style.display='block';
+ });
+ btn.addEventListener('click',async function(){
+  if(!deferredPrompt){
+   alert('لو خيار التثبيت مش ظاهر: افتح الرابط في Google Chrome ثم اضغط ⋮ واختر تثبيت التطبيق. لو بتستخدم متصفحًا آخر، جرّب Chrome.');
+   return;
+  }
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;btn.style.display='none';
+ });
+ window.addEventListener('appinstalled',function(){btn.style.display='none';deferredPrompt=null});
+})();
+</script>
 </body></html>
