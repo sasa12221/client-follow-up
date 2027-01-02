@@ -47,3 +47,25 @@
 
 ### تكامل Telegram
 واجهة المهام تحفظ التكليفات وحالاتها داخل Firestore. إرسال رسائل Telegram الفعلية لم يتم تفعيله في هذه النسخة؛ يحتاج إعداد Bot Token كسرّ على الخادم (Vercel Environment Variable أو Cloud Functions)، وربط آمن لكل مستخدم بمعرّف محادثته. لا تضع Bot Token في `index.html` أو أي ملف يصل للمتصفح.
+
+
+## تذكيرات المهام التلقائية عبر Telegram
+
+- يعمل ملف `.github/workflows/telegram-task-reminders.yml` كل ساعة (UTC) ويستدعي `/api/telegram-task-reminders`.
+- تُفحص المهام المفتوحة فقط: جديدة، تم الاستلام، قيد التنفيذ، وبانتظار إجراء.
+- يُرسل التذكير بعد مرور 60 دقيقة دون تغيير في `updatedAt`، ثم يتكرر كل ساعة ما دامت المهمة بلا تحديث أو إتمام.
+- يصل التذكير إلى الموظف المسؤول، منشئ المهمة، وكل المستلمين المحددين في المهمة ممن ربطوا حساباتهم بالبوت.
+- لا تُحدّث رسالة التذكير حقل `updatedAt`، لذلك لا تُعتبر الرسالة نفسها نشاطًا على المهمة.
+- يُحفظ سجل وصول المستلمين بنجاح لمنع تكرار الإرسال لهم عند إعادة المحاولة بعد فشل جزئي.
+
+### إعدادات التشغيل المطلوبة
+
+أضف في Vercel Production:
+- `TELEGRAM_BOT_TOKEN`: توكن البوت من BotFather.
+- `FIREBASE_SERVICE_ACCOUNT_JSON`: محتوى JSON لمفتاح Service Account الخاص بمشروع Firebase `corporate412-46912`، ويُحفظ كمتغير حساس.
+- `CRON_SECRET`: قيمة عشوائية طويلة لا تقل عن 32 حرفًا.
+
+أضف في GitHub Repository > Settings > Secrets and variables > Actions:
+- `KHOTWA_CRON_SECRET`: نفس قيمة `CRON_SECRET` حرفيًا.
+
+يجب أن يكون لحساب الخدمة صلاحية قراءة وكتابة Firestore (مثل دور Cloud Datastore User). لا تضع مفتاح Service Account أو توكن Telegram في ملفات المستودع أو داخل الواجهة.
