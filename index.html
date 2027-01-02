@@ -2379,7 +2379,10 @@ function taskView(){
   try{
    const idToken=await auth.currentUser.getIdToken();
    const response=await fetch('/api/telegram-test',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:'{}'});
-   const result=await response.json();
+   const raw=await response.text();
+   let result={};
+   try{result=JSON.parse(raw)}catch(_){throw new Error('خادم الإشعارات رجّع استجابة غير مفهومة (HTTP '+response.status+'). جرّب تحديث الصفحة، ولو تكررت ابعتلي صورة الخطأ.')}
+
    if(!response.ok||!result.ok)throw new Error(result.error||'تعذر اختبار البوت.');
    alert('ممتاز! '+result.message+' افتح تيليجرام وتأكد من وصول الرسالة.');
   }catch(e){alert(e.message||'تعذر الاتصال بتيليجرام.')}
