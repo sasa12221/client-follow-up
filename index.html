@@ -2504,7 +2504,7 @@ async function completeTask(t){
  }catch(e){alert('تعذر إكمال المهمة: '+(e.message||e.code||''))}
 }
 function showTaskDetails(t){
- modal('تفاصيل المهمة',h('h3',{},t.title),h('p',{},t.details),h('div',{class:'kv'},h('div',{},h('span',{class:'lbl'},'أنشأها'),h('b',{},taskName(t.createdBy))),h('div',{},h('span',{class:'lbl'},'الموظف المسؤول'),h('b',{},taskName(t.primaryAssignee))),h('div',{},h('span',{class:'lbl'},'حالة المهمة'),h('b',{},taskStatusLabel(t.status))),h('div',{},h('span',{class:'lbl'},'موعد التسليم'),h('b',{},taskDate(t.dueAt))),h('div',{},h('span',{class:'lbl'},'الأولوية'),h('b',{},taskPriorityLabel(t.priority))));
+ modal('تفاصيل المهمة',h('h3',{},t.title),h('p',{},t.details),h('div',{class:'kv'},h('div',{},h('span',{class:'lbl'},'أنشأها'),h('b',{},taskName(t.createdBy))),h('div',{},h('span',{class:'lbl'},'الموظف المسؤول'),h('b',{},taskName(t.primaryAssignee))),h('div',{},h('span',{class:'lbl'},'حالة المهمة'),h('b',{},taskStatusLabel(t.status))),h('div',{},h('span',{class:'lbl'},'موعد التسليم'),h('b',{},taskDate(t.dueAt))),h('div',{},h('span',{class:'lbl'},'الأولوية'),h('b',{},taskPriorityLabel(t.priority)))));
 }
 
 const TABS=[['dash','المتابعة',dash,'🏠'],['ai','الذكاء الاصطناعي',aiView,'✦'],['cust','العملاء',cust,'👥'],['pipeline','الفرص البيعية',salesPipelineView,'🎯'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️'],['tasks','المهام',taskView,'☑️']];
