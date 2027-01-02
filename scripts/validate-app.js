@@ -28,8 +28,16 @@ for (const [label, pattern] of [
   ["employee aggregate cheque return handling", /aggregateReturn===true&&x\.status==='bnc'/]
 ]) if (!pattern.test(html)) fail("Missing required feature/check: " + label);
 
-try { new vm.Script(read("api/ai-insights.js"), { filename: "api/ai-insights.js" }); }
-catch (error) { fail("API JavaScript syntax error: " + error.message); }
+for (const file of ["api/ai-insights.js", "api/telegram-notify.js", "api/telegram-link.js", "api/telegram-test.js"]) {
+  try { new vm.Script(read(file), { filename: file }); }
+  catch (error) { fail("API JavaScript syntax error in " + file + ": " + error.message); }
+}
+
+for (const [label, pattern] of [
+  ["Telegram assignee auto-selection", /checkbox\.checked=person\.uid===primary\.value/],
+  ["Telegram failed-recipient retry", /function retryTaskTelegram\(task\)/],
+  ["Telegram partial delivery tracking", /telegramCreatedSentTo/]
+]) if (!pattern.test(html) && !pattern.test(read("api/telegram-notify.js"))) fail("Missing required task notification check: " + label);
 
 const cap = JSON.parse(read("capacitor.config.json"));
 const web = JSON.parse(read("manifest.webmanifest"));
