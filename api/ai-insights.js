@@ -178,6 +178,15 @@ module.exports = async function handler(req, res) {
     const raw = result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
     if (!raw) return res.status(502).json({ error: "لم يصل رد صالح من Gemini." });
     let parsed; try { parsed = JSON.parse(raw); } catch (_) { return res.status(502).json({ error: "صيغة رد الذكاء الاصطناعي غير صالحة." }); }
-    return res.status(200).json({ summary:String(parsed.summary||"").slice(0,1500), actions:Array.isArray(parsed.actions)?parsed.actions.slice(0,6).map(x=>String(x).slice(0,500)):[], dailyPlan:String(parsed.dailyPlan||"").slice(0,1000), weeklyPlan:String(parsed.weeklyPlan||"").slice(0,1500), caveats:String(parsed.caveats||"").slice(0,700) });
+    return res.status(200).json({
+      summary:String(parsed.summary||"").slice(0,1500),
+      actions:Array.isArray(parsed.actions)?parsed.actions.slice(0,6).map(x=>String(x).slice(0,500)):[],
+      dailyPlan:String(parsed.dailyPlan||"").slice(0,1000),
+      weeklyPlan:String(parsed.weeklyPlan||"").slice(0,1500),
+      caveats:String(parsed.caveats||"").slice(0,700),
+      fallback:parsed.fallback===true,
+      provider:parsed.fallback===true?"local-metrics":"gemini",
+      attempts:Number.isFinite(Number(parsed.attempts))?Number(parsed.attempts):attempts
+    });
   } catch (e) { console.error("AI insights error", e); return res.status(500).json({ error: "حدث خطأ داخلي أثناء إعداد التحليل." }); }
 };
