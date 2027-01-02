@@ -63,8 +63,9 @@ const priorityLabel = value => ({
 }[String(value || "").toLowerCase()] || "🟡 عادية");
 const dueLabel = value => {
   if (!value) return "غير محدد";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? String(value) : new Intl.DateTimeFormat("ar-EG", {
+  const raw = String(value);
+  const d = new Date(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(raw) ? raw + ":00+02:00" : /^\\d+$/.test(raw) ? Number(raw) : value);
+  return Number.isNaN(d.getTime()) ? raw : new Intl.DateTimeFormat("ar-EG", {
     timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
   }).format(d);
 };
@@ -132,7 +133,7 @@ module.exports = async function handler(req, res) {
     const task = decodeDoc(taskDoc);
     const isCreator = task.createdBy === uid;
     const isAssignee = task.primaryAssignee === uid;
-    if (event === "created" && (!["admin", "manager"].includes(role) || !isCreator || task.status !== "new")) {
+    if (event === "created" && (!isCreator || task.status !== "new")) {
       return res.status(403).json({ error: "لا تملك صلاحية إرسال إشعار إنشاء هذه المهمة." });
     }
     if (event === "completed" && (!isAssignee || task.status !== "done")) {
@@ -145,7 +146,9 @@ module.exports = async function handler(req, res) {
     const assigneeDoc = await getDoc("telegramContacts/" + encodeURIComponent(task.primaryAssignee), token);
     const assigneeContact = assigneeDoc ? decodeDoc(assigneeDoc) : null;
     const managers = await queryManagers(token);
-    const employeeName = assigneeContact && assigneeContact.name || "الموظف المسؤول";
+    const assigneeDirectoryDoc = await getDoc("teamDirectory/" + encodeURIComponent(task.primaryAssignee), token);
+    const assigneeDirectory = assigneeDirectoryDoc ? decodeDoc(assigneeDirectoryDoc) : null;
+    const employeeName = assigneeDirectory && assigneeDirectory.name || assigneeContact && assigneeContact.name || "الموظف المسؤول";
     const creatorName = profile.name || profile.email || "الإدارة";
     const recipients = new Map();
     if (event === "created" && assigneeContact && assigneeContact.chatId) {
