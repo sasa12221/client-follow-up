@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
     const payload = req.body && typeof req.body === "object" ? req.body : {};
     const code = String(payload.code || "").trim();
     const createdAt = Number(payload.createdAt || 0);
-    if (!/^\\d{8}$/.test(code)) return res.status(400).json({ error: "طلب الربط غير صالح. ابدأ الربط من خُطوة مرة أخرى." });
+    if (!/^\d{8}$/.test(code)) return res.status(400).json({ error: "طلب الربط غير صالح. ابدأ الربط من خُطوة مرة أخرى." });
     if (!Number.isFinite(createdAt) || !createdAt || Date.now() - createdAt > 10 * 60 * 1000 || createdAt > Date.now() + 60 * 1000) {
       return res.status(400).json({ error: "انتهت صلاحية رابط الربط. ابدأ محاولة جديدة من خُطوة." });
     }
