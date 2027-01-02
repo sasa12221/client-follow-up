@@ -2389,6 +2389,16 @@ function taskName(id){const u=TEAM[id]||UM[id]||{};return u.name||(u.email||'').
 function taskStatusLabel(x){return ({new:'جديدة',accepted:'تم الاستلام',progress:'قيد التنفيذ',blocked:'بانتظار إجراء',done:'مكتملة'})[x]||'جديدة'}
 function taskPriorityLabel(x){return ({low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'})[x]||'عادية'}
 function taskDate(v){if(!v)return '—';try{return new Date(v).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return v}}
+async function notifyTaskTelegram(taskId,event){
+ const currentUser=auth&&auth.currentUser;if(!currentUser)return {ok:false,error:'جلسة الدخول غير متاحة.'};
+ const idToken=await currentUser.getIdToken();
+ const nativeView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+ const apiBase=nativeView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
+ const response=await fetch(apiBase+'/api/telegram-notify',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({taskId,event})});
+ const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch(_){throw new Error('خادم الإشعارات لم يُرجع استجابة مفهومة.')};
+ if(!response.ok||!result.ok)throw new Error(result.error||'تعذر إرسال إشعارات تيليجرام.');
+ return result;
+}
 function taskView(){
  const mine=TASKS.filter(t=>t.createdBy===uid||t.primaryAssignee===uid||(t.participantIds||[]).includes(uid));
  const visible=ed?TASKS:mine;
@@ -2396,23 +2406,31 @@ function taskView(){
  const stats=h('div',{class:'grid task-kpis'},
   ...[['إجمالي المهام',visible.length],['قيد التنفيذ',active.length],['مكتملة',done.length],['متأخرة',late.length]].map(([n,v])=>h('div',{class:'card'},h('span',{class:'lbl'},n),h('span',{class:'big'},String(v)))));
  const create=h('button',{class:'p',on:{click:()=>openTaskForm()}},'＋ إنشاء مهمة');
- const testTelegram=h('button',{on:{click:async()=>{
+ let pendingTelegramLinkCode='';
+ const testTelegram=h('button',{class:'telegram-link-btn',on:{click:async()=>{
   if(!auth||!auth.currentUser){alert('سجّل الدخول أولاً.');return}
-  testTelegram.disabled=true;testTelegram.textContent='جارٍ اختبار تيليجرام…';
+  if(!pendingTelegramLinkCode){
+   const random=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(random);
+   pendingTelegramLinkCode=String(100000+(random[0]||Math.floor(Math.random()*900000))%900000);
+   alert('ربط حساب تيليجرام بخُطوة\\n\\n1) افتح @KhotwaTasksBot واضغط Start.\\n2) ابعت للبوت الرسالة دي بالضبط:\\n/link '+pendingTelegramLinkCode+'\\n3) ارجع واضغط «تأكيد الربط».');
+   testTelegram.textContent='تأكيد ربط تيليجرام';return;
+  }
+  testTelegram.disabled=true;testTelegram.textContent='جارٍ التحقق من الربط…';
   try{
    const idToken=await auth.currentUser.getIdToken();
    const nativeView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
    const apiBase=nativeView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
-   const response=await fetch(apiBase+'/api/telegram-test',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:'{}'});
-   const raw=await response.text();
-   let result={};
-   try{result=JSON.parse(raw)}catch(_){throw new Error('خادم الإشعارات رجّع استجابة غير مفهومة (HTTP '+response.status+'). جرّب تحديث الصفحة، ولو تكررت ابعتلي صورة الخطأ.')}
-
-   if(!response.ok||!result.ok)throw new Error(result.error||'تعذر اختبار البوت.');
-   alert('ممتاز! '+result.message+' افتح تيليجرام وتأكد من وصول الرسالة.');
-  }catch(e){alert(e.message||'تعذر الاتصال بتيليجرام.')}
-  finally{testTelegram.disabled=false;testTelegram.textContent='✈ اختبار رسالة تيليجرام لي';}
- }}},'✈ اختبار رسالة تيليجرام لي');
+   const response=await fetch(apiBase+'/api/telegram-link',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({code:pendingTelegramLinkCode})});
+   const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch(_){throw new Error('خادم الربط رجّع استجابة غير مفهومة.')};
+   if(!response.ok||!result.ok)throw new Error(result.error||'تعذر ربط تيليجرام.');
+   const profile=UM[uid]||{};
+   await db.collection('telegramContacts').doc(uid).set({chatId:String(result.chatId),role:profile.role||'staff',name:taskName(uid),telegramUser:result.telegramUser||'',linkedAt:Date.now()});
+   pendingTelegramLinkCode='';
+   alert('✅ تم ربط تيليجرام بحسابك بنجاح. من دلوقتي هتوصلك إشعارات المهام الخاصة بيك.');
+   testTelegram.textContent='إعادة ربط تيليجرام';
+  }catch(e){alert(e.message||'تعذر ربط تيليجرام. اتأكد إنك بعت كود الربط للبوت.');testTelegram.textContent='تأكيد ربط تيليجرام'}
+  finally{testTelegram.disabled=false}
+ }}},'🔗 ربط حسابي بتيليجرام');
  const filter=h('select',{id:'taskFilter',on:{change:()=>renderTaskList()}},h('option',{value:'all'},'كل الحالات'),...['new','accepted','progress','blocked','done'].map(x=>h('option',{value:x},taskStatusLabel(x))));
  const search=h('input',{id:'taskSearch',placeholder:'ابحث بعنوان المهمة أو التفاصيل',on:{input:()=>renderTaskList()}});
  const list=h('div',{id:'taskList'});
@@ -2428,7 +2446,7 @@ function taskView(){
   return h('article',{class:'card task-card'},
    h('div',{class:'task-card-head'},h('div',{},h('span',{class:'chip'},taskPriorityLabel(t.priority)),h('h3',{},t.title||'مهمة بدون عنوان')),h('span',{class:'chip task-status-'+t.status},taskStatusLabel(t.status))),
    h('p',{class:'task-details'},t.details||'بدون تفاصيل'),
-   h('div',{class:'task-meta'},h('span',{},'المسؤول الأساسي: '+taskName(t.primaryAssignee)),h('span',{},'المشاركون: '+(participants||'—')),h('span',{},'موعد التسليم: '+taskDate(t.dueAt)),h('span',{},'العميل: '+(t.customerName||'غير مرتبط'))),
+   h('div',{class:'task-meta'},h('span',{},'الموظف المسؤول: '+taskName(t.primaryAssignee)),h('span',{},'موعد التسليم: '+taskDate(t.dueAt)),h('span',{},'العميل: '+(t.customerName||'غير مرتبط'))),
    h('div',{class:'row task-actions'},
     isParticipant&&t.status!=='done'?h('button',{class:'p',on:{click:()=>updateTaskStatus(t,'progress')}},'بدء التنفيذ'):null,
     isParticipant&&t.status!=='done'?h('button',{on:{click:()=>updateTaskStatus(t,'blocked')}},'بانتظار إجراء'):null,
@@ -2441,38 +2459,27 @@ function taskView(){
 }
 function openTaskForm(){
  if(!wr){alert('لا تملك صلاحية إنشاء المهام.');return}
- const staff=Object.entries(TEAM).filter(([id,u])=>u.active!==false&&['staff','manager','admin'].includes(u.role));
+ const staff=Object.entries(TEAM).filter(([id,u])=>u.active!==false&&u.role==='staff');
  const title=h('input',{id:'tfTitle',placeholder:'مثال: مراجعة طلب العميل'});
  const details=h('textarea',{id:'tfDetails',placeholder:'اكتب كل تفاصيل الطلب والمطلوب تنفيذه',rows:'4'});
- const primary=h('select',{id:'tfPrimary'},h('option',{value:''},'اختر الموظف المسؤول الأساسي'),...staff.map(([id,u])=>h('option',{value:id},taskName(id))));
- const participants=h('div',{class:'task-participant-picker'},...staff.map(([id,u])=>h('label',{class:'task-check'},h('input',{type:'checkbox',value:id,'data-task-participant':'1'}),h('span',{},taskName(id)))));
+ const primary=h('select',{id:'tfPrimary'},h('option',{value:''},'اختر الموظف المسؤول'),...staff.map(([id,u])=>h('option',{value:id},taskName(id))));
  const priority=h('select',{id:'tfPriority'},...['normal','low','high','urgent'].map(x=>h('option',{value:x},taskPriorityLabel(x))));
  const due=h('input',{id:'tfDue',type:'datetime-local'});
  const customer=h('select',{id:'tfCustomer'},h('option',{value:''},'بدون عميل مرتبط'),...C.map(c=>h('option',{value:c.id},c.name||'عميل')));
- const o=modal('إنشاء مهمة جديدة',h('label',{},'عنوان المهمة'),title,h('label',{},'تفاصيل الطلب'),details,h('label',{},'الموظف المسؤول الأساسي'),primary,h('label',{},'الموظفون المشاركون'),participants,h('label',{},'الأولوية'),priority,h('label',{},'موعد التسليم'),due,h('label',{},'ربط بعميل'),customer,h('p',{class:'lbl'},'المسؤول الأساسي يتابع المشاركين. لا تُغلق المهمة إلا بعد اكتمال جميع المشاركين.'),h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{
-  const t=title.value.trim(),d=details.value.trim(),p=primary.value,ids=[...participants.querySelectorAll('input:checked')].map(x=>x.value);
-  if(!t||!d||!p){alert('أدخل العنوان والتفاصيل واختر المسؤول الأساسي.');return}
-  if(!ids.includes(p))ids.push(p);
-  if(!ids.length){alert('اختر موظفًا واحدًا على الأقل.');return}
+ const o=modal('إنشاء مهمة جديدة',h('label',{},'عنوان المهمة'),title,h('label',{},'تفاصيل الطلب'),details,h('label',{},'الموظف المسؤول'),primary,h('label',{},'الأولوية'),priority,h('label',{},'موعد التسليم'),due,h('label',{},'ربط بعميل'),customer,h('p',{class:'lbl'},'كل مهمة بيكون لها موظف مسؤول واحد فقط، وبيوصله إشعار مباشر عند إسنادها.'),h('div',{class:'row'},h('button',{class:'p',on:{click:async()=>{
+  const t=title.value.trim(),d=details.value.trim(),p=primary.value;
+  if(!t||!d||!p){alert('أدخل العنوان والتفاصيل واختر الموظف المسؤول.');return}
   const c=C.find(x=>x.id===customer.value),id='task_'+Date.now().toString(36);
-  const record={title:t,details:d,createdBy:uid,primaryAssignee:p,participantIds:ids,status:'new',participantStatus:Object.fromEntries(ids.map(x=>[x,'new'])),priority:priority.value,dueAt:due.value||'',customerId:c?.id||'',customerName:c?.name||'',createdAt:Date.now(),updatedAt:Date.now(),completedAt:null};
+  const record={title:t,details:d,createdBy:uid,primaryAssignee:p,participantIds:[p],participantStatus:{[p]:'new'},status:'new',priority:priority.value,dueAt:due.value||'',customerId:c?.id||'',customerName:c?.name||'',createdAt:Date.now(),updatedAt:Date.now(),completedAt:null};
   try{
    await db.collection('tasks').doc(id).set(record);
    await writeAudit('create','task',id,uid,'إنشاء مهمة: '+t);
    o.remove();
-   let notice='تم إنشاء المهمة وإسنادها بنجاح.';
+   let notice='تم إنشاء المهمة وإسنادها إلى '+taskName(p)+' بنجاح.';
    try{
-    const currentUser=auth.currentUser;
-    if(currentUser){
-     const idToken=await currentUser.getIdToken();
-     const nativeView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
-     const apiBase=nativeView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
-     const response=await fetch(apiBase+'/api/telegram-test',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({task:{title:t,details:d,priority:priority.value,primaryAssignee:taskName(p),dueAt:due.value||'',customerName:c?.name||''}})});
-     const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch(_){}
-     if(response.ok&&result.ok)notice+=' وتم إرسال إشعار تيليجرام لحسابك.';
-     else notice+=' لكن تعذر إرسال إشعار تيليجرام: '+(result.error||'تحقق من إعداد البوت وابدأ المحادثة معه.');
-    }else notice+=' لكن جلسة الدخول غير متاحة لإرسال إشعار تيليجرام.';
-   }catch(te){notice+=' لكن حصل خطأ أثناء إرسال إشعار تيليجرام.';console.error(te)}
+    const result=await notifyTaskTelegram(id,'created');
+    notice+=' وتم إرسال الإشعارات إلى '+result.sent+' حساب تيليجرام.'+(result.failed?' (تعذر إرسال '+result.failed+' رسالة)':'');
+   }catch(te){notice+=' لكن لم يتم إرسال إشعارات تيليجرام: '+(te.message||'اربط حساب الموظف والمديرين بالبوت أولاً.');console.error(te)}
    alert(notice);
   }catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
  } }},'حفظ وإسناد المهمة'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
@@ -2483,41 +2490,15 @@ async function updateTaskStatus(t,status){
  catch(e){alert('تعذر تحديث المهمة: '+(e.message||e.code||''))}
 }
 async function completeTask(t){
- const next={...(t.participantStatus||{}),[uid]:'done'},allDone=(t.participantIds||[]).every(id=>next[id]==='done');
- try{await db.collection('tasks').doc(t.id).update({participantStatus:next,status:allDone?'done':'progress',updatedAt:Date.now(),...(allDone?{completedAt:Date.now()}: {})});await writeAudit('complete','task',t.id,t.primaryAssignee,allDone?'اكتملت المهمة بالكامل':'أكمل '+taskName(uid)+' الجزء الخاص به');alert(allDone?'اكتمل جميع أجزاء المهمة وتم إغلاقها تلقائيًا.':'تم تسجيل إنجازك. المهمة ما زالت مفتوحة لحين انتهاء باقي المشاركين.');}
- catch(e){alert('تعذر إكمال المهمة: '+(e.message||e.code||''))}
-}
-function showTaskDetails(t){
- const people=(t.participantIds||[]).map(id=>h('div',{class:'task-person-row'},h('b',{},taskName(id)),h('span',{class:'chip'},taskStatusLabel((t.participantStatus||{})[id]||'new'))));
- modal('تفاصيل المهمة',h('h3',{},t.title),h('p',{},t.details),h('div',{class:'kv'},h('div',{},h('span',{class:'lbl'},'أنشأها'),h('b',{},taskName(t.createdBy))),h('div',{},h('span',{class:'lbl'},'المسؤول الأساسي'),h('b',{},taskName(t.primaryAssignee))),h('div',{},h('span',{class:'lbl'},'موعد التسليم'),h('b',{},taskDate(t.dueAt))),h('div',{},h('span',{class:'lbl'},'الأولوية'),h('b',{},taskPriorityLabel(t.priority)))),h('h3',{},'حالة المشاركين'),h('div',{class:'task-people'},people));
-}
-
-const TABS=[['dash','المتابعة',dash,'🏠'],['ai','الذكاء الاصطناعي',aiView,'✦'],['cust','العملاء',cust,'👥'],['pipeline','الفرص البيعية',salesPipelineView,'🎯'],['reports','التقارير الشهرية',reportsView,'📊'],['followups','مواعيد المتابعة',followupsView,'📅'],['alerts','الإشعارات',notificationsView,'🔔'],['pkg','فتح حسابات جديدة',packagesView,'＋'],['chq','الشيكات',chq,'🧾'],['arch','الأرشيف',arch,'🗂️'],['audit','سجل التدقيق',auditView,'📋'],['users','المستخدمون',usersView,'⚙️'],['tasks','المهام',taskView,'☑️']];
-const MOBILE_PRIMARY_TABS=['dash','cust','followups','reports'];
-function openMoreMenu(items){
- let menu;
- const choices=items.map(([key,label,view,ic])=>h('button',{class:'more-menu-item',on:{click:()=>{menu.remove();tab=key;q='';fs='';draw()}}},
-  h('span',{class:'more-menu-icon'},ic),h('b',{},label),h('span',{class:'more-menu-arrow'},'›')
- ));
- menu=modal('المزيد من الأقسام',h('p',{class:'more-menu-hint'},'الأقسام الإضافية والإدارية'),h('div',{class:'more-menu-grid'},choices));
- menu.classList.add('more-menu-overlay');
- const menuPanel=menu.querySelector('.m');
- if(menuPanel)menuPanel.classList.add('more-menu-panel');
-}
-
-function lab(){document.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=hs[i]||''))})}
-function draw(keepFocus){
- const nv=$('#nav');
- const activeRole=(UM[uid]||{}).role||'';
- const canUseAI=ed||wr||['admin','manager','staff'].includes(activeRole);
- const visibleTabs=TABS.filter(t=>(t[0]!=='users'||ed)&&(t[0]!=='audit'||ed)&&(t[0]!=='reports'||ed)&&(t[0]!=='ai'||canUseAI));
- const isMobile=window.innerWidth<=700;
- const makeTab=([k,n,f,ic])=>h('button',{
-  class:(k===tab?'on ':'')+(k==='ai'?'nav-ai':''),
-  'data-tab':k,
-  title:k==='ai'?'تحليل ومؤشرات الأداء باستخدام الذكاء الاصطناعي':n,
-  on:{click:()=>{tab=k;q='';fs='';draw()}}
- },h('b',{class:'ic'},ic),h('span',{},n));
+ try{
+  const completedAt=Date.now(),next={...(t.participantStatus||{}),[uid]:'done'};
+  await db.collection('tasks').doc(t.id).update({participantStatus:next,status:'done',updatedAt:completedAt,completedAt});
+  await writeAudit('complete','task',t.id,t.primaryAssignee,'أنهى '+taskName(uid)+' المهمة');
+  let msg='✅ تم تسجيل إنجاز المهمة بنجاح.';
+  try{const result=await notifyTaskTelegram(t.id,'completed');msg+=' وتم إرسال إشعار للمديرين ('+result.sent+' رسالة).'}catch(te){msg+=' لكن تعذر إرسال إشعار المديرين: '+(te.message||'تحقق من ربط حساباتهم بتيليجرام.');console.error(te)}
+  alert(msg);
+ }catch(e){alert('تعذر إكمال المهمة: '+(e.message||e.code||''))}
+},h('b',{class:'ic'},ic),h('span',{},n));
  if(isMobile){
   const primary=MOBILE_PRIMARY_TABS.map(key=>visibleTabs.find(t=>t[0]===key)).filter(Boolean);
   const more=visibleTabs.filter(t=>!MOBILE_PRIMARY_TABS.includes(t[0]));
