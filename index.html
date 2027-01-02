@@ -1798,7 +1798,7 @@ function dash(){
    let data;
    try{data=await response.json()}catch(_){throw new Error('خدمة التحليل لم تُرجع استجابة صالحة (HTTP '+response.status+').')}
    if(!response.ok)throw new Error(data.error||'تعذر إكمال التحليل (HTTP '+response.status+').');
-   aiResult.replaceChildren(h('h3',{},'خطة إغلاق الفجوة'),h('p',{},data.summary||'تم التحليل.'),...(Array.isArray(data.actions)?data.actions.map(x=>h('p',{},'• '+x)):[]),data.dailyPlan?h('p',{},'خطة اليوم: '+data.dailyPlan):null,data.weeklyPlan?h('p',{},'خطة الأسبوع: '+data.weeklyPlan):null,data.caveats?h('small',{},'ملاحظات: '+data.caveats):null);
+   aiResult.replaceChildren(h('h3',{},data.fallback?'تحليل مؤشرات الأداء (بديل مؤقت)':'خطة إغلاق الفجوة'),...(data.fallback?[h('small',{class:'lbl'},'Gemini غير متاح مؤقتًا؛ تم إعداد هذا التقييم حسابيًا من بيانات الموظف المسجلة، دون اختلاق أرقام.')]:[]),h('p',{},data.summary||'تم التحليل.'),...(Array.isArray(data.actions)?data.actions.map(x=>h('p',{},'• '+x)):[]),data.dailyPlan?h('p',{},'خطة اليوم: '+data.dailyPlan):null,data.weeklyPlan?h('p',{},'خطة الأسبوع: '+data.weeklyPlan):null,data.caveats?h('small',{},'ملاحظات: '+data.caveats):null);
   }catch(e){const message=String(e&&e.message||'');const temporary=!!(e&&e.retryable)||!!(e&&e.code==='AI_TEMPORARILY_UNAVAILABLE');aiResult.textContent=temporary?'خدمة التحليل مشغولة حاليًا. بياناتك محفوظة؛ اضغط «إعادة المحاولة» بعد دقيقة.':('لم يكتمل التحليل: '+(/Failed to fetch|NetworkError|Load failed/i.test(message)?'تعذر الاتصال بخدمة التحليل. تأكد من الإنترنت ثم أعد المحاولة.':message||'خطأ غير متوقع'))}
   finally{aiButton.disabled=false;aiButton.textContent=aiResult.textContent.startsWith('خدمة التحليل مشغولة')?'↻ إعادة المحاولة':'✦ حلّل الفجوة بالذكاء الاصطناعي'}
  }}},'✦ حلّل الفجوة بالذكاء الاصطناعي');
@@ -2339,11 +2339,12 @@ function aiView(){
   resultView=h('div',{class:'ai-result ai-error'},h('b',{},cached.retryable?'الخدمة مشغولة مؤقتًا':'تعذر إكمال التحليل'),h('p',{},cached.retryable?'لم نفقد أي بيانات. اضغط زر «إعادة المحاولة» بعد دقيقة.':cached.error));
  }else if(cached){
   const resultChildren=[
-   h('div',{class:'row sb'},h('h3',{},'تحليل Gemini وخطة العمل'),h('span',{class:'chip'},'آخر تحليل: '+new Date(cached.at).toLocaleString('ar-EG'))),
+   h('div',{class:'row sb'},h('h3',{},cached.fallback?'تحليل مؤشرات الأداء (بديل مؤقت)':'تحليل Gemini وخطة العمل'),h('span',{class:'chip'},cached.fallback?'تقييم حسابي':'آخر تحليل: '+new Date(cached.at).toLocaleString('ar-EG'))),
    h('p',{},cached.summary||'تم التحليل.'),
    h('h4',{},'توصيات عملية'),
    h('ul',{},(cached.actions||[]).map(x=>h('li',{},x)))
   ];
+  if(cached.fallback)resultChildren.push(h('p',{class:'lbl'},'Gemini غير متاح مؤقتًا؛ هذا تقييم حسابي من المؤشرات المسجلة، وليس ردًا مولدًا من الذكاء الاصطناعي.'));
   if(cached.dailyPlan)resultChildren.push(h('p',{},h('b',{},'خطة اليوم: '),cached.dailyPlan));
   if(cached.weeklyPlan)resultChildren.push(h('p',{},h('b',{},'خطة الأسبوع: '),cached.weeklyPlan));
   if(cached.caveats)resultChildren.push(h('small',{},'ملاحظات: '+cached.caveats));
