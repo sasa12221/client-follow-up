@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - v9-development
+      - main
     paths:
       - 'index.html'
       - 'api/**'
