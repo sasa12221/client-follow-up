@@ -1540,6 +1540,14 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
  .more-menu-overlay{padding-left:8px!important;padding-right:8px!important}
  .more-menu-panel{padding:12px!important}
 }
+
+/* Telegram one-time account linking */
+.telegram-link-actions{align-items:center!important;gap:9px!important}
+.telegram-link-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%}
+.telegram-link-note{font-size:11px!important;line-height:1.5!important;white-space:normal;max-width:330px}
+.telegram-link-btn{min-height:42px!important;padding:9px 14px!important;border-radius:11px!important;background:#E9F4FC!important;color:#15577D!important;border:1px solid #9BC6E2!important;font-weight:800!important}
+.telegram-link-btn:disabled{opacity:1!important;background:#E7F6EF!important;color:#176B52!important;border-color:#9FD6C0!important}
+@media(max-width:700px){.telegram-link-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important}.telegram-link-wrap{width:100%;align-items:stretch}.telegram-link-note{max-width:none}.telegram-link-btn{width:100%!important}}
 </style>
 </head><body>
 <div class="top"><div class="in"><div class="brand"><div class="brand-title"><img class="brand-logo" src="/icons/app-icon.svg" alt="شعار خُطوة"><div><h1>خُطوة</h1><small>متابعة عملاء الشركات</small></div></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
@@ -2390,7 +2398,14 @@ function aiView(){
 
 /* ===== TaskFlow: CRM task management ===== */
 let TEAM={};
-let pendingTelegramLinkCode='';
+let pendingTelegramLinkCode='',pendingTelegramLinkCreatedAt=0;
+function restoreTelegramPending(){
+ pendingTelegramLinkCode='';pendingTelegramLinkCreatedAt=0;
+ try{const saved=JSON.parse(localStorage.getItem('khotwa.telegram.pending.'+uid)||'null');if(saved&&/^\d{8}$/.test(String(saved.code||''))&&Number.isFinite(Number(saved.createdAt))&&Date.now()-Number(saved.createdAt)<=10*60*1000&&Date.now()>=Number(saved.createdAt)){pendingTelegramLinkCode=String(saved.code);pendingTelegramLinkCreatedAt=Number(saved.createdAt);return true}localStorage.removeItem('khotwa.telegram.pending.'+uid)}catch(e){}
+ return false;
+}
+function saveTelegramPending(){try{localStorage.setItem('khotwa.telegram.pending.'+uid,JSON.stringify({code:pendingTelegramLinkCode,createdAt:pendingTelegramLinkCreatedAt}))}catch(e){}}
+function clearTelegramPending(){pendingTelegramLinkCode='';pendingTelegramLinkCreatedAt=0;try{localStorage.removeItem('khotwa.telegram.pending.'+uid)}catch(e){}}
 function taskName(id){const u=TEAM[id]||UM[id]||{};return u.name||(u.email||'').split('@')[0]||'موظف'}
 function taskStatusLabel(x){return ({new:'جديدة',accepted:'تم الاستلام',progress:'قيد التنفيذ',blocked:'بانتظار إجراء',done:'مكتملة'})[x]||'جديدة'}
 function taskPriorityLabel(x){return ({low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'})[x]||'عادية'}
@@ -2412,34 +2427,49 @@ function taskView(){
  const stats=h('div',{class:'grid task-kpis'},
   ...[['إجمالي المهام',visible.length],['قيد التنفيذ',active.length],['مكتملة',done.length],['متأخرة',late.length]].map(([n,v])=>h('div',{class:'card'},h('span',{class:'lbl'},n),h('span',{class:'big'},String(v)))));
  const create=ed?h('button',{class:'p',on:{click:()=>openTaskForm()}},'＋ إنشاء مهمة'):null;
- const testTelegram=h('button',{class:'telegram-link-btn',on:{click:async()=>{
-  if(!auth||!auth.currentUser){alert('سجّل الدخول أولاً.');return}
+ restoreTelegramPending();
+ let telegramLinked=false,telegramChecked=false;
+ const telegramNote=h('span',{class:'lbl telegram-link-note'},'جارٍ التحقق من حالة الربط…');
+ const testTelegram=h('button',{class:'telegram-link-btn',disabled:true,on:{click:async()=>{
+  if(!auth||!auth.currentUser){telegramNote.textContent='سجّل الدخول أولاً.';return}
+  if(telegramLinked){telegramNote.textContent='✅ حسابك مربوط بالفعل. لن تحتاج تكرار الربط.';return}
   if(!pendingTelegramLinkCode){
    const random=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(random);
    pendingTelegramLinkCode=String(10000000+((random[0]||Math.floor(Math.random()*4294967295))%90000000));
-   alert('ربط حساب تيليجرام بخُطوة'+String.fromCharCode(10,10)+'1) افتح @KhotwaTasksBot واضغط Start.'+String.fromCharCode(10)+'2) ابعت للبوت الرسالة دي بالضبط: /link '+pendingTelegramLinkCode+String.fromCharCode(10)+'3) ارجع واضغط «تأكيد الربط».');
-   testTelegram.textContent='تأكيد ربط تيليجرام';return;
+   pendingTelegramLinkCreatedAt=Date.now();saveTelegramPending();
+   testTelegram.textContent='تأكيد الربط بعد الضغط على Start';
+   telegramNote.textContent='هيفتح تيليجرام مباشرة. اضغط Start مرة واحدة، وبعدها ارجع لخُطوة واضغط «تأكيد الربط».';
+   const deepLink='https://t.me/KhotwaTasksBot?start=link_'+pendingTelegramLinkCode;
+   const opened=window.open(deepLink,'_blank');if(!opened)location.href=deepLink;
+   return;
   }
-  testTelegram.disabled=true;testTelegram.textContent='جارٍ التحقق من الربط…';
+  testTelegram.disabled=true;testTelegram.textContent='جارٍ تأكيد الربط…';telegramNote.textContent='بنتأكد من حساب تيليجرام…';
   try{
    const idToken=await auth.currentUser.getIdToken();
    const nativeView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
    const apiBase=nativeView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
-   const response=await fetch(apiBase+'/api/telegram-link',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({code:pendingTelegramLinkCode})});
+   const response=await fetch(apiBase+'/api/telegram-link',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({code:pendingTelegramLinkCode,createdAt:pendingTelegramLinkCreatedAt})});
    const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch(_){throw new Error('خادم الربط رجّع استجابة غير مفهومة.')};
    if(!response.ok||!result.ok)throw new Error(result.error||'تعذر ربط تيليجرام.');
    const profile=UM[uid]||{};
    await db.collection('telegramContacts').doc(uid).set({chatId:String(result.chatId),role:profile.role||'staff',name:taskName(uid),telegramUser:result.telegramUser||'',linkedAt:Date.now()});
-   pendingTelegramLinkCode='';
-   alert('✅ تم ربط تيليجرام بحسابك بنجاح. من دلوقتي هتوصلك إشعارات المهام الخاصة بيك.');
-   testTelegram.textContent='إعادة ربط تيليجرام';
-  }catch(e){alert(e.message||'تعذر ربط تيليجرام. اتأكد إنك بعت كود الربط للبوت.');testTelegram.textContent='تأكيد ربط تيليجرام'}
-  finally{testTelegram.disabled=false}
- }}},'🔗 ربط حسابي بتيليجرام');
+   clearTelegramPending();telegramLinked=true;testTelegram.textContent='✓ حساب تيليجرام مربوط';testTelegram.disabled=true;
+   telegramNote.textContent='تم الربط بنجاح. لن تحتاج تكرار الخطوات، وستصلك إشعارات خُطوة هنا.';
+  }catch(e){testTelegram.disabled=false;testTelegram.textContent='إعادة تأكيد الربط';telegramNote.textContent=e.message||'تعذر الربط. تأكد إنك ضغطت Start في تيليجرام ثم حاول التأكيد.'}
+ }}},'🔗 ربط تيليجرام مرة واحدة');
+ async function refreshTelegramLinkState(){
+  try{
+   const snap=await db.collection('telegramContacts').doc(uid).get();const data=snap.exists?snap.data()||{}:{};
+   telegramLinked=!!data.chatId;telegramChecked=true;
+   if(telegramLinked){clearTelegramPending();testTelegram.textContent='✓ حساب تيليجرام مربوط';testTelegram.disabled=true;telegramNote.textContent='تم ربط حسابك بالفعل. لن تحتاج تكرار الربط.'}
+   else{testTelegram.disabled=false;testTelegram.textContent=pendingTelegramLinkCode?'تأكيد الربط بعد الضغط على Start':'🔗 ربط تيليجرام مرة واحدة';telegramNote.textContent=pendingTelegramLinkCode?'ارجع من تيليجرام واضغط «تأكيد الربط».':'اربط حسابك مرة واحدة لتصلك إشعارات المهام تلقائيًا.'}
+  }catch(e){telegramChecked=true;testTelegram.disabled=false;testTelegram.textContent=pendingTelegramLinkCode?'تأكيد الربط بعد الضغط على Start':'🔗 ربط تيليجرام مرة واحدة';telegramNote.textContent='تعذر قراءة حالة الربط. جرّب مرة أخرى عند توفر الاتصال.'}
+ }
+ refreshTelegramLinkState();
  const filter=h('select',{id:'taskFilter',on:{change:()=>renderTaskList()}},h('option',{value:'all'},'كل الحالات'),...['new','accepted','progress','blocked','done'].map(x=>h('option',{value:x},taskStatusLabel(x))));
  const search=h('input',{id:'taskSearch',placeholder:'ابحث بعنوان المهمة أو التفاصيل',on:{input:()=>renderTaskList()}});
  const list=h('div',{id:'taskList'});
- const page=h('div',{class:'task-page'},h('div',{class:'welcome'},h('div',{},h('div',{class:'eyebrow'},'TASKFLOW · WORK MANAGEMENT'),h('h2',{},'إدارة ومتابعة المهام'),h('p',{},'تكليف واضح لموظف واحد، ومتابعة موثقة حتى إتمام المهمة.')),h('div',{class:'row'},create,testTelegram)),stats,h('div',{class:'tools'},filter,search),list);
+ const page=h('div',{class:'task-page'},h('div',{class:'welcome'},h('div',{},h('div',{class:'eyebrow'},'TASKFLOW · WORK MANAGEMENT'),h('h2',{},'إدارة ومتابعة المهام'),h('p',{},'تكليف واضح لموظف واحد، ومتابعة موثقة حتى إتمام المهمة.')),h('div',{class:'row telegram-link-actions'},create,h('div',{class:'telegram-link-wrap'},testTelegram,telegramNote))),stats,h('div',{class:'tools'},filter,search),list);
  function renderTaskList(){
   const f=filter.value,term=search.value.trim().toLowerCase();
   const rows=visible.filter(t=>(f==='all'||t.status===f)&&(!term||((t.title||'')+' '+(t.details||'')).toLowerCase().includes(term))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
