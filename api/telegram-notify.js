@@ -120,10 +120,8 @@ module.exports = async function handler(req, res) {
     const verified = await verify.json(), user = verified.users && verified.users[0];
     if (!verify.ok || !user || !user.localId) return res.status(401).json({ error: "جلسة الدخول غير صالحة." });
     const uid = user.localId;
-    const profileDoc = await getDoc("users/" + encodeURIComponent(uid), token);
-    if (!profileDoc) return res.status(403).json({ error: "ملف المستخدم غير موجود." });
-    const profile = decodeDoc(profileDoc), role = profile.role;
-    if (!["admin", "manager", "staff"].includes(role)) return res.status(403).json({ error: "حسابك غير مفعل لإرسال إشعارات المهام." });
+    // Task access rules below authorize the requester as creator or assignee.
+    // No cross-user profile read is needed here.
     const payload = req.body && typeof req.body === "object" ? req.body : {};
     const taskId = String(payload.taskId || "").trim();
     const event = String(payload.event || "").trim();
@@ -143,25 +141,34 @@ module.exports = async function handler(req, res) {
     if (task[marker]) return res.status(200).json({ ok: true, alreadySent: true, message: "تم إرسال إشعار هذه المرحلة مسبقًا." });
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     if (!botToken) return res.status(503).json({ error: "لم يتم إعداد TELEGRAM_BOT_TOKEN في إعدادات Vercel." });
-    const assigneeDoc = await getDoc("telegramContacts/" + encodeURIComponent(task.primaryAssignee), token);
-    const assigneeContact = assigneeDoc ? decodeDoc(assigneeDoc) : null;
-    const managers = await queryManagers(token);
     const assigneeDirectoryDoc = await getDoc("teamDirectory/" + encodeURIComponent(task.primaryAssignee), token);
     const assigneeDirectory = assigneeDirectoryDoc ? decodeDoc(assigneeDirectoryDoc) : null;
-    const employeeName = assigneeDirectory && assigneeDirectory.name || assigneeContact && assigneeContact.name || "الموظف المسؤول";
-    const creatorName = profile.name || profile.email || "الإدارة";
+    const employeeName = task.primaryAssigneeName || assigneeDirectory && assigneeDirectory.name || "الموظف المسؤول";
+    const creatorDirectoryDoc = await getDoc("teamDirectory/" + encodeURIComponent(task.createdBy), token);
+    const creatorDirectory = creatorDirectoryDoc ? decodeDoc(creatorDirectoryDoc) : null;
+    const creatorName = task.createdByName || creatorDirectory && creatorDirectory.name || "الإدارة";
+    // Recipient selection is made by the manager at task creation and saved with the task.
+    // The same selected people receive both the assignment and completion notifications.
+    const selectedRecipients = Array.isArray(task.telegramRecipients) ? task.telegramRecipients : [];
     const recipients = new Map();
-    if (event === "created" && assigneeContact && assigneeContact.chatId) {
-      recipients.set(String(assigneeContact.chatId), employeeMessage(task, employeeName));
+    for (const recipient of selectedRecipients) {
+      if (!recipient || !recipient.chatId) continue;
+      const chatId = String(recipient.chatId);
+      if (event === "created") {
+        const message = String(recipient.uid || "") === String(task.primaryAssignee)
+          ? employeeMessage(task, employeeName)
+          : managerCreatedMessage(task, employeeName, creatorName);
+        recipients.set(chatId, message);
+      } else {
+        recipients.set(chatId, managerCompletedMessage(task, employeeName));
+      }
     }
-    for (const manager of managers) {
-      if (!manager.chatId) continue;
-      const key = String(manager.chatId);
-      recipients.set(key, event === "created"
-        ? managerCreatedMessage(task, employeeName, creatorName)
-        : managerCompletedMessage(task, employeeName));
+    if (!recipients.size) {
+      return res.status(200).json({
+        ok: true, sent: 0, failed: 0, skipped: true,
+        message: "لم يتم اختيار مستلمين لإشعارات هذه المهمة."
+      });
     }
-    if (!recipients.size) return res.status(409).json({ error: "مفيش حسابات تيليجرام مرتبطة للموظف أو المديرين. اربط حساباتهم من قسم المهام الأول." });
     const results = await Promise.allSettled([...recipients.entries()].map(([chatId, message]) => sendMessage(botToken, chatId, message)));
     const sent = results.filter(result => result.status === "fulfilled").length;
     const failed = results.length - sent;
