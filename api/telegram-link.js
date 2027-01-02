@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
       return res.status(502).json({ error: "تعذر قراءة رسائل البوت: " + description });
     }
     const expected = new RegExp("^\\/link(?:@\\w+)?\\s+" + code + "$", "i");
-    const match = (updates.result || []).find(update => expected.test(String(update.message && update.message.text || "").trim()));
+    const match = (updates.result || []).find(update => update.message && update.message.chat && update.message.chat.type === "private" && expected.test(String(update.message.text || "").trim()));
     if (!match || !match.message || !match.message.chat || !match.message.chat.id) {
       return res.status(409).json({ error: "لسه مش لاقي كود الربط. ابعت للبوت الرسالة كما هي: /link " + code + " ثم اضغط تأكيد الربط." });
     }
