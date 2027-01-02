@@ -2431,7 +2431,23 @@ function openTaskForm(){
   if(!ids.length){alert('اختر موظفًا واحدًا على الأقل.');return}
   const c=C.find(x=>x.id===customer.value),id='task_'+Date.now().toString(36);
   const record={title:t,details:d,createdBy:uid,primaryAssignee:p,participantIds:ids,status:'new',participantStatus:Object.fromEntries(ids.map(x=>[x,'new'])),priority:priority.value,dueAt:due.value||'',customerId:c?.id||'',customerName:c?.name||'',createdAt:Date.now(),updatedAt:Date.now(),completedAt:null};
-  try{await db.collection('tasks').doc(id).set(record);await writeAudit('create','task',id,uid,'إنشاء مهمة: '+t);o.remove();alert('تم إنشاء المهمة وإسنادها بنجاح.');}catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
+  try{
+   await db.collection('tasks').doc(id).set(record);
+   await writeAudit('create','task',id,uid,'إنشاء مهمة: '+t);
+   o.remove();
+   let notice='تم إنشاء المهمة وإسنادها بنجاح.';
+   try{
+    const currentUser=auth.currentUser;
+    if(currentUser){
+     const idToken=await currentUser.getIdToken();
+     const response=await fetch('/api/telegram-test',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({task:{title:t,details:d,priority:priority.value,primaryAssignee:taskName(p),dueAt:due.value||'',customerName:c?.name||''}})});
+     const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch(_){}
+     if(response.ok&&result.ok)notice+=' وتم إرسال إشعار تيليجرام لحسابك.';
+     else notice+=' لكن تعذر إرسال إشعار تيليجرام: '+(result.error||'تحقق من إعداد البوت وابدأ المحادثة معه.');
+    }else notice+=' لكن جلسة الدخول غير متاحة لإرسال إشعار تيليجرام.';
+   }catch(te){notice+=' لكن حصل خطأ أثناء إرسال إشعار تيليجرام.';console.error(te)}
+   alert(notice);
+  }catch(e){console.error(e);alert('تعذر حفظ المهمة: '+(e.message||e.code||'خطأ غير معروف'))}
  } }},'حفظ وإسناد المهمة'),h('button',{on:{click:()=>o.remove()}},'إلغاء')));
 }
 async function updateTaskStatus(t,status){
