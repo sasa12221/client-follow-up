@@ -1,4 +1,68 @@
 const FIREBASE_API_KEY = "AIzaSyCxRLw8qnoru4YgVjDRBzdahvR8octnKfg";
+function buildFallbackInsights(metrics, attempts) {
+  const format = value => Number(value || 0).toLocaleString("ar-EG", { maximumFractionDigits: 1 });
+  const products = (metrics.products || []).map(p => {
+    const target = Math.max(0, Number(p.target) || 0);
+    const actual = Math.max(0, Number(p.achieved) || 0);
+    const percent = p.achievementPercent == null
+      ? (target > 0 ? actual / target * 100 : null)
+      : Number(p.achievementPercent);
+    return { ...p, target, actual, percent, gap:Math.max(0, target - actual) };
+  }).filter(p => p.target > 0);
+  const behind = products.filter(p => p.actual < p.target).sort((a,b) => (a.percent ?? 0) - (b.percent ?? 0));
+  const onTrack = products.filter(p => p.actual >= p.target);
+  const actions = [];
+
+  if (behind.length) {
+    behind.slice(0,4).forEach(p => {
+      actions.push("ابدأ بمنتج " + p.product + ": المحقق " + format(p.actual) + " من " + format(p.target) +
+        (p.unit ? " " + p.unit : "") + "، بنسبة إنجاز " + format(p.percent) + "%، والفجوة المتبقية " +
+        format(p.gap) + (p.unit ? " " + p.unit : "") + ". حدّد فرص متابعة واقعية لهذا المنتج.");
+    });
+  } else if (products.length) {
+    actions.push("كل المنتجات ذات المستهدف المسجل وصلت للمستهدف أو تجاوزته؛ حافظ على وتيرة الأداء وراجع استدامة النتائج.");
+  } else {
+    actions.push("لا توجد مستهدفات منتجات مسجلة كافية لحساب فجوة الأداء. راجع إدخال مستهدفات السنة أولًا.");
+  }
+
+  if (metrics.overdueFollowups > 0) {
+    actions.push("ابدأ بإغلاق المتابعات المتأخرة وعددها " + format(metrics.overdueFollowups) +
+      " قبل إضافة متابعات جديدة، وسجّل نتيجة كل تواصل.");
+  } else if (metrics.openFollowups > 0) {
+    actions.push("تابع " + format(metrics.openFollowups) + " متابعة مفتوحة وحدد لكل واحدة الخطوة التالية وموعد التنفيذ.");
+  }
+
+  if (metrics.chequesDueSoon > 0) {
+    actions.push("راجع " + format(metrics.chequesDueSoon) + " شيك مستحق خلال 30 يومًا، وتأكد من تحديث حالة كل شيك قبل تاريخ الاستحقاق.");
+  }
+  if (!actions.length) actions.push("البيانات الحالية لا تظهر فجوة تشغيلية واضحة؛ استمر في تحديث المؤشرات والمتابعات بانتظام.");
+
+  const worst = behind[0];
+  const dailyPlan = worst
+    ? "ركّز اليوم على منتج " + worst.product + " باعتباره الأقل تحقيقًا للمستهدف، ثم راجع المتابعات المفتوحة والشيكات القريبة من الاستحقاق."
+    : "راجع جودة تحديث البيانات، وأنهِ المتابعات المفتوحة، وتأكد من عدم وجود شيكات قريبة من الاستحقاق.";
+  const weeklyPlan = "في نهاية الأسبوع، قارن المحقق بالمستهدف لكل منتج، وراجع عدد المتابعات المفتوحة والمتأخرة (" +
+    format(metrics.openFollowups) + " مفتوحة، " + format(metrics.overdueFollowups) +
+    " متأخرة)، ثم حدّث خطة الأسبوع التالي بناءً على التغير الفعلي.";
+  const summary = behind.length
+    ? "توجد فجوة في " + behind.length + " من " + products.length + " منتجًا له مستهدف مسجل. " +
+      (worst ? "أكبر أولوية حاليًا هي " + worst.product + " بنسبة إنجاز " + format(worst.percent) + "%." : "")
+    : products.length
+      ? "كل المنتجات ذات المستهدف المسجل وصلت للمستهدف أو تجاوزته (" + onTrack.length + " من " + products.length + ")."
+      : "لا توجد مستهدفات منتجات كافية لإجراء مقارنة كمية دقيقة.";
+  return {
+    summary,
+    actions:actions.slice(0,6),
+    dailyPlan,
+    weeklyPlan,
+    caveats:"هذا تقييم حسابي مؤقت مبني على مؤشرات النظام المسجلة، وليس تحليلًا مولدًا من Gemini. تعذّر الوصول إلى Gemini بعد " +
+      attempts + " محاولات؛ أعد التحليل لاحقًا للحصول على توصيات الذكاء الاصطناعي.",
+    fallback:true,
+    provider:"local-metrics",
+    attempts
+  };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   // Capacitor Android WebView sends cross-origin requests from its local app origin.
@@ -88,13 +152,14 @@ module.exports = async function handler(req, res) {
 
     if (requestError) {
       console.error("Gemini network error", { model, attempts, message:String(requestError.message || requestError).slice(0,300) });
-      return res.status(503).json({
-        error:"تعذر الوصول لخدمة الذكاء الاصطناعي حاليًا. راجع اتصال الإنترنت وحاول مرة أخرى.",
-        code:"AI_TEMPORARILY_UNAVAILABLE", retryable:true, attempts
-      });
+      console.warn("Using deterministic AI fallback after network failures", { model, attempts });
+      return res.status(200).json(buildFallbackInsights(metrics, attempts));
     }
 
-    if (!gemini) return res.status(503).json({ error:"خدمة الذكاء الاصطناعي غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.", code:"AI_TEMPORARILY_UNAVAILABLE", retryable:true, attempts });
+    if (!gemini) {
+      console.warn("Using deterministic AI fallback: no Gemini response", { model, attempts });
+      return res.status(200).json(buildFallbackInsights(metrics, attempts));
+    }
 
     if (!gemini.ok) {
       const upstreamMessage = result && result.error && result.error.message ? String(result.error.message).slice(0,500) : "لم توضح Google سبب الرفض.";
@@ -102,10 +167,8 @@ module.exports = async function handler(req, res) {
       const requestId = gemini.headers.get("x-goog-request-id") || gemini.headers.get("x-request-id") || null;
       console.error("Gemini upstream error", { httpStatus:gemini.status, status:upstreamStatus, message:upstreamMessage, model, attempts, requestId });
       if (retryableStatuses.has(gemini.status)) {
-        return res.status(503).json({
-          error:"خدمة التحليل مشغولة حاليًا بسبب ضغط مؤقت على Gemini. حاول مرة أخرى بعد دقيقة.",
-          code:"AI_TEMPORARILY_UNAVAILABLE", retryable:true, attempts, requestId
-        });
+        console.warn("Using deterministic AI fallback after Gemini transient failure", { model, attempts, httpStatus:gemini.status, requestId });
+        return res.status(200).json(buildFallbackInsights(metrics, attempts));
       }
       return res.status(502).json({
         error:"تعذر إكمال التحليل من Gemini (HTTP " + gemini.status + ").",
