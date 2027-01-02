@@ -64,7 +64,7 @@ const priorityLabel = value => ({
 const dueLabel = value => {
   if (!value) return "غير محدد";
   const raw = String(value);
-  const d = new Date(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(raw) ? raw + ":00+02:00" : /^\\d+$/.test(raw) ? Number(raw) : value);
+  const d = new Date(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw) ? raw + ":00+02:00" : /^\d+$/.test(raw) ? Number(raw) : value);
   return Number.isNaN(d.getTime()) ? raw : new Intl.DateTimeFormat("ar-EG", {
     timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short"
   }).format(d);
