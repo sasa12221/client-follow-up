@@ -2373,10 +2373,22 @@ function taskView(){
  const stats=h('div',{class:'grid task-kpis'},
   ...[['إجمالي المهام',visible.length],['قيد التنفيذ',active.length],['مكتملة',done.length],['متأخرة',late.length]].map(([n,v])=>h('div',{class:'card'},h('span',{class:'lbl'},n),h('span',{class:'big'},String(v)))));
  const create=h('button',{class:'p',on:{click:()=>openTaskForm()}},'＋ إنشاء مهمة');
+ const testTelegram=h('button',{on:{click:async()=>{
+  if(!auth||!auth.currentUser){alert('سجّل الدخول أولاً.');return}
+  testTelegram.disabled=true;testTelegram.textContent='جارٍ اختبار تيليجرام…';
+  try{
+   const idToken=await auth.currentUser.getIdToken();
+   const response=await fetch('/api/telegram-test',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:'{}'});
+   const result=await response.json();
+   if(!response.ok||!result.ok)throw new Error(result.error||'تعذر اختبار البوت.');
+   alert('ممتاز! '+result.message+' افتح تيليجرام وتأكد من وصول الرسالة.');
+  }catch(e){alert(e.message||'تعذر الاتصال بتيليجرام.')}
+  finally{testTelegram.disabled=false;testTelegram.textContent='✈ اختبار رسالة تيليجرام لي';}
+ }}},'✈ اختبار رسالة تيليجرام لي');
  const filter=h('select',{id:'taskFilter',on:{change:()=>renderTaskList()}},h('option',{value:'all'},'كل الحالات'),...['new','accepted','progress','blocked','done'].map(x=>h('option',{value:x},taskStatusLabel(x))));
  const search=h('input',{id:'taskSearch',placeholder:'ابحث بعنوان المهمة أو التفاصيل',on:{input:()=>renderTaskList()}});
  const list=h('div',{id:'taskList'});
- const page=h('div',{class:'task-page'},h('div',{class:'welcome'},h('div',{},h('div',{class:'eyebrow'},'TASKFLOW · WORK MANAGEMENT'),h('h2',{},'إدارة ومتابعة المهام'),h('p',{},'تكليفات واضحة، مسؤول أساسي، ومتابعة موثقة داخل نظام العملاء.')),create),stats,h('div',{class:'tools'},filter,search),list);
+ const page=h('div',{class:'task-page'},h('div',{class:'welcome'},h('div',{},h('div',{class:'eyebrow'},'TASKFLOW · WORK MANAGEMENT'),h('h2',{},'إدارة ومتابعة المهام'),h('p',{},'تكليفات واضحة، مسؤول أساسي، ومتابعة موثقة داخل نظام العملاء.')),h('div',{class:'row'},create,testTelegram)),stats,h('div',{class:'tools'},filter,search),list);
  function renderTaskList(){
   const f=filter.value,term=search.value.trim().toLowerCase();
   const rows=visible.filter(t=>(f==='all'||t.status===f)&&(!term||((t.title||'')+' '+(t.details||'')).toLowerCase().includes(term))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
