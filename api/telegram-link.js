@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
     const profile = await profileResponse.json(), role = profile.fields && profile.fields.role && profile.fields.role.stringValue;
     if (!["admin", "manager", "staff"].includes(role)) return res.status(403).json({ error: "حسابك غير مفعل لربط تيليجرام." });
     const code = String(req.body && req.body.code || "").trim();
-    if (!/^\d{6}$/.test(code)) return res.status(400).json({ error: "كود الربط غير صحيح. أنشئ كودًا جديدًا من خُطوة." });
+    if (!/^\d{8}$/.test(code)) return res.status(400).json({ error: "كود الربط غير صحيح. أنشئ كودًا جديدًا من خُطوة." });
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     if (!botToken) return res.status(503).json({ error: "لم يتم إعداد TELEGRAM_BOT_TOKEN في إعدادات Vercel." });
     const updatesResponse = await fetch("https://api.telegram.org/bot" + botToken + "/getUpdates?limit=100&allowed_updates=%5B%22message%22%5D");
@@ -43,8 +43,7 @@ module.exports = async function handler(req, res) {
     const from = match.message.from || {};
     const telegramUser = from.username ? "@" + from.username : [from.first_name, from.last_name].filter(Boolean).join(" ");
     // Confirm this update so it is not treated as a new link attempt again.
-    const offset = Number(match.update_id) + 1;
-    await fetch("https://api.telegram.org/bot" + botToken + "/getUpdates?offset=" + offset + "&limit=1");
+    // Keep other employees' pending link codes available for their own verification.
     return res.status(200).json({ ok: true, chatId, telegramUser, message: "تم التحقق من حساب تيليجرام." });
   } catch (error) {
     console.error("Telegram link error", error);
