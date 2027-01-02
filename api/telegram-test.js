@@ -46,8 +46,8 @@ module.exports = async function handler(req, res) {
     const esc = value => String(value || "").slice(0, 700).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const priorityLabel = value => ({urgent:"🔴 عاجلة",high:"🟠 عالية",medium:"🟡 متوسطة",low:"🟢 منخفضة"}[String(value || "").toLowerCase()] || esc(value || "عادية"));
     const message = task
-      ? "🟣 <b>خُطوة | مهمة جديدة</b>\\n<i>━━━━━━━━━━━━━━━━━━</i>\\n\\n"+"<b>📋 "+esc(task.title || "مهمة بدون عنوان")+"</b>\\n\\n"+"<b>📝 التفاصيل</b>\\n"+esc(task.details || "لا توجد تفاصيل مضافة")+"\\n\\n"+"<i>بيانات التكليف</i>\\n"+"🎯 <b>الأولوية:</b> "+priorityLabel(task.priority)+"\\n"+"👤 <b>المسؤول:</b> "+esc(task.primaryAssignee || "غير محدد")+"\\n"+"⏰ <b>موعد التسليم:</b> "+esc(task.dueAt || "غير محدد")+"\\n"+"🏢 <b>العميل:</b> "+esc(task.customerName || "غير مرتبط")+"\\n\\n"+"<i>يرجى متابعة المهمة من نظام خُطوة.</i>"
-      : "✨ <b>خُطوة | الاتصال أصبح جاهزًا</b>\\n\\nأهلاً "+esc(displayName)+"، تم ربط حسابك بنجاح.\\nستصلك هنا تنبيهات المهام والتكليفات.";
+      ? "🟣 <b>خُطوة | مهمة جديدة</b>\n<i>━━━━━━━━━━━━━━━━━━</i>\n\n"+"<b>📋 "+esc(task.title || "مهمة بدون عنوان")+"</b>\n\n"+"<b>📝 التفاصيل</b>\n"+esc(task.details || "لا توجد تفاصيل مضافة")+"\n\n"+"<i>بيانات التكليف</i>\n"+"🎯 <b>الأولوية:</b> "+priorityLabel(task.priority)+"\n"+"👤 <b>المسؤول:</b> "+esc(task.primaryAssignee || "غير محدد")+"\n"+"⏰ <b>موعد التسليم:</b> "+esc(task.dueAt || "غير محدد")+"\n"+"🏢 <b>العميل:</b> "+esc(task.customerName || "غير مرتبط")+"\n\n"+"<i>يرجى متابعة المهمة من نظام خُطوة.</i>"
+      : "✨ <b>خُطوة | الاتصال أصبح جاهزًا</b>\n\nأهلاً "+esc(displayName)+"، تم ربط حسابك بنجاح.\nستصلك هنا تنبيهات المهام والتكليفات.";
     const sent = await fetch("https://api.telegram.org/bot"+botToken+"/sendMessage", {
       method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id:chatId,text:message,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:[[{text:"فتح نظام خُطوة",url:"https://client-follow-up-git-v9-development-sasa12221.vercel.app"}]]}})
     });
