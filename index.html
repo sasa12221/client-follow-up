@@ -2445,7 +2445,7 @@ function taskView(){
   }
   testTelegram.disabled=true;testTelegram.textContent='جارٍ تأكيد الربط…';telegramNote.textContent='بنتأكد من حساب تيليجرام…';
   try{
-   const idToken=await auth.currentUser.getIdToken();
+   const idToken=await auth.currentUser.getIdToken(true);
    const nativeView=location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
    const apiBase=nativeView?'https://client-follow-up-git-v9-development-sasa12221.vercel.app':'';
    const response=await fetch(apiBase+'/api/telegram-link',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({code:pendingTelegramLinkCode,createdAt:pendingTelegramLinkCreatedAt})});
