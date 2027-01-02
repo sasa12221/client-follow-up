@@ -2,7 +2,7 @@ const FIREBASE_API_KEY = "AIzaSyCxRLw8qnoru4YgVjDRBzdahvR8octnKfg";
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const origin = req.headers.origin || "";
-  const allowed = new Set(["https://localhost","http://localhost","capacitor://localhost","https://client-follow-up-git-v9-development-sasa12221.vercel.app"]);
+  const allowed = new Set(["https://localhost","http://localhost","capacitor://localhost","https://client-follow-up-git-main-sasa12221.vercel.app","https://client-follow-up-git-main-sasa12221.vercel.app"]);
   if (allowed.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
@@ -49,7 +49,7 @@ module.exports = async function handler(req, res) {
       ? "🟣 <b>خُطوة | مهمة جديدة</b>\n<i>━━━━━━━━━━━━━━━━━━</i>\n\n"+"<b>📋 "+esc(task.title || "مهمة بدون عنوان")+"</b>\n\n"+"<b>📝 التفاصيل</b>\n"+esc(task.details || "لا توجد تفاصيل مضافة")+"\n\n"+"<i>بيانات التكليف</i>\n"+"🎯 <b>الأولوية:</b> "+priorityLabel(task.priority)+"\n"+"👤 <b>المسؤول:</b> "+esc(task.primaryAssignee || "غير محدد")+"\n"+"⏰ <b>موعد التسليم:</b> "+esc(task.dueAt || "غير محدد")+"\n"+"🏢 <b>العميل:</b> "+esc(task.customerName || "غير مرتبط")+"\n\n"+"<i>يرجى متابعة المهمة من نظام خُطوة.</i>"
       : "✨ <b>خُطوة | الاتصال أصبح جاهزًا</b>\n\nأهلاً "+esc(displayName)+"، تم ربط حسابك بنجاح.\nستصلك هنا تنبيهات المهام والتكليفات.";
     const sent = await fetch("https://api.telegram.org/bot"+botToken+"/sendMessage", {
-      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id:chatId,text:message,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:[[{text:"فتح نظام خُطوة",url:"https://client-follow-up-git-v9-development-sasa12221.vercel.app"}]]}})
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id:chatId,text:message,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:[[{text:"فتح نظام خُطوة",url:"https://client-follow-up-git-main-sasa12221.vercel.app"}]]}})
     });
     const sentResult = await sent.json();
     if (!sent.ok || !sentResult.ok) return res.status(502).json({error:"تعذر إرسال رسالة الاختبار: "+String(sentResult.description || "خطأ من Telegram")});
