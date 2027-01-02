@@ -1,0 +1,20 @@
+{
+  "name": "client-followup-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Khotwa Smart Client Management",
+  "scripts": {
+    "build:web": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www',{recursive:true});for(const f of ['index.html','manifest.webmanifest','sw.js'])fs.copyFileSync(f,'www/'+f);fs.mkdirSync('www/icons',{recursive:true});for(const f of ['app-icon.svg','apple-touch-icon.png'])fs.copyFileSync('icons/'+f,'www/icons/'+f);\"",
+    "android:add": "npx cap add android",
+    "android:sync": "npm run build:web && npx cap sync android",
+    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "sharp": "^0.34.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}

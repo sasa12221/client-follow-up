@@ -13,25 +13,130 @@ service cloud.firestore {
       allow get: if signedIn() && (request.auth.uid == id || isManager());
       allow list: if isManager();
       allow create: if signedIn() && request.auth.uid == id && request.resource.data.role == 'pending';
-      allow update: if isAdmin() && (id != request.auth.uid || request.resource.data.role == 'admin');
+      allow update: if (isAdmin() && (id != request.auth.uid || request.resource.data.role == 'admin')) || (isManager() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['targets']));
       allow delete: if isAdmin() && id != request.auth.uid;
     }
     match /customers/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
-      allow create: if isManager() && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0;
+      allow create: if
+        (isManager()
+          && request.resource.data.assignedTo is string
+          && request.resource.data.assignedTo.size() > 0
+          && exists(userPath(request.resource.data.assignedTo))
+          && get(userPath(request.resource.data.assignedTo)).data.role == 'staff'
+          && get(userPath(request.resource.data.assignedTo)).data.branch is string
+          && get(userPath(request.resource.data.assignedTo)).data.branch.size() > 0
+          && request.resource.data.employeeBranch == get(userPath(request.resource.data.assignedTo)).data.branch)
+        ||
+        (isStaff()
+          && request.resource.data.assignedTo == request.auth.uid
+          && get(userPath(request.auth.uid)).data.branch is string
+          && get(userPath(request.auth.uid)).data.branch.size() > 0
+          && request.resource.data.employeeBranch == get(userPath(request.auth.uid)).data.branch);
       allow update, delete: if isManager();
     }
     match /tx/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
       allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid) && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
       allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
+      allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
+    }
+    match /packages/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid);
+      allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
+      allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
+    }
+    match /followups/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if canWork() && request.resource.data.by == request.auth.uid && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0 && (isManager() || request.resource.data.assignedTo == request.auth.uid) && request.resource.data.cid is string && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
+      allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','completedAt','completedBy']));
       allow delete: if isManager();
+    }
+    match /audit/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
+      allow create: if canWork() && request.resource.data.by == request.auth.uid && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0 && (isManager() || request.resource.data.assignedTo == request.auth.uid);
+      allow update, delete: if false;
+    }
+    match /approvalRequests/{id} {
+      allow get, list: if isManager() || (hasUser() && resource.data.by == request.auth.uid);
+      allow create: if canWork()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.assignedTo == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.details is string
+        && request.resource.data.details.size() > 0;
+      allow update: if isManager()
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','reviewedBy','reviewedAt'])
+        && request.resource.data.status in ['approved','rejected']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewNote is string
+        && request.resource.data.reviewNote.size() > 0;
+      allow delete: if false;
+    }
+    match /teamDirectory/{id} {
+      allow get, list: if hasUser();
+      allow create, update: if isManager()
+        && exists(userPath(id))
+        && request.resource.data.keys().hasOnly(['name','role','active','updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.role in ['admin','manager','staff']
+        && request.resource.data.active is bool;
+      allow delete: if isAdmin();
+    }
+    match /tasks/{id} {
+      function taskParticipant(data) {
+        return hasUser() && (
+          data.createdBy == request.auth.uid ||
+          data.primaryAssignee == request.auth.uid ||
+          (data.participantIds is list && request.auth.uid in data.participantIds)
+        );
+      }
+      allow get, list: if isManager() || taskParticipant(resource.data);
+      allow create: if isManager()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.details is string
+        && request.resource.data.primaryAssignee is string
+        && request.resource.data.participantIds is list
+        && request.resource.data.participantIds.size() == 1
+        && request.resource.data.participantIds[0] == request.resource.data.primaryAssignee
+        && exists(userPath(request.resource.data.primaryAssignee))
+        && get(userPath(request.resource.data.primaryAssignee)).data.role == 'staff'
+        && request.resource.data.status == 'new'
+        && request.resource.data.priority in ['low','normal','high','urgent'];
+      allow update: if isManager() ||
+        (taskParticipant(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantStatus','status','updatedAt','completedAt','telegramCompletedNotifiedAt'])
+          && request.resource.data.status in ['new','accepted','progress','blocked','done']
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['telegramCompletedNotifiedAt']) || request.resource.data.status == 'done')
+          && request.resource.data.participantStatus is map
+          && request.resource.data.participantStatus.diff(resource.data.participantStatus).affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.participantStatus[request.auth.uid] in ['new','accepted','progress','blocked','done']);
+      allow delete: if isAdmin();
+    }
+    match /telegramContacts/{id} {
+      allow get: if isManager() || request.auth.uid == id || resource.data.role in ['admin','manager'];
+      allow list: if isManager() || resource.data.role in ['admin','manager'];
+      allow create, update: if signedIn()
+        && request.auth.uid == id
+        && request.resource.data.keys().hasOnly(['chatId','role','name','telegramUser','linkedAt'])
+        && request.resource.data.chatId is string
+        && request.resource.data.chatId.size() > 0
+        && request.resource.data.role == get(userPath(id)).data.role
+        && request.resource.data.name is string
+        && request.resource.data.linkedAt is number;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == id);
     }
     match /cheques/{id} {
       allow get, list: if isManager() || (hasUser() && resource.data.assignedTo == request.auth.uid);
-      allow create: if canWork() && request.resource.data.assignedTo is string && (isManager() || request.resource.data.assignedTo == request.auth.uid) && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo;
+      allow create: if canWork() && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() > 0 && (isManager() || request.resource.data.assignedTo == request.auth.uid) && (request.resource.data.aggregateReturn == true || (request.resource.data.cid is string && exists(/databases/$(database)/documents/customers/$(request.resource.data.cid)) && get(/databases/$(database)/documents/customers/$(request.resource.data.cid)).data.assignedTo == request.resource.data.assignedTo));
       allow update: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid && request.resource.data.assignedTo == resource.data.assignedTo);
-      allow delete: if isManager();
+      allow delete: if isManager() || (isStaff() && resource.data.assignedTo == request.auth.uid);
     }
   }
 }

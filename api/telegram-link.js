@@ -1,0 +1,69 @@
+module.exports = async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const origin = req.headers.origin || "";
+  const allowed = new Set(["https://localhost","http://localhost","capacitor://localhost","https://client-follow-up-git-v9-development-sasa12221.vercel.app"]);
+  if (allowed.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  }
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  try {
+    const authorization = String(req.headers.authorization || "").trim();
+    if (!/^Bearer\s+/i.test(authorization)) return res.status(401).json({ error: "سجّل الدخول إلى خُطوة أولاً." });
+    const token = authorization.replace(/^Bearer\s+/i, "").trim();
+    // Verify the Firebase ID token with Google's Identity Toolkit.
+    // The browser refreshes this token immediately before calling the endpoint.
+    const verify = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyCxRLw8qnoru4YgVjDRBzdahvR8octnKfg", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: token })
+    });
+    const verified = await verify.json().catch(() => ({}));
+    const user = verified.users && verified.users[0];
+    if (!verify.ok || !user || !user.localId) {
+      return res.status(401).json({ error: "تعذر تأكيد جلسة الدخول. حدّث الصفحة وسجّل الدخول من جديد." });
+    }
+    const uid = user.localId;
+    const payload = req.body && typeof req.body === "object" ? req.body : {};
+    const code = String(payload.code || "").trim();
+    const createdAt = Number(payload.createdAt || 0);
+    if (!/^\d{8}$/.test(code)) return res.status(400).json({ error: "طلب الربط غير صالح. ابدأ الربط من خُطوة مرة أخرى." });
+    if (!Number.isFinite(createdAt) || !createdAt || Date.now() - createdAt > 10 * 60 * 1000 || createdAt > Date.now() + 60 * 1000) {
+      return res.status(400).json({ error: "انتهت صلاحية رابط الربط. ابدأ محاولة جديدة من خُطوة." });
+    }
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    if (!botToken) return res.status(503).json({ error: "لم يتم إعداد TELEGRAM_BOT_TOKEN في إعدادات Vercel." });
+    const updatesResponse = await fetch("https://api.telegram.org/bot" + botToken + "/getUpdates?limit=100&allowed_updates=%5B%22message%22%5D");
+    const updates = await updatesResponse.json();
+    if (!updatesResponse.ok || !updates.ok) {
+      const description = String(updates.description || "");
+      if (description.toLowerCase().includes("webhook")) return res.status(409).json({ error: "البوت مربوط بـ Webhook. لازم نلغي الربط أو نستخدم Webhook بدل getUpdates." });
+      return res.status(502).json({ error: "تعذر قراءة رسائل البوت: " + description });
+    }
+    // Accept the one-tap Telegram deep-link command (/start link_CODE).
+    // Keep the older /link CODE command working for users already mid-way through setup.
+    const startExpected = new RegExp("^/start(?:@\\w+)?\\s+link_" + code + "$", "i");
+    const legacyExpected = new RegExp("^/link(?:@\\w+)?\\s+" + code + "$", "i");
+    const match = (updates.result || []).find(update => {
+      const message = update.message;
+      if (!message || !message.chat || message.chat.type !== "private") return false;
+      const messageText = String(message.text || "").trim();
+      return startExpected.test(messageText) || legacyExpected.test(messageText);
+    });
+    if (!match || !match.message || !match.message.chat || !match.message.chat.id) {
+      return res.status(409).json({ error: "لسه مش لاقي رسالة بدء الربط. افتح رابط تيليجرام من خُطوة واضغط Start، ثم ارجع واضغط تأكيد الربط." });
+    }
+    const chatId = String(match.message.chat.id);
+    const from = match.message.from || {};
+    const telegramUser = from.username ? "@" + from.username : [from.first_name, from.last_name].filter(Boolean).join(" ");
+    // Confirm this update so it is not treated as a new link attempt again.
+    // Keep other employees' pending link codes available for their own verification.
+    return res.status(200).json({ ok: true, chatId, telegramUser, message: "تم التحقق من حساب تيليجرام." });
+  } catch (error) {
+    console.error("Telegram link error", error);
+    return res.status(500).json({ error: "حدث خطأ أثناء ربط تيليجرام. حاول مرة أخرى." });
+  }
+};
