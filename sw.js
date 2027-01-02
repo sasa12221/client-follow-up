@@ -1,5 +1,5 @@
-const CACHE_NAME = "client-followup-shell-v12";
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/app-icon.svg", "/icons/apple-touch-icon.png"];
+const CACHE_NAME = "client-followup-shell-v13";
+const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/app-icon.svg", "/icons/app-icon-192.png", "/icons/app-icon-512.png", "/icons/app-icon-maskable-512.png", "/icons/apple-touch-icon.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });

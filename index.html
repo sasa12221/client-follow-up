@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="theme-color" content="#12355B"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="خُطوة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>خُطوة | إدارة العملاء</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/app-icon-192.png"><link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="خُطوة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>خُطوة | إدارة العملاء</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F3F1EC;--card:#fff;--ink:#1B2A41;--mut:#667085;--pri:#14213D;--onpri:#fff;--acc:#C58A12;--ok:#1E7B6F;--bad:#B23A48;--line:#E3DFD3;--soft:#F8F6F1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -2868,29 +2868,116 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 })();
 </script>
 
-<script>
-/* Khotwa PWA install action */
+
+<style id="khotwa-pwa-install-styles">
+#khotwa-install-cta{position:fixed;z-index:30;left:max(16px,env(safe-area-inset-left));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;min-height:50px;padding:9px 16px;border:1px solid #C6A15B;border-radius:16px;background:linear-gradient(135deg,#183A5A,#244967);color:#fff;box-shadow:0 9px 26px #10294332;font:700 14px Arial,Tahoma,sans-serif;cursor:pointer;direction:rtl;transition:transform .18s,box-shadow .18s}
+#khotwa-install-cta:hover{transform:translateY(-2px);box-shadow:0 12px 30px #10294342}
+#khotwa-install-cta:focus-visible{outline:3px solid #D9B96C;outline-offset:3px}
+#khotwa-install-cta .kh-install-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#FFFFFF1C}
+#khotwa-install-cta svg{width:19px;height:19px;display:block}
+#khotwa-install-cta .kh-install-copy{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;gap:2px}
+#khotwa-install-cta small{font-size:10px;font-weight:500;color:#E7D8B6}
+.kh-pwa-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:#07172999;backdrop-filter:blur(5px)}
+.kh-pwa-sheet{width:min(100%,480px);max-height:min(88dvh,720px);overflow:auto;direction:rtl;background:#fff;color:#172536;border:1px solid #D7DEE6;border-radius:22px;padding:22px;box-shadow:0 24px 70px #06172B55;font-family:Arial,Tahoma,sans-serif}
+.kh-pwa-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.kh-pwa-brand{display:flex;align-items:center;gap:12px}
+.kh-pwa-logo{width:48px;height:48px;flex:0 0 auto;border-radius:14px;background:#12355B;display:grid;place-items:center;overflow:hidden}
+.kh-pwa-logo img{width:100%;height:100%;object-fit:cover}
+.kh-pwa-title{margin:0;color:#183A5A;font-size:20px;font-weight:800}
+.kh-pwa-subtitle{margin:3px 0 0;color:#687887;font-size:12px}
+.kh-pwa-close{width:36px;height:36px;min-height:36px;border-radius:11px;background:#F0F3F6;border:1px solid #D7DEE6;color:#24384C;font-size:22px;line-height:1;cursor:pointer}
+.kh-pwa-intro{margin:0 0 15px;color:#34495E;font-size:14px;line-height:1.8}
+.kh-pwa-steps{margin:0;padding:0 22px 0 0;color:#24384C;font-size:14px;line-height:2}
+.kh-pwa-steps li{padding-right:4px;margin:4px 0}
+.kh-pwa-note{margin-top:16px;padding:12px 14px;border:1px solid #E1E7ED;border-radius:13px;background:#F5F7F9;color:#536273;font-size:12px;line-height:1.8}
+.kh-pwa-footer{display:flex;gap:9px;margin-top:18px}
+.kh-pwa-done{width:100%;min-height:46px;border:0;border-radius:12px;background:#183A5A;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+.kh-pwa-tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:5px 10px;border-radius:30px;background:#EEF3F7;color:#183A5A;font-size:11px;font-weight:800}
+@media(min-width:701px){#khotwa-install-cta{bottom:22px;left:22px}.kh-pwa-overlay{align-items:center}}
+@media(max-width:700px){#khotwa-install-cta{bottom:calc(88px + env(safe-area-inset-bottom,0px));left:12px;min-height:46px;padding:8px 12px}.kh-pwa-sheet{padding:19px 17px;border-radius:22px 22px 18px 18px}.kh-pwa-title{font-size:18px}}
+@media(prefers-reduced-motion:reduce){#khotwa-install-cta{transition:none}}
+</style>
+<script id="khotwa-pwa-install">
 (function(){
- let deferredPrompt=null;
- const btn=document.createElement('button');
- btn.type='button';
- btn.textContent='تثبيت خُطوة';
- btn.setAttribute('aria-label','تثبيت تطبيق خُطوة على الجهاز');
- btn.style.cssText='position:fixed;z-index:20;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:14px;background:#183A5A;color:#fff;border:1px solid #A88A4A;border-radius:14px;padding:11px 16px;font:700 14px Arial,sans-serif;box-shadow:0 4px 16px #0003;display:block';
- document.body.appendChild(btn);
- window.addEventListener('beforeinstallprompt',function(e){
-  e.preventDefault();deferredPrompt=e;btn.style.display='block';
- });
- btn.addEventListener('click',async function(){
-  if(!deferredPrompt){
-   alert('لو خيار التثبيت مش ظاهر: افتح الرابط في Google Chrome ثم اضغط ⋮ واختر تثبيت التطبيق. لو بتستخدم متصفحًا آخر، جرّب Chrome.');
-   return;
+  if(!('serviceWorker' in navigator)) return;
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  if(standalone()) return;
+
+  let installEvent = null;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'khotwa-install-cta';
+  btn.setAttribute('aria-label','تثبيت تطبيق خُطوة على الجهاز');
+  btn.innerHTML = '<span class="kh-install-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg></span><span class="kh-install-copy"><span>تثبيت خُطوة</span><small>على شاشة جهازك</small></span>';
+  document.body.appendChild(btn);
+
+  function openGuide(){
+    const ua = navigator.userAgent || '';
+    const ios = /iphone|ipad|ipod/i.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
+    const android = /android/i.test(ua);
+    let tag = 'تثبيت التطبيق';
+    let intro = 'حوّل خُطوة إلى تطبيق مستقل يظهر مع تطبيقات جهازك ويفتح في نافذة خاصة.';
+    let steps = [];
+    let note = 'احتفظ بالموقع على HTTPS، ثم افتح التطبيق من الأيقونة الجديدة بعد إضافته.';
+    if(ios){
+      tag = 'iPhone و iPad';
+      intro = 'على أجهزة Apple، أضف خُطوة إلى الشاشة الرئيسية من قائمة المشاركة.';
+      steps = ['افتح الرابط في Safari (أو المتصفح الذي تستخدمه على جهازك).','اضغط زر المشاركة — رمز المربع والسهم لأعلى.','اختر «إضافة إلى الشاشة الرئيسية».','اترك الاسم «خُطوة» واضغط «إضافة».'];
+      note = 'لو لم يظهر الخيار، افتح الرابط في Safari ثم افتح قائمة المشاركة مرة أخرى.';
+    } else if(android){
+      tag = 'Android';
+      intro = 'يمكن تثبيت خُطوة كتطبيق مستقل على هاتف Android بدون ملف APK.';
+      steps = ['افتح خُطوة في Google Chrome.','اضغط قائمة Chrome ⋮ أعلى الشاشة.','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','اضغط «تثبيت»، ثم افتح خُطوة من أيقونتها.'];
+      note = 'لو لم يظهر خيار التثبيت، حدّث الصفحة بعد اكتمال تحميلها وتأكد أنك تستخدم Chrome وليس نافذة داخل تطبيق آخر.';
+    } else {
+      tag = 'كمبيوتر';
+      intro = 'يمكنك تثبيت خُطوة كتطبيق على سطح المكتب من المتصفح.';
+      steps = ['افتح خُطوة في Google Chrome أو Microsoft Edge.','افتح قائمة المتصفح.','اختر «تثبيت خُطوة» أو «Install page as app».','أكد التثبيت، وستظهر أيقونة خُطوة ضمن تطبيقات جهازك.'];
+      note = 'قد يظهر رمز التثبيت بجوار شريط العنوان مباشرة في المتصفحات الداعمة.';
+    }
+    const overlay = document.createElement('div');
+    overlay.className = 'kh-pwa-overlay';
+    overlay.innerHTML = '<section class="kh-pwa-sheet" role="dialog" aria-modal="true" aria-labelledby="kh-pwa-title"><div class="kh-pwa-head"><div class="kh-pwa-brand"><div class="kh-pwa-logo"><img src="/icons/app-icon-192.png" alt=""></div><div><h2 class="kh-pwa-title" id="kh-pwa-title">ثبّت خُطوة على جهازك</h2><p class="kh-pwa-subtitle">تطبيقك اليومي لمتابعة العملاء</p></div></div><button type="button" class="kh-pwa-close" aria-label="إغلاق">×</button></div><span class="kh-pwa-tag">' + tag + '</span><p class="kh-pwa-intro">' + intro + '</p><ol class="kh-pwa-steps">' + steps.map(s => '<li>' + s + '</li>').join('') + '</ol><div class="kh-pwa-note">' + note + '</div><div class="kh-pwa-footer"><button type="button" class="kh-pwa-done">تمام</button></div></section>';
+    const close = () => { document.removeEventListener('keydown', onKey); overlay.remove(); btn.focus(); };
+    const onKey = e => { if(e.key === 'Escape') close(); };
+    overlay.addEventListener('click', e => { if(e.target === overlay) close(); });
+    overlay.querySelector('.kh-pwa-close').addEventListener('click',close);
+    overlay.querySelector('.kh-pwa-done').addEventListener('click',close);
+    document.addEventListener('keydown',onKey);
+    document.body.appendChild(overlay);
+    overlay.querySelector('.kh-pwa-close').focus();
   }
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt=null;btn.style.display='none';
- });
- window.addEventListener('appinstalled',function(){btn.style.display='none';deferredPrompt=null});
+
+  btn.addEventListener('click', async function(){
+    if(standalone()) { btn.remove(); return; }
+    if(!installEvent) { openGuide(); return; }
+    const promptEvent = installEvent;
+    installEvent = null;
+    try{
+      await promptEvent.prompt();
+      const result = await promptEvent.userChoice;
+      if(result && result.outcome === 'accepted'){
+        btn.innerHTML = '<span class="kh-install-copy"><span>تم اختيار التثبيت</span><small>أكمل الخطوة على جهازك</small></span>';
+        btn.disabled = true;
+      } else {
+        openGuide();
+      }
+    } catch(err) {
+      console.warn('Khotwa install prompt failed:',err);
+      openGuide();
+    }
+  });
+
+  window.addEventListener('beforeinstallprompt', function(event){
+    event.preventDefault();
+    installEvent = event;
+    btn.title = 'اضغط لتثبيت خُطوة';
+  });
+  window.addEventListener('appinstalled', function(){
+    btn.remove();
+    installEvent = null;
+  });
 })();
 </script>
 </body></html>
