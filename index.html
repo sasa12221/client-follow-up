@@ -2876,7 +2876,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  btn.type='button';
  btn.textContent='تثبيت خُطوة';
  btn.setAttribute('aria-label','تثبيت تطبيق خُطوة على الجهاز');
- btn.style.cssText='position:fixed;z-index:20;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:14px;background:#183A5A;color:#fff;border:1px solid #A88A4A;border-radius:14px;padding:11px 16px;font:700 14px Arial,sans-serif;box-shadow:0 4px 16px #0003;display:none';
+ btn.style.cssText='position:fixed;z-index:20;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:14px;background:#183A5A;color:#fff;border:1px solid #A88A4A;border-radius:14px;padding:11px 16px;font:700 14px Arial,sans-serif;box-shadow:0 4px 16px #0003;display:block';
  document.body.appendChild(btn);
  window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();deferredPrompt=e;btn.style.display='block';
