@@ -2572,7 +2572,7 @@ async function completeTask(t){
   await db.collection('tasks').doc(t.id).update({participantStatus:next,status:'done',updatedAt:completedAt,completedAt});
   await writeAudit('complete','task',t.id,t.primaryAssignee,'أنهى '+taskName(uid)+' المهمة');
   let msg='✅ تم تسجيل إنجاز المهمة بنجاح.';
-  try{const result=await notifyTaskTelegram(t.id,'completed');msg+=' وتم إرسال إشعار للمديرين ('+result.sent+' رسالة).'}catch(te){msg+=' لكن تعذر إرسال إشعار المديرين: '+(te.message||'تحقق من ربط حساباتهم بتيليجرام.');console.error(te)}
+  try{const result=await notifyTaskTelegram(t.id,'completed');msg+=result.sent?' وتم إرسال الإشعار إلى '+result.sent+' من الأشخاص اللي تم اختيارهم للمهمة.':' ولم يتم إرسال إشعار لأنك لم تحدد مستلمين لهذه المهمة.'}catch(te){msg+=' لكن تعذر إرسال الإشعار للأشخاص المختارين: '+(te.message||'راجع إعدادات تيليجرام.');console.error(te)}
   alert(msg);
  }catch(e){alert('تعذر إكمال المهمة: '+(e.message||e.code||''))}
 }
