@@ -1513,6 +1513,29 @@ main#v{max-width:none!important;width:auto!important;margin:88px 226px 0 0!impor
 <style>
 .task-page{direction:rtl}.task-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.task-card{margin-bottom:12px}.task-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.task-card h3{margin:8px 0 4px}.task-details{white-space:pre-wrap;color:#35465A}.task-meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:#526273;font-size:12px;border-top:1px solid #D7DEE6;padding-top:10px}.task-actions{margin-top:10px}.task-participant-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;border:1px solid #D7DEE6;border-radius:10px}.task-check{display:flex!important;align-items:center;gap:7px;margin:0!important;color:#24384C!important}.task-check input{width:auto;min-height:0}.task-person-row{display:flex;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid #D7DEE6}.task-status-done{background:#E5F3EE!important;color:#176B52!important}.task-status-blocked{background:#FFF2E1!important;color:#855A13!important}@media(max-width:700px){.task-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.task-card-head{flex-direction:column}.task-participant-picker{grid-template-columns:1fr}.task-actions button{flex:1 1 42%}}
 </style>
+<style id="khutwa-mobile-layout-fix">
+html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+.top,.top .in,main,#v{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important}
+.top .brand{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important;width:100%!important;min-width:0!important}
+.top .brand-title{display:flex!important;align-items:center!important;gap:9px!important;flex:1 1 155px!important;min-width:0!important;max-width:100%!important}
+.top .brand-logo{width:38px!important;height:38px!important;flex:0 0 38px!important}
+.top .brand-title h1{font-size:clamp(20px,5vw,26px)!important;line-height:1.15!important;margin:0!important;white-space:nowrap!important}
+.top .brand-title small{display:block!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important}
+.top .brand>.row{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:0 1 auto!important;max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;gap:5px!important}
+.top select,.top #out{max-width:100%!important;box-sizing:border-box!important}
+.more-menu-overlay{box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;left:0!important;right:0!important}
+.more-menu-panel{box-sizing:border-box!important;width:min(560px,100%)!important;max-width:100%!important;margin-inline:auto!important}
+.more-menu-panel .modal-head h2{overflow-wrap:anywhere!important}
+.more-menu-item{box-sizing:border-box!important;width:100%!important;max-width:100%!important}
+@media(max-width:420px){
+ .top .brand{align-items:flex-start!important}
+ .top .brand-title{flex:1 1 100%!important}
+ .top .brand>.row{flex:1 1 100%!important;justify-content:flex-start!important}
+ .top .brand>.row .chip{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ .more-menu-overlay{padding-left:8px!important;padding-right:8px!important}
+ .more-menu-panel{padding:12px!important}
+}
+</style>
 </head><body>
 <div class="top"><div class="in"><div class="brand"><div class="brand-title"><img class="brand-logo" src="/icons/app-icon.svg" alt="شعار خُطوة"><div><h1>خُطوة</h1><small>متابعة عملاء الشركات</small></div></div><div class="row" style="margin:0"><span class="chip" id="rl" style="background:#1F2F52;color:#F2B84B;border-color:#33456E"></span><select id="yr"></select><button id="out" style="background:#1F2F52;color:#fff;border-color:#33456E">خروج</button></div></div><div class="nav" id="nav"></div></div></div>
 <main id="v"><div class="card" style="max-width:520px;margin:28px auto;text-align:center"><h3>جاري تشغيل نظام متابعة العملاء</h3><p class="mut">يتم الاتصال بخدمات Firebase والتحقق من صلاحيات الحساب…</p></div></main>
