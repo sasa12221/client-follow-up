@@ -41,19 +41,76 @@ module.exports = async function handler(req, res) {
     // Gemini 2.0 Flash was retired by Google on June 1, 2026.
     // Use a currently supported, cost-efficient model; this can be changed in Vercel via GEMINI_MODEL.
     const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-    const gemini = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-      method:"POST",
-      headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
-      body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.35,maxOutputTokens:1400}})
+    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+    const requestBody = JSON.stringify({
+      contents:[{role:"user",parts:[{text:prompt}]}],
+      generationConfig:{responseMimeType:"application/json",temperature:0.35,maxOutputTokens:1400}
     });
-    let result;
-    try { result = await gemini.json(); }
-    catch (_) { return res.status(502).json({ error: "خدمة Gemini أعادت استجابة غير مفهومة (HTTP " + gemini.status + ")." }); }
+    const retryableStatuses = new Set([408, 425, 429, 500, 502, 503, 504]);
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    let gemini = null, result = null, requestError = null, attempts = 0;
+
+    // Google recommends bounded exponential backoff for transient 429/5xx responses.
+    // Two retries (three attempts total) avoid failing immediately without keeping the user waiting indefinitely.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      attempts = attempt + 1;
+      try {
+        gemini = await fetch(endpoint, {
+          method:"POST",
+          headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
+          body:requestBody
+        });
+        requestError = null;
+      } catch (networkError) {
+        requestError = networkError;
+        if (attempt >= 2) break;
+        await sleep(Math.min(2500, 800 * (2 ** attempt) + Math.floor(Math.random() * 250)));
+        continue;
+      }
+
+      if (gemini.ok) {
+        try { result = await gemini.json(); }
+        catch (_) { return res.status(502).json({ error:"خدمة Gemini أعادت استجابة غير مفهومة.", code:"AI_INVALID_RESPONSE", retryable:false }); }
+        break;
+      }
+
+      let errorBody = {};
+      try { errorBody = await gemini.clone().json(); } catch (_) {}
+      result = errorBody;
+      if (!retryableStatuses.has(gemini.status) || attempt >= 2) break;
+
+      const retryAfter = Number(gemini.headers.get("retry-after"));
+      const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(4000, retryAfter * 1000)
+        : Math.min(2500, 800 * (2 ** attempt) + Math.floor(Math.random() * 250));
+      await sleep(waitMs);
+    }
+
+    if (requestError) {
+      console.error("Gemini network error", { model, attempts, message:String(requestError.message || requestError).slice(0,300) });
+      return res.status(503).json({
+        error:"تعذر الوصول لخدمة الذكاء الاصطناعي حاليًا. راجع اتصال الإنترنت وحاول مرة أخرى.",
+        code:"AI_TEMPORARILY_UNAVAILABLE", retryable:true, attempts
+      });
+    }
+
+    if (!gemini) return res.status(503).json({ error:"خدمة الذكاء الاصطناعي غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.", code:"AI_TEMPORARILY_UNAVAILABLE", retryable:true, attempts });
+
     if (!gemini.ok) {
       const upstreamMessage = result && result.error && result.error.message ? String(result.error.message).slice(0,500) : "لم توضح Google سبب الرفض.";
-      const upstreamStatus = result && result.error && result.error.status ? " · " + String(result.error.status).slice(0,80) : "";
-      console.error("Gemini upstream error", { httpStatus: gemini.status, status: upstreamStatus, message: upstreamMessage, model });
-      return res.status(502).json({ error: "Google Gemini رفضت الطلب (HTTP " + gemini.status + upstreamStatus + "): " + upstreamMessage });
+      const upstreamStatus = result && result.error && result.error.status ? String(result.error.status).slice(0,80) : "";
+      const requestId = gemini.headers.get("x-goog-request-id") || gemini.headers.get("x-request-id") || null;
+      console.error("Gemini upstream error", { httpStatus:gemini.status, status:upstreamStatus, message:upstreamMessage, model, attempts, requestId });
+      if (retryableStatuses.has(gemini.status)) {
+        return res.status(503).json({
+          error:"خدمة التحليل مشغولة حاليًا بسبب ضغط مؤقت على Gemini. حاول مرة أخرى بعد دقيقة.",
+          code:"AI_TEMPORARILY_UNAVAILABLE", retryable:true, attempts, requestId
+        });
+      }
+      return res.status(502).json({
+        error:"تعذر إكمال التحليل من Gemini (HTTP " + gemini.status + ").",
+        code:"AI_PROVIDER_ERROR", retryable:false, attempts, requestId
+      });
     }
     const raw = result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
     if (!raw) return res.status(502).json({ error: "لم يصل رد صالح من Gemini." });
