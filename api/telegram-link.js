@@ -14,13 +14,22 @@ module.exports = async function handler(req, res) {
     const authorization = String(req.headers.authorization || "").trim();
     if (!/^Bearer\s+/i.test(authorization)) return res.status(401).json({ error: "سجّل الدخول إلى خُطوة أولاً." });
     const token = authorization.replace(/^Bearer\s+/i, "").trim();
-    const verify = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + "AIzaSyCxRL8wqnoru4YgVjDRBzdahvR8octnKfg", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token })
+    // Decode identity claims only to locate the user's profile. Firestore then
+    // validates the Firebase ID token cryptographically when it authorizes this read.
+    const parts = token.split(".");
+    if (parts.length !== 3) return res.status(401).json({ error: "جلسة الدخول غير صالحة. سجّل خروج وادخل مرة ثانية." });
+    let claims;
+    try { claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")); }
+    catch (_) { return res.status(401).json({ error: "جلسة الدخول غير صالحة. سجّل خروج وادخل مرة ثانية." }); }
+    const uid = String(claims.user_id || claims.sub || "");
+    if (!uid || claims.aud !== "corporate412-46912" || claims.iss !== "https://securetoken.google.com/corporate412-46912" || Number(claims.exp || 0) * 1000 <= Date.now()) {
+      return res.status(401).json({ error: "انتهت جلسة الدخول. سجّل خروج وادخل مرة ثانية." });
+    }
+    const profileResponse = await fetch("https://firestore.googleapis.com/v1/projects/corporate412-46912/databases/(default)/documents/users/" + encodeURIComponent(uid), {
+      headers: { Authorization: "Bearer " + token }
     });
-    const verified = await verify.json(), user = verified.users && verified.users[0];
-    if (!verify.ok || !user || !user.localId) return res.status(401).json({ error: "جلسة الدخول غير صالحة." });
-    const profileResponse = await fetch("https://firestore.googleapis.com/v1/projects/corporate412-46912/databases/(default)/documents/users/" + encodeURIComponent(user.localId), { headers: { Authorization: "Bearer " + token } });
-    if (!profileResponse.ok) return res.status(403).json({ error: "تعذر التحقق من حسابك في خُطوة." });
+    if (profileResponse.status === 401) return res.status(401).json({ error: "انتهت جلسة الدخول. سجّل خروج وادخل مرة ثانية." });
+    if (!profileResponse.ok) return res.status(403).json({ error: "تعذر التحقق من صلاحيات حسابك في خُطوة." });
     const profile = await profileResponse.json(), role = profile.fields && profile.fields.role && profile.fields.role.stringValue;
     if (!["admin", "manager", "staff"].includes(role)) return res.status(403).json({ error: "حسابك غير مفعل لربط تيليجرام." });
     const payload = req.body && typeof req.body === "object" ? req.body : {};
